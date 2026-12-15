@@ -1,6 +1,6 @@
 # 数境 · 数学可视化实验室
 
-**MathWeave 1.9.2**　[English guide](#mathweave-in-english)
+**MathWeave 1.9.3**　[English guide](#mathweave-in-english)
 
 离线包解压后双击 **数境-数学实验室.html**。使用源码时，用浏览器打开 **dist/index.html**。公式解析、绘图、中英切换和作答均在本机完成，无需注册、安装或联网。只有主动点击「核对原题」等来源链接时才会浏览外部网站。
 
@@ -160,7 +160,29 @@
 
 ## 导数进阶实验
 
-**示例库 → 微积分 → 导数** 里有两道洛必达法则的示例。也可以在普通导数面板下方直接打开。点 **导数实验** 回到常规绘图，点 **撤销** 可返回上一个实验状态。
+**示例库 → 微积分 → 导数** 里有两个洛必达法则演示和一个自定义实验。也可以在普通导数面板下方直接打开。点 **导数实验** 回到常规绘图，点 **撤销** 可返回上一个实验状态。
+
+### 自定义极限
+
+[打开自定义实验](dist/index.html#lhopital-custom)。在 **分子** 和 **分母** 两格分别填式子。用 `x` 作变量，三角函数用弧度。可以写 `e^x`、`exp(x)`、`ln(x)`、`sin(x)`、`abs(x)`、`sqrt(x)`，也可以粘贴单个式子的 LaTeX。
+
+1. 在 `x →` 后填写 `0`、`π/2`、`sqrt(2)` 等常数。下拉框可选双侧、左侧、右侧、正无穷或负无穷。也可以直接输入 `0+`、`0-`、`+∞`、`-inf`。暂停输入会自动检查。按回车或点 **检查** 可以立即查看结果。右边的列表按钮提供十道试题。
+2. 先看 **本步判断**。条件允许时点 **再洛一次**，只对分子和分母分别求一次导。蓝色实线是当前的比值，橙色虚线是前一步的比值。点 **分子分母** 可分别画出当前的分子和分母。拖动取样点，或用 **距离减半**、**换侧** 比较数值。趋向无穷时可点 **横坐标加倍**。
+3. 选 **上一步**、**回到原式**，或在宽屏画布下方点之前的式子。**仅视角** 保留进度。**导出 → 保存作品文件** 可保存题目、方向、当前步骤和视图，打开时会重新检查每一步。
+
+| 分子 | 分母 | 趋近值 | 课堂观察 |
+| --- | --- | --- | --- |
+| `exp(x)-1-x` | `x^2` | `0` | 第一次仍是 `0/0`，第二次得到 `eˣ/2`，极限为 `1/2`。 |
+| `x-sin(x)` | `x^3` | `0` | 每次先预测下一步的类型，第三次得到 `cos(x)/6`。 |
+| `sqrt(x)` | `x` | `0+` | 从右侧趋近正无穷。选双侧时，左侧缺少实数定义区间。 |
+| `abs(x)` | `x` | `0` | 左极限为 −1，右极限为 1，双侧极限不存在。 |
+| `x^2` | `exp(x)` | `+∞` | 两次求导后得到 `2/eˣ`，极限为 0。 |
+| `x` | `x+sin(x)` | `+∞` | 分母导数 `1+cos(x)` 反复为零，不能直接套用法则。 |
+| `x+sin(x)` | `x` | `+∞` | 导数比在振荡。把原式写成 `1+sin(x)/x`，用夹逼可得极限为 1。 |
+
+**怎样读提示**　“可以求导”表示通过了本步的前提检查，还要考察导数比的极限。“循环”会显示重复间隔。若仍需演示，可以继续点。程序识别相同或相差共同非零常数因子的表达式对。复杂恒等变换可能无法识别。遇到“暂无法确认”，请化简或分别考察左右两侧。
+
+符号检查覆盖常见初等函数。输入长度、表达式复杂度和可显示的数值都有上限。每个式子最多 240 个字符，有限趋近值的绝对值不超过一百万。连续推导最多展开 32 步，完全重复的式子可以继续循环。图上的数值有舍入误差，不能代替极限证明。
 
 ### [从割线看极限](dist/index.html#lhopital)
 
@@ -247,7 +269,7 @@
 
 ## 用真题练习
 
-选择 **真题 → 高考数学 → 逐卷索引**。点年份所在的卷名可以只看这份卷，点题号直接进入题目。也可查看[逐题目录及来源](真题目录.md)。示例库展示 127 个示例，保留原来的编号以兼容旧作品。样本统计不再列入示例库的推荐列表。独立试绘卡页仍可查到全部 76 张卡。
+选择 **真题 → 高考数学 → 逐卷索引**。点年份所在的卷名可以只看这份卷，点题号直接进入题目。也可查看[逐题目录及来源](真题目录.md)。示例库展示 128 个示例，保留原来的编号以兼容旧作品。样本统计不再列入示例库的推荐列表。独立试绘卡页仍可查到全部 76 张卡。
 
 默认展示 179 道适合看图推导的全国Ⅰ卷真题，共 702 步。点「完整题库」或进入「逐卷索引」可查看基础集合、统计与概率等另外 45 道题。原来的复习记录仍可使用。
 
@@ -483,9 +505,33 @@ In **Squaring**, the input 1 + i gives 2i at height 2. Move around the origin on
 
 Drag Q in the derivative experiment to compare the secant and tangent slopes. Move an integration limit to see the signed integral. In the complex plane, the label pairs z with its image w. On the transforms screen, click the time plot for the input formula or drag the spectrum for a harmonic or finite-window transform value. Pick a point on a wire or a patch on a surface to inspect the density or the component that contributes to the integral.
 
-### Two extensions for derivatives
+### Exploring derivatives
 
 Open **Examples → Calculus → Derivative** or scroll to **L’Hôpital’s rule** in an ordinary derivative experiment. Choose **Derivatives** to return to the standard graph. Undo brings back the preceding experiment.
+
+### Custom limits
+
+[Open the custom experiment](dist/index.html#en/lhopital-custom). Enter the numerator and denominator separately. Use `x`, radians, and expressions such as `e^x`, `exp(x)`, `ln(x)`, `sin(x)`, `abs(x)` or `sqrt(x)`. You can also paste a LaTeX expression into each field.
+
+1. Enter a constant such as `0`, `π/2` or `sqrt(2)` after `x →`. Choose **Both**, **Left**, **Right**, **+∞** or **−∞**. You can type `0+`, `0-`, `+∞` or `-inf` directly. Pause typing for an automatic check, press Enter or select **Check**. The list button opens ten practice problems.
+2. Read **Step check**. When ready, select **One more** to differentiate the two parts separately. The solid blue line shows the current ratio. The orange dashes show the preceding one. Choose **Parts** to plot the current numerator and denominator. Drag the sample or try **Halve gap**, **Switch side** or **Double |x|**.
+3. Select **Back**, **Back to original** or a previous expression below the graph on wider screens. **View** keeps your progress. **Export → Save project** records the inputs, direction, step and view. Opening a project checks the steps again.
+
+| Numerator | Denominator | Target | What to look for |
+| --- | --- | --- | --- |
+| `exp(x)-1-x` | `x^2` | `0` | The first step is still `0/0`. The second gives `eˣ/2`, with limit `1/2`. |
+| `x-sin(x)` | `x^3` | `0` | Predict the form before each step. The third gives `cos(x)/6`. |
+| `sqrt(x)` | `x` | `0+` | The right-hand limit is +∞. There is no real interval on the left. |
+| `abs(x)` | `x` | `0` | The left and right limits are −1 and 1. No two-sided limit exists. |
+| `x^2` | `exp(x)` | `+∞` | Two steps give `2/eˣ`, which tends to zero. |
+| `x` | `x+sin(x)` | `+∞` | The denominator derivative `1+cos(x)` keeps reaching zero. |
+| `x+sin(x)` | `x` | `+∞` | The derivative ratio oscillates. Rewrite the original as `1+sin(x)/x` and use a bound to get 1. |
+
+**Reading the verdict**　“Ready” means the current prerequisites hold. The next ratio still needs a limit. The loop notice gives the period. You may keep stepping to demonstrate it. The lab recognises repeated pairs and common nonzero constant factors. More involved identities can go undetected. If the check is inconclusive, simplify or check the two sides separately.
+
+The symbolic checks cover common elementary functions. There are limits on expression size, complexity and numerical range. Each expression accepts up to 240 characters. Finite targets must have magnitude at most one million. Up to 32 steps can be expanded. Exactly repeated pairs can continue cycling. Plotted values can round and do not prove a limit.
+
+### Guided examples
 
 **[Two slopes](dist/index.html#en/lhopital)**
 

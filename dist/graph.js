@@ -199,6 +199,7 @@ function fitView(mult,px=W/2,py=H/2){
 }
 function resetView(){
   delete extra.geoTap;delete extra.gbPin;closeMenu();closeMotionTag();clearSnap();
+  if(inLH()&&S.lh==='custom'){lhCustomHome();clearFloat();hover=null;requestDraw();persist();return}
   if(gbEnabled()&&S.board.lesson){gbLessonView();hover=null;requestDraw();persist();return}
   if(gbEnabled()&&(S.boardOrigin||gbCaseNode())){
    S.view=S.boardOrigin?{...S.boardOrigin.view}:gbFocalView();clearFloat();hover=null;requestDraw();persist();return}

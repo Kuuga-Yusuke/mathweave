@@ -143,8 +143,9 @@ function parseMath(raw){
   const ast=expr(1);if(i<t.length)throw Error('请检查 “'+t[i]+'” 附近的写法');
   return ast;
 }
-function toTex(t,sub={},level=0){
+function toTex(t,sub={},level=0,format){
   if(typeof t==='number'){
+    if(format)return format(t,level);
     let s=texNum(t,10);
     if(finite(t)&&abs(t)>.01&&abs(t)<1000&&!Number.isInteger(t)){
       for(let d=1;d<=24;d++){
@@ -158,7 +159,7 @@ function toTex(t,sub={},level=0){
     return t<0&&level>=4?'('+s+')':s}
   if(typeof t==='string')return t==='pi'?'\\pi ':Object.hasOwn(sub,t)?(sub[t]<0?'('+texNum(sub[t],5)+')':texNum(sub[t],5)):t;
   const [op,a,b,c]=t, prec=priority[op]||7;
-  const tx=(x,l=0)=>toTex(x,sub,l);
+  const tx=(x,l=0)=>toTex(x,sub,l,format);
   let s;
   switch(op){
     case 'cases':return casesTex(t,sub);
@@ -179,6 +180,7 @@ function toTex(t,sub={},level=0){
     }
     case '+':case '-':case '<':case '>':case '<=':case '>=':case '==':case '!=':
       s=tx(a,prec)+({'<=':'\\le ','>=':'\\ge ','==':'=','!=':'\\ne '}[op]||op)+tx(b,prec+1);break;
+    case 'exp':if(format)return 'e^{'+tx(a)+'}';return '\\operatorname{exp}\\left('+tx(a)+'\\right)';
     case 'sqrt':return '\\sqrt{'+tx(a)+'}';
     case 'root':case 'cbrt':return '\\sqrt['+(op==='cbrt'?3:tx(b))+']{'+tx(a)+'}';
     case 'abs':return '\\left|'+tx(a)+'\\right|';
@@ -242,7 +244,7 @@ function parseValue(s){
   if(!finite(n))throw Error('请输入有限数值');return n
 }
 // Symbolic chain, product, and quotient rules, simplified for display.
-function derivativeTree(t,v='x'){
+function derivativeTree(t,v='x',extend){
   const mul=(a,b)=>a===0||b===0?0:a===1?b:b===1?a:typeof a==='number'&&typeof b==='number'?a*b:['*',a,b];
   const add=(a,b)=>a===0?b:b===0?a:['+',a,b];
   const neg=a=>a===0?0:['neg',a];
@@ -254,6 +256,7 @@ function derivativeTree(t,v='x'){
     if(x[0]==='cases'||x[0]==='if')throw Error('使用数值导数');
     const [op,a,b]=x, A=D(a),B=b===undefined?0:D(b);
     if(A===0&&B===0&&x.length<4)return 0;
+    if(extend){const out=extend(x,A,B);if(out!==undefined)return out}
     switch(op){
       case 'neg':return neg(A);
       case '+':return add(A,B);

@@ -29,3 +29,72 @@
  .toolbar.lh-toolbar button,html[lang=en] .toolbar.lh-toolbar button{padding-inline:3px;font-size:10.5px;min-width:31px}
  .lh-equation>.katex{font-size:1.02em}
 }
+
+/* Editable limit workshop */
+.lc-lab,.lc-inputs,.lc-checks{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;min-width:0}
+.lc-inputs{gap:6px}
+.lc-inputs label{display:grid;grid-template-columns:39px minmax(0,1fr);align-items:center;gap:5px;color:#526383;font-size:.85rem}
+html[lang=en] .lc-inputs>label{grid-template-columns:87px minmax(0,1fr);font-size:.8rem}
+.lc-inputs label input[id]{padding:6px 9px;height:35px;color:#17294b;font:15px "Cascadia Mono",Consolas,monospace}
+.lc-inputs [aria-invalid]{border-color:#cc462c!important;background:#fff9f8!important}
+.lc-inputs #lhError{font-size:.8rem;color:#af361d;line-height:1.55}
+.lc-target{display:grid;grid-template-columns:minmax(0,1fr) 72px auto 34px;align-items:center;gap:5px}
+.lc-target #lhSide{font-size:.83rem;height:35px;padding:4px 18px 4px 8px;background-position:right 4px center}
+.lc-target button{font-size:.83rem;padding:6px 8px;gap:4px;height:35px}
+.lc-target label .katex{font-size:1.1rem}
+.lc-verdict{background:#f1f6ff;color:#193e8c;border-radius:11px;padding:10px 12px;--tone:#174dbf;--light:#dfeaff}
+.lc-verdict.done{background:#effaf7;color:#0b5551;--tone:#056451;--light:#d7f2e9}
+.lc-verdict.warn,.lc-verdict.loop{background:#fff7ee;color:#803808;--tone:#92410b;--light:#ffe7d0}
+.lc-heading{display:flex;justify-content:space-between;gap:5px;align-items:center;font-size:.81rem;color:var(--tone)}
+.lc-heading strong{background:var(--light);border-radius:6px;padding:3px 7px;line-height:1.35;text-align:right}
+.lc-verdict .formula{display:flex;padding:7px 2px 8px;overflow:auto;font-size:1rem;max-width:100%}
+.lc-verdict .formula>.katex{margin-inline:auto;font-size:1.14em}
+.lc-verdict p{line-height:1.5;font-size:.805rem;color:#445371}
+.lc-verdict.warn p,.lc-verdict.loop p{color:#863f13}
+.lc-lab .lh-actions button.icon-only{width:37px}
+.lc-lab .lh-actions button.primary:disabled{background:#f3f5fa!important;color:#7c879d!important;box-shadow:none}
+#lhSampleControl{display:flex;flex-direction:column;gap:6px}
+.lc-lab #lhSampleControl .row button{min-height:31px;padding:5px;font-size:.8rem}
+.lc-lab .lh-number{padding-block:5px}
+.lc-dashed span::before{background:repeating-linear-gradient(to right,var(--ink) 0 6px,transparent 6px 10px)}
+.lc-side{display:flex;gap:8px;align-items:baseline;justify-content:space-between;color:#354668;font-size:.86rem;flex-wrap:wrap;overflow-wrap:anywhere}
+.lc-side span{font-variant-numeric:tabular-nums}
+.lc-checks .formula{font-size:.9rem}
+.lc-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lc-presets button{flex-direction:column;align-items:flex-start;gap:7px;font-size:.86rem;padding:11px;background:#f5f8ff;min-width:0;overflow:auto}
+.lc-presets button:hover{background:#eaf0ff}
+.lc-presets button>.katex{font-size:1.09em;color:#1d4db6}
+#bottom:has(#lhTrail){max-width:calc(100% - 312px);bottom:22px}
+#lhTrail{display:flex;gap:5px;align-items:center;border-radius:14px;box-shadow:var(--shadow);background:#fffffff5;border:1px solid #dde5f2;padding:6px;font-size:.9rem;max-width:100%;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#b5c8ee transparent;color:#8190ae}
+#lhTrail>svg{flex-shrink:0}
+#lhTrail>button,#lhTrail>.lc-now{padding:8px 11px;color:#556787;flex:none;display:flex;gap:12px;align-items:center;white-space:nowrap;line-height:1.4}
+#lhTrail>button:last-of-type{color:#b64b17}
+#lhTrail button.lc-detail{font-size:.75rem;padding-inline:6px;background:#fff2e6}
+#lhTrail .lc-now{border-radius:9px;color:#174ace;background:#edf3ff}
+#lhTrail .lc-trail-tag,.lc-repeat{font-size:.78rem;font-weight:620}
+.lc-repeat{display:flex;gap:5px;align-items:center;color:#9c420e;white-space:nowrap;background:#fff2e6;padding:6px 9px;border-radius:8px}
+@media(max-width:1100px){
+ #bottom:has(#lhTrail){max-width:calc(100% - 176px);bottom:53px}
+ .toolbar.lc-tools button{padding-inline:6px;font-size:.8rem}
+}
+@media(max-height:820px),(max-width:760px){
+ .lc-lab{gap:7px}.lc-inputs{gap:5px}
+ .lc-verdict{padding:8px 10px}
+ .lc-verdict .formula{padding-block:5px}
+}
+@media(max-width:760px){
+ #bottom:has(#lhTrail){bottom:11px;max-width:calc(100% - 92px)}
+ #lhTrail{font-size:.77rem;padding:4px}
+ #lhTrail>.lc-now{padding:6px 9px;gap:7px}
+ #lhTrail .lc-trail-tag,.lc-repeat{font-size:.72rem}
+ .lc-inputs label input[id]{font-size:16px}
+ #stage:has(#lhTrail) #coord{display:none}
+ .lc-target label{grid-template-columns:29px minmax(0,1fr)}
+ .lc-presets button{font-size:.78rem;padding-inline:7px}
+}
+@media(max-width:360px){
+ .lc-target{grid-template-columns:minmax(0,1fr) 64px auto 33px;gap:4px}
+ .lc-target [data-act=lhCheck] svg{display:none}
+ .lc-presets{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-height:560px){#bottom:has(#lhTrail){display:none}}

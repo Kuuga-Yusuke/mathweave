@@ -9,7 +9,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),asser
  p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/^http/.test(r.url()))network.push(r.url())});
  const get=s=>p.evaluate(s),hit=act=>p.locator('[data-act="'+act+'"]:visible').first().click();
  await p.goto(url+'#checkmark');await p.waitForFunction('!!document.getElementById("tickInfo")');
- assert.equal(await get('Object.values(examples).flat().length'),130);
+ assert.equal(await get('Object.values(examples).flat().length'),131);
  for(let a of [.16,.87,1,1.3,4]){
    await p.evaluate(a=>inputNumber('p.a',a),a);
    for(let [key,n] of [['none',0],['left',1],['right',1],['two',2]]){

@@ -509,7 +509,8 @@ function applyRoute(){
   const card=hash.match(/^#card\/(\d+)$/);
   if(card&&formulaCards[+card[1]-1]){setStudyHash('');openFormulaCard(+card[1]-1);return}
   if(hash==='#atlas'){setStudyHash('');paperIndex();return}
-  if(hash==='#lhopital'||hash==='#lhopital-loop'){setStudyHash('');openModule('calc',lhStart+Number(hash==='#lhopital-loop'));return}
+  const lesson=['#lhopital','#lhopital-loop','#lhopital-custom'].indexOf(hash);
+  if(lesson!==-1){setStudyHash('');openModule('calc',lhStart+lesson);return}
   if(hash==='#checkmark'){setStudyHash('');openModule('plot',checkmarkIndex);return}
   if(hash==='#exams'){setStudyHash('');showBank();return}
   const q=questions.find(v=>examHash(v)===hash);

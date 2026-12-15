@@ -58,7 +58,15 @@ Edit the expression and change the last branch from 3 to 5. The jump on the righ
 
 ## Can you keep applying L’Hôpital’s rule?
 
-Under **Calculus → Derivative**, find **L’Hôpital’s rule**. Both extensions are also in **Examples → Calculus**.
+In **Calculus → Derivative → L’Hôpital’s rule**, try a question of your own or choose **Two slopes** or **An endless loop**. All three are also in **Examples → Calculus**.
+
+**Try a custom limit.** Select **Custom**, enter `exp(x)-1-x` above `x^2` and let `x → 0`. Choose **One more**. The new numerator `eˣ − 1` and denominator `2x` both tend to zero. Choose **One more** again. The ratio is now `eˣ/2`, with limit `1/2`.
+
+![The strip along the bottom shows the original ratio and two steps. The solid blue and dashed orange curves both approach one half near zero.](docs/custom-en.png)
+
+Drag the sample to `x = 0`. The orange curve from the previous step has a hole there. The current blue curve has a value. How can the limits agree? Choose **Back** to compare steps or **Parts** to plot the numerator and denominator separately. Then change the numerator to `abs(x)` and the denominator to `x`. What happens on either side of zero?
+
+Pause typing or press Enter to check the current step. The lab flags failed conditions and loops, and stops when it cannot verify a step. The graph provides visual evidence only. [Read about inputs and checks](GUIDE.md#custom-limits)
 
 **Start with two slopes.** Open **Two slopes**. Drag Q towards the origin from either side or choose **Approach 0**. The orange secant has slope `sin h / h` and the green tangent has slope `cos h`. Choose **Parallel** to find a tangent parallel to the secant between O and Q. Its point of contact must approach the origin too. Switch to **Ratios**. Which graph has a hole at `x = 0`?
 

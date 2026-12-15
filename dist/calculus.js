@@ -358,7 +358,7 @@ function calcDraw(){
   curveName(f,colors[0],'f(x)');setReadout(out);
   setCursor(S.tool==='pan'?'grab':hover&&(calculusHandle(hover)||overSecant(hover))?'move':'crosshair')
 }
-pages.calc={caption:()=>inLH()?examples.calc[S.index].name+'   '+(S.lh==='loop'?'x':'h')+' = '+pretty(S.lhX,6):null,spec:()=>({label:'f(x)',vars:'x'+params,hint:'用 x 表示自变量，a、b、k 等字母可调节。'}),panel:calcPanel,prepare:prepCalc,draw:calcDraw,
+pages.calc={caption:()=>inLH()&&S.lh==='custom'?lhCustomCaption():inLH()?examples.calc[S.index].name+'   '+(S.lh==='loop'?'x':'h')+' = '+pretty(S.lhX,6):null,spec:()=>({label:'f(x)',vars:'x'+params,hint:'用 x 表示自变量，a、b、k 等字母可调节。'}),panel:calcPanel,prepare:prepCalc,draw:calcDraw,
   down(p){
     if(inLH())return S.tool==='pan'||p.shift?undefined:{key:'lhX'};
     if(inNewton())return {key:'travel'};
