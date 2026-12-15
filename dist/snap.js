@@ -8,12 +8,13 @@ const snapLabels={
  join:['分段交界','Branch boundary'],cross:['交点','Intersection'],bound:['区间端点','Endpoint']
 };
 function snapLabel(p){
+ if(p.label)return p.label;
  const first=['contact','samePoint','hole','jump','pole','corner','end','cross','highest','lowest','high','low','zero','join','bound'].find(k=>p.kinds.has(k));
  const kind=L(...snapLabels[first||'join']);
  return kind+(p.kinds.has('zero')&&first!=='zero'?' · '+L('零点','Zero'):'')
 }
 const snapEnabled=()=>prefs.snap!==false;
-function snapTip(){if(S.mod==='geo')return L('吸附焦点、圆心、顶点、交点与切点。按住 Alt 临时取消。','Snap to foci, centres, vertices, intersections and tangencies. Hold Alt to bypass.');return L('自动吸附特殊点，按住 Alt 临时取消','Snap to key points. Hold Alt to bypass.')}
+function snapTip(){if(S.tool==='adjust'||S.tool==='shift')return L('吸附原点、坐标轴、直线和整数刻度。按住 Alt 暂时关闭。','Snap to the origin, axes, lines and integer ticks. Hold Alt to bypass.');if(S.mod==='geo')return L('吸附焦点、圆心、顶点、交点与切点。按住 Alt 临时取消。','Snap to foci, centres, vertices, intersections and tangencies. Hold Alt to bypass.');return L('自动吸附特殊点，按住 Alt 临时取消','Snap to key points. Hold Alt to bypass.')}
 function snapTool(){
  return tool('snapToggle','magnet',L('吸附','Snap'),snapEnabled(),snapTip()).replace('<button ','<button aria-pressed="'+snapEnabled()+'" ')
 }
@@ -35,7 +36,7 @@ function setSnap(p,key,px,py){
  clearTimeout(snapTimer);
  if(!p){clearSnap();return}
  extra.snap={point:p,key,px,py};
- const el=$('snapBadge'),label=snapLabel(p)+'　x = '+pretty(p.x,6);
+ const el=$('snapBadge'),label=snapLabel(p)+'　'+(p.planar?coordText(p.x,p.y,4):'x = '+pretty(p.x,6));
  if(el.textContent!==label)el.textContent=label;
  el.hidden=false;
  if(!drag&&rangeFinger==null)releaseSnap()
@@ -45,8 +46,13 @@ function paintSnap(){
  if(!entry||!snapEnabled()||drawingOverlay()){badge.hidden=true;return}
  const {point,px,py}=entry,x=G?G.x(point.x):px,y=G&&finite(point.y)?G.y(point.y):py;
  if(!finite(x)||x<0||x>W){badge.hidden=true;return}
+ if(point.planar&&!drag){
+   const label=snapLabel(point)+'　'+pointCanvas(point,4);
+   if(badge.textContent!==label)badge.textContent=label
+ }
  const top=mobile()?74:86;
- if(G){
+ if(G&&point.planar)placementGuides(point);
+ else if(G){
    const h=finite(y)&&y>0&&y<H?y:clamp(G.cy,top+5,H-45);
    path(x,top,x,H-18,'#11977889',1.3,[4,5]);
    if(finite(point.y)&&!point.projection&&h===y)circ(x,h,11,null,'#008968',2);
@@ -116,6 +122,10 @@ function snapCalcKey(key,p){
 function snappedControl(key,v,ev){
  if(rangeFinger===null||!snapEnabled()||rangeAlt||ev.altKey||!G)return v;
  const p={alt:ev.altKey,touch:rangeTouch||mobile(),py:H*.75};
+ if(key==='t'&&isLocus()&&S.type!=='implicit'){
+   p.alt=ev.altKey||rangeAlt;
+   return locusTimeStop(v,ev.target?.getBoundingClientRect?.().width||220,p,'parameter')
+ }
  if(S.mod==='calc'&&(key==='x0'||key==='h'&&S.type==='diff')){
    const base=key==='h'?S.x0:0;
    return snapAbscissa(compiled.f,v+base,key,p,G,true)-base

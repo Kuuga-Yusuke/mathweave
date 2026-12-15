@@ -106,7 +106,7 @@ function geoDraw(){
   straight(vertical?Infinity:m,c,colors[1],2.8);
   if(S.triangle)for(const p of o.xy)p.name=Math.hypot(p.x-3,p.y-1.5)<1e-6?'P':'B';
   cache.features=o.xy;
-  geoOverlay(o);if(!S.triangle)o.xy.forEach(({x,y},i)=>graphDot(x,y,'#213451',(o.kind==='相切'?'T':i?'B':'A')+' '+coordText(x,y),i?'ne':'sw'));
+  geoOverlay(o);if(!S.triangle)o.xy.forEach(({x,y},i)=>graphDot(x,y,'#213451',(o.kind==='相切'?'T':i?'B':'A')+' '+pointCanvas({x,y},2),i?'ne':'sw'));
   if(S.tool==='line')cache.linePts.forEach(({x,y},i)=>{if(!S.pivot||i)grabDot(x,y,colors[1],'','geo'+i)});
   markGeo(o);
   setCursor(S.tool==='tangent'?'crosshair':hover&&handleAt(hover.px,hover.py)?'move':'grab');
@@ -128,15 +128,24 @@ pages.geo={prepare:updateEcc,panel:geoPanel,draw:geoDraw,
   down(p){
     if(S.tool==='tangent')return {key:'geoTangent'};
     let h=handleAt(p.px,p.py);
-    if(h&&['geoA','geoB','center'].includes(h.key)&&!S.geoLock)return {key:h.key};
+    if(h&&['geoA','geoB','center'].includes(h.key)&&!S.geoLock)return {key:h.key,base:h,guides:guideLines()};
     if(h&&S.tool==='line'){
       return geoHandleDrag(+h.key.slice(-1))
     }
   },
   drag(d,p){
     if(d.key==='geoTangent'){setGeoTangent(p);return}
-    if(d.key==='geoA'||d.key==='geoB'){S[d.key==='geoA'?'a':'b']=Math.max(.05,+abs(d.key==='geoA'?p.x-S.h:p.y-S.k).toFixed(3));updateEcc()}
-    else if(d.key==='center'){S.h=+p.x.toFixed(2);S.k=+p.y.toFixed(2)}
+    if(['geoA','geoB','center'].includes(d.key)){
+      const axis=d.key==='geoA'?'x':d.key==='geoB'?'y':null;
+      const base=d.base||d.start;
+      const {dx,dy,hit}=snappedShift(d,p,base,{axis,lines:d.guides});
+      const num=value=>hit.planar?value:+value.toFixed(4);
+      if(d.key==='center'){S.h=num(base.x+dx);S.k=num(base.y+dy)}
+      else{
+        S[d.key==='geoA'?'a':'b']=Math.max(.05,num(abs(d.key==='geoA'?base.x+dx-S.h:base.y+dy-S.k)));
+        updateEcc()
+      }
+    }
     else{
       let a=d.fixed;if(Math.hypot(p.x-a.x,p.y-a.y)*G.u<6)return;
       const before=p;p=snapGeoHandle(d,p);
@@ -258,14 +267,14 @@ function calcDraw(){
     if(S.secant!==false&&finite(sec))straight(sec,v-sec*x0,colors[1],2.2,[8,5]);
     graphCurve(f,colors[0]);
     const together=S.secant!==false&&h===0&&finite(v);
-    if(finite(v))grabDot(x0,v,colors[0],(together?'P = Q  ':'P ')+coordText(x0,v),'x0','sw');
+    if(finite(v))grabDot(x0,v,colors[0],(together?'P = Q  ':'P ')+pointCanvas({x:x0,y:v},2),'x0','sw');
     else grabDot(x0,0,colors[3],L('此处无定义','Undefined'),'x0','sw');
     if(together){
       circ(G.x(x0),G.y(v),10.5,null,colors[1],2.7);
       handles.push({px:G.x(x0),py:G.y(v),key:'h',x:x0,y:v})
     }
     if(S.secant!==false&&h!==0){
-      if(finite(q))grabDot(x0+h,q,colors[1],'Q '+coordText(x0+h,q),'h','ne');
+      if(finite(q))grabDot(x0+h,q,colors[1],'Q '+pointCanvas({x:x0+h,y:q},2),'h','ne');
       else grabDot(x0+h,0,colors[1],L('此处无定义','Undefined'),'h','ne')
     }
     out=section('局部变化率')+(S.secant!==false?fact('割线斜率',h===0?'两点重合':pretty(sec,6)):'')+fact('切线斜率',pretty(m,6))+
@@ -275,7 +284,7 @@ function calcDraw(){
     if(crit.length){
       let data=crit.map(x=>({x,y:f(x)}));cache.features=data;
       out+=section('视窗内的驻点')+points(data);
-      if(S.deriv)for(const p of data)graphDot(p.x,p.y,colors[3],coordText(p.x,p.y),'nw',true)
+      if(S.deriv)for(const p of data)graphDot(p.x,p.y,colors[3],pointCanvas(p,2),'nw',true)
     }
     if(S.deriv)curveName(df,colors[3],"f′(x)",1);
   }else if(type==='area'){

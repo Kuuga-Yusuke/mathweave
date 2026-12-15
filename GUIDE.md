@@ -1,6 +1,6 @@
 # 数境 · 数学可视化实验室
 
-**MathWeave 1.6**　[English guide](#mathweave-in-english)
+**MathWeave 1.7**　[English guide](#mathweave-in-english)
 
 离线包解压后双击 **数境-数学实验室.html**。使用源码时，用浏览器打开 **dist/index.html**。公式解析、绘图、中英切换和作答均在本机完成，无需注册、安装或联网。只有主动点击「核对原题」等来源链接时才会浏览外部网站。
 
@@ -9,7 +9,36 @@
 - 练习和作品保存在当前浏览器。换设备、移动文件或清除缓存前，可先从「导出」保存 JSON 作品，再在另一台设备载入。作品文件只保存当前实验，答题历史和试绘卡进度各自独立。离线文件的存储权限和隔离方式取决于浏览器。
 - 英文题目、推导、图注和提示按同一数学条件编写，保留试卷和题号。英文为教学译文。查看原题的链接指向中文来源。
 
-## 1.6 看图与读数
+## 1.7 调曲线、读坐标
+
+### 看一条曲线上的关键位置
+
+打开「函数绘图」，选「极坐标」「参数方程」或「隐式曲线」。点 **特殊点** 可以直接定位，鼠标靠近或触屏轻点也能读坐标。绿色圆环表示已吸附。圆心、焦点可以单独查看，曲线上的 P 会保留原位。经过同一点的参数不止一个时，在坐标下方选择要看的那一次。
+
+| 想做什么 | 操作 |
+| --- | --- |
+| 比较新旧两条曲线 | 点「保留参照」留下一条橙色曲线。修改公式或参数，观察与蓝色曲线的交点。点「移除参照」清除。 |
+| 改极坐标图 | 选「调曲线」。拖动平移点移动整条曲线和极点，拖半径点缩放，拖紫点旋转。极点移到 (h, k) 后，横纵坐标分别为 h + r cos θ 和 k + r sin θ。 |
+| 改参数图 | 椭圆可拖动半轴和中心。直线段可拖一个端点，另一个保持不动。参数滑块与对照图也能吸附到已经识别的特殊位置。 |
+| 改隐式曲线 | 拖动中心、顶点或伸缩控制点。能识别的圆锥曲线可直接调整半径或半轴。数值等值线只在当前视窗采样。 |
+| 画一条相切的直线 | 选「直线」后点两处，拖紫色控制点时，另一个点固定。方向靠近可达切线时会吸附。点面板的直线方程可编辑。 |
+| 放到整数坐标 | 拖动接近原点、坐标轴、辅助直线、标记点或整数时会轻轻吸附。拖过这个小范围即可脱开。按住 Alt 取消吸附，按住 Shift 约束平移方向。也可以关掉磁铁。 |
+
+**课堂实验**　打开「椭圆的参数方程」并保留参照。把中心从 (0, 0) 移到 (0, 2)。两个椭圆的方程为 `x²/16 + y²/4 = 1` 和 `x²/16 + (y−2)²/4 = 1`。相减得到 y = 1，代回得 x = ±2√3。再往上移 2 个单位时，切点在 (0, 2)。超过这个位置，交点消失。
+
+### 根式和小数怎样对照
+
+「图像设置 → 优先显示精确坐标」默认开启。简单分数、二次根式和部分常用角能从公式推出时，面板并列给出精确坐标与近似小数。比如参数椭圆在 t = π/4 处给出 `(2√2, √2) ≈ (2.82843, 1.41421)`。投影标签可直接读出根式。拖动、播放和无法识别的数值结果采用小数，显示方式不会更改输入。
+
+特殊点和交点的搜索受视窗、参数范围和采样密度限制。重合曲线没有孤立交点。极短分支、高频振荡、重根和靠得很近的切点可能漏检或合并。代入原式检验参数、定义域及可能的增根，再写出证明。
+
+### 从复平面升起曲面
+
+复变函数默认显示平面图。按住鼠标中键向上拖，或用「模高曲面」和「立体展开」滑块。用底面表示输入 z = x + iy，用高度表示 |w|，用色相表示 Arg w。鼠标拖动旋转，按住 Shift 拖动平移，滚轮缩放，点曲面选取可见位置。按住中键下拖或点「回到平面」，当前输入点保持不变。
+
+试试「平方映射」。在 z = 1 + i 处，w = 2i，高度为 2。绕原点转一圈，辐角的颜色转两圈。在「倒数映射」中，极点附近的模没有上界。曲面会标明显示上限并截去过高部分，读数仍由原函数计算。空心点标出无定义或高于上限的输入位置。
+
+## 看图与读数
 
 - **从割线到切线**　在「微积分 → 导数」中拖动橙色 Q、割线或 h 滑块，靠近 P 时会自动吸附，h 精确变为 0。两点重合时差商无定义。将它们重新拉开，比较左右两边的斜率。点画布上的「隐藏割线」可单独观察切线，再次显示会沿用上一个 h。切线是否存在要结合可导性判断。
 - **解析几何**　鼠标沿曲线或直线移动可读坐标，触屏可轻点。开启吸附后，靠近焦点、中心、顶点、圆心、交点、切点或弦中点会出现绿色提示。拖动橙色直线控制点时，可以让直线经过特殊点，也可以靠近可达的切线方向。按住 Alt 暂时解除吸附。隐藏直线会一并隐藏相应的交点提示。
@@ -194,7 +223,10 @@ dist 下是可独立运行的完整网页。入口文件按顺序加载脚本，
 | index.html、style.css、logo.svg | 布局、样式与标志 |
 | math.js | 表达式、公式排版转换、求根、求导、积分 |
 | pieces.js、pieceEditor.js、series.js | 分段解析、逐行输入、局部泰勒系数 |
-| landmarks.js、snap.js | 特殊点、间断分类、吸附与提示 |
+| landmarks.js、snap.js、placement.js | 特殊点、间断分类、控制点定位与吸附 |
+| locusPoints.js、locusAdjust.js、locusUI.js | 极坐标、参数方程与隐式曲线的关键点、调形和取点 |
+| reference.js、equality.js | 参照曲线、交点和精确坐标 |
+| complexLift.js | 复变函数的模高曲面、投影与取点 |
 | history.js、controls15.js | 最近输入、本例还原、视角快捷操作与阶数控制 |
 | surface16.js、contours.js、demo15.js | 曲面光照、可见性、等高线与配套示例 |
 | guide.js、hintsChoice.js、hintsLong.js | 选项与分问思路、对应推导和跳转 |
@@ -232,7 +264,24 @@ Open **dist/index.html** in a recent browser or double-click **数境-数学实�
 
 For the separate card library, keep **数境-LaTeX试绘卡.html** next to the main HTML file with both filenames unchanged. Select **EN**, search in either language, then use **Open graph**. The cards are also available directly inside the lab. Cards 1–66 retain their original numbers and 67–76 introduce the new integral experiments.
 
-### Reading a graph in 1.6
+### Adjust and compare curves in 1.7
+
+In **Graphs**, choose **Polar**, **Parametric** or **Implicit**. Open **Key points** to locate a result or point at it on the graph. A green ring signals a snap. A centre or focus can be inspected without moving P off the curve. If several parameter values reach the same point, choose one to see the direction of travel.
+
+- **Adjust** changes the curve directly. Move, turn or scale a polar graph. Move the centre or change an ellipse’s axes. Drag one endpoint of a parametric line segment while the opposite end stays fixed. The slider and comparison chart also snap to recognised parameter values.
+- **Line** adds a guide through two taps. Drag a purple handle to approach a possible tangent through the fixed handle. Click the equation to edit the line. Handles catch near the origin, coordinate axes, guide lines and integer positions. Keep moving to release, hold **Alt** to bypass, or switch off the magnet. Hold **Shift** to constrain a translation.
+- **Keep copy** fixes one orange reference curve. Try the parametric ellipse `x = 4 cos(t), y = 2 sin(t)`. Raise the blue ellipse by 2. Subtracting the two Cartesian equations gives y = 1, hence x = ±2√3. A total shift of 4 leaves one point of contact at (0, 2). Move higher and there are no intersections.
+- In **Graph settings**, **Prefer exact coordinates** shows simple fractions and radicals with a decimal approximation when the formula permits it. At t = π/4 the original ellipse gives `(2√2, √2) ≈ (2.82843, 1.41421)`. Dragging and playback use decimals. Changing the display keeps the input intact.
+
+Key points depend on the visible window, the parameter interval and sampling. Coincident arcs have no isolated intersections. Very short branches, rapid oscillations and nearly coincident roots may be missed or merged. Check the original equations and domain before writing a proof.
+
+### Lift a complex graph
+
+Start on the plane. Middle-drag up or use **3D modulus** and the **Lift** slider. The base shows the input z. Height represents |w|, and hue encodes Arg w. Drag to rotate, Shift-drag to pan and use the wheel to zoom. Tap the visible surface for a reading. Middle-drag down or choose **2D plane** to flatten the graph without changing the input point.
+
+In **Squaring**, the input 1 + i gives 2i at height 2. Move around the origin once and the colours cycle twice. In **Reciprocal**, the height tends to infinity near zero. The mesh cuts off at a labelled display limit. Readings still use the original function. A hollow dot shows the input for an undefined or clipped value.
+
+### Reading a graph
 
 - In **Calculus**, drag Q, the secant or the h slider towards P. At the snap, h is exactly zero and the difference quotient is undefined. Pull the two points apart and compare the slopes on each side. **Hide secant** leaves the tangent visible where it exists. Showing the secant again preserves h.
 - In **Geometry**, hover over a line or curve, or tap on a touch screen. A green marker identifies nearby foci, vertices, centres, points of intersection and tangency, and chord midpoints. Drag an orange line handle towards a special point or an available tangent direction. Hold Alt to bypass snapping. Hiding the line removes its intersection labels.

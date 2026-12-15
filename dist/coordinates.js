@@ -132,9 +132,18 @@ function paramCartesian(X,Y){
   if(finite(j)&&j&&j===-l)return eqn('双曲线',['-',square('x'),square('y')],4*j,'作平方差，t² 与倒数平方项同时消去。t 不能为 0，正负两段分别描出两支。');
   return null
 }
+function poleOrigin(){
+ return S.type==='polar'?{x:S.poleX||0,y:S.poleY||0}:{x:0,y:0}
+}
+function offsetPole(){return S.type==='polar'&&!!(S.poleX||S.poleY)}
+function polarProjectionTex(){
+ const {x,y}=poleOrigin();
+ return 'x='+(x?texNum(x,6)+'+':'')+'r\\cos\\theta,\\quad y='+(y?texNum(y,6)+'+':'')+'r\\sin\\theta'
+}
 function polarPair(tree){
   const r=swapSymbols(tree,{q:'t'});
-  return unitVector('t').map(f=>mulTerm(r,f))
+  const {x,y}=poleOrigin();
+  return unitVector('t').map((f,i)=>sumTerm(mulTerm(r,f),i?y:x))
 }
 function implicitPolar(tree){
   return swapSymbols(tree,{x:mulTerm('r',['cos','q']),y:mulTerm('r',['sin','q'])})
@@ -209,14 +218,19 @@ function fromCartesianSource(source){
 }
 function getLocusCartesian(){
   const [m,n]=compiled.models;
-  if(S.type==='polar')return polarCartesian(m.num);
+  if(S.type==='polar'){
+   const rec=polarCartesian(m.num);
+   if(!rec?.tree||!offsetPole())return rec;
+   const {x,y}=poleOrigin(),tree=swapSymbols(rec.tree,{x:sumTerm('x',-x),y:sumTerm('y',-y)});
+   return {...rec,tree,tex:shortExpr(tree)+'=0',note:L('先用相对于极点的坐标消元，再加上极点的平移量。','Eliminate the angle relative to the pole, then translate back to the fixed axes.')}
+  }
   if(S.type==='param2')return paramCartesian(m.num,n.num)
 }
 function convertSteps(){
   const pol=S.type==='polar',m=compiled.models[0],n=compiled.models[1],record=getLocusCartesian();
   const pair=pol?polarPair(m.num):[m.num,n.num];
   let html='<div class="stack coord-steps">';
-  if(pol)html+='<h3>① 将极径分解为两个投影</h3>'+formula('r='+m.numTex)+formula('x=r\\cos\\theta,\\quad y=r\\sin\\theta')+
+  if(pol)html+='<h3>① 将极径分解为两个投影</h3>'+formula('r='+m.numTex)+formula(polarProjectionTex())+
       '<h3>② 令 t = θ，得到同一条参数轨迹</h3>'+formula('x(t)='+shortExpr(pair[0]))+formula('y(t)='+shortExpr(pair[1]));
   else html+='<h3>① 两个坐标共用同一个 t</h3>'+formula('x(t)='+shortExpr(pair[0]))+formula('y(t)='+shortExpr(pair[1]))+
       '<p>每个 t 同时给出横、纵坐标。连起这些点，就得到轨迹。</p>';
@@ -262,11 +276,16 @@ Object.assign(actions,{
     notice('这里显示消元方程的全部分支。原参数范围可能只覆盖其中一段。',5000)
   },
   polarParam(){intoParamPair(...polarPair(compiled.models[0].num),{t0:S.t0,t1:S.t1,t:S.t,trace:S.trace,tangent:S.tangent})},
-  angleAt(value){const t=+value*PI;if(t<S.t0-1e-9||t>S.t1+1e-9)return toast('这个角度在当前范围之外');saveUndo();S.t=clamp(t,S.t0,S.t1);updateRanges();requestDraw();persist()},
+  angleAt(value){const t=+value*PI;if(t<S.t0-1e-9||t>S.t1+1e-9)return toast('这个角度在当前范围之外');saveUndo();delete S.locPin;delete S.onMirror;S.t=clamp(t,S.t0,S.t1);updateRanges();requestDraw();persist()},
   cycleGrid(){
     saveUndo();const a=['xy','polar','both'];S.coordGrid=a[(a.indexOf(S.coordGrid)+1)%3];render()
   },
-  toggleInset(){saveUndo();S.inset=!S.inset;render()}
+  toggleInset(){
+    saveUndo();
+    if(S.tool==='adjust'||S.tool==='line'){S.tool='pick';S.inset=true}
+    else S.inset=!S.inset;
+    render()
+  }
 });
 
 
@@ -314,7 +333,9 @@ function dropTuning(key){
   let m=compiled.models?.find(v=>v.key===key);if(!m)return;
   const bits=m.path.split('.'),last=bits.pop(),owner=bits.reduce((o,k)=>o?.[k],S);
   if(owner)delete owner[last];S.part=key;
-  if(S.type==='implicit')delete S.ecc
+  if(S.type==='implicit')delete S.ecc;
+  if(S.type==='polar'){S.poleX=0;S.poleY=0}
+  if(isLocus()){delete S.onMirror;delete S.locPin}
 }
 function polarSpecial({original,shape,bind,withType}){
   if(!isOp(original,'/')||dependsOn(original[1],'q')||usesAny(original,params.replace('q','')))return;
@@ -346,22 +367,22 @@ function trajectoryPanel(){
 function livePoint(p){
   const el=$('livePoint');if(!el)return;
   if(!finite(p.x+p.y)){syncHTML(el,'当前参数处无定义，试着移动滑块。');return}
-  const pol=S.type==='polar',{rho,phi}=polarOf(p.x,p.y);
+  const pol=S.type==='polar',origin=poleOrigin(),{rho,phi}=polarOf(p.x-origin.x,p.y-origin.y);
   const t=S.t;
   const lines=pol?
    '<div class="between"><b>极坐标</b><span>r = '+pretty(p.r,4)+'　θ = '+pretty(t*180/PI,2)+'°</span></div>'+
-   '<div class="proj-pair"><div>x = r cos θ<b>'+pretty(p.x,4)+'</b></div><div>y = r sin θ<b>'+pretty(p.y,4)+'</b></div></div>':
+   '<div class="proj-pair"><div>x = '+(origin.x?'h + ':'')+'r cos θ<b>'+pretty(p.x,4)+'</b></div><div>y = '+(origin.y?'k + ':'')+'r sin θ<b>'+pretty(p.y,4)+'</b></div></div>':
    '<div class="between"><b>直角坐标</b><span>t = '+pretty(t,4)+'</span></div><div class="proj-pair"><div>x(t)<b>'+pretty(p.x,4)+'</b></div><div>y(t)<b>'+pretty(p.y,4)+'</b></div></div>';
   const move=pol&&p.r< -1e-10?'r 为负，点在极角射线的反向。':phi==null?'点在极点，方位角可以任取。':pol?'':'参数 t 决定点的位置，通常不等于方位角。';
-  const extra=pol&&p.r>=-1e-10&&phi!==null?'':'<div class="point-standard">'+polarPointText(p)+'</div>';
-  syncHTML(el,lines+extra+(move?'<p>'+move+'</p>':''))
+  const extra=offsetPole()?'<div class="point-standard">'+L('极点','Pole')+' (h, k) = '+coordText(origin.x,origin.y,4)+'</div>':pol&&p.r>=-1e-10&&phi!==null?'':'<div class="point-standard">'+polarPointText(p)+'</div>';
+  syncHTML(el,lines+liveExactPanel(p)+extra+(move?'<p>'+move+'</p>':''))
 }
 
 
 function coordinateGrid(){
   const kind=S.coordGrid||'xy';
   if(kind==='xy'||!prefs.grid){grid();return}
-  const {cx,cy,u}=G,extent=Math.hypot(W,H),dist=Math.hypot(cx-W/2,cy-H/2),reach=extent+dist,step=nice(52/u);
+  const {u}=G,o=poleOrigin(),cx=G.x(o.x),cy=G.y(o.y),extent=Math.hypot(W,H),dist=Math.hypot(cx-W/2,cy-H/2),reach=extent+dist,step=nice(52/u);
   if(kind==='both'){g.save();g.globalAlpha=.46;grid();g.restore()}
   if(dist<extent*2){
     for(let r=step*u;r<reach;r+=step*u)circ(cx,cy,r,null,kind==='both'?'#d6e2f4':'#e0e7f1',1);
@@ -382,18 +403,18 @@ function coordinateGrid(){
 }
 function projectionAt(p,pol){
   if(!finite(p.x+p.y))return;
-  const {cx,cy,u}=G,x=G.x(p.x),y=G.y(p.y);
+  const {u}=G,o=pol?poleOrigin():{x:0,y:0},cx=G.x(o.x),cy=G.y(o.y),x=G.x(p.x),y=G.y(p.y);
   if(S.projection!==false){
-    segment(p.x,0,p.x,p.y,colors[2],1.6,[5,5]);segment(0,p.y,p.x,p.y,colors[1],1.6,[5,5]);
-    segment(0,0,p.x,0,colors[1],2.7);segment(0,0,0,p.y,colors[2],2.7);
+    segment(p.x,o.y,p.x,p.y,colors[2],1.6,[5,5]);segment(o.x,p.y,p.x,p.y,colors[1],1.6,[5,5]);
+    segment(o.x,o.y,p.x,o.y,colors[1],2.7);segment(o.x,o.y,o.x,p.y,colors[2],2.7);
     circ(x,cy,4,colors[1],'white',1.4);circ(cx,y,4,colors[2],'white',1.4);
     if(prefs.labels&&W>500){
-      if(abs(x-cx)>26&&abs(y-cy)>22)chip(x,cy,'x = '+pretty(p.x,3),colors[1],p.y>=0?'se':'ne');
-      if(abs(y-cy)>26&&abs(x-cx)>22)chip(cx,y,'y = '+pretty(p.y,3),colors[2],p.x>=0?'nw':'ne')
+      if(abs(x-cx)>26&&abs(y-cy)>22)chip(x,cy,(o.x?'x − h':'x')+schoolNumbers.measure(p,'x',o.x),colors[1],p.y>=0?'se':'ne');
+      if(abs(y-cy)>26&&abs(x-cx)>22)chip(cx,y,(o.y?'y − k':'y')+schoolNumbers.measure(p,'y',o.y),colors[2],p.x>=0?'nw':'ne')
     }
   }
   if(!pol&&!S.projection)return;
-  const r=Math.hypot(p.x,p.y),t=pol?S.t:Math.atan2(p.y,p.x);
+  const r=Math.hypot(p.x-o.x,p.y-o.y),t=pol?S.t:Math.atan2(p.y,p.x);
   if(r<1e-10&&!pol)return;
   if(pol||S.coordGrid!=='xy'){
     const a=t%TAU,ray=Math.max(75,Math.min(Math.hypot(W,H),u*r+54)),radius=clamp(r*u*.28,26,58);
@@ -408,7 +429,7 @@ function projectionAt(p,pol){
     }
     if(pol&&p.r>=0&&r*u<50)path(cx,cy,...pt(t,75),colors[3],1.6,[4,4]);
     if(r*u>1)path(cx,cy,x,y,pol&&p.r<0?colors[3]:colors[2],2.25);
-    if(prefs.labels&&r*u>120)chip((cx+x)/2,(cy+y)/2,(pol?'r = ':'ρ = ')+pretty(pol?p.r:r,3),pol&&p.r<0?colors[3]:colors[2],'ne')
+    if(prefs.labels&&r*u>120)chip((cx+x)/2,(cy+y)/2,(pol?'r':'ρ')+decimalMeasure(pol?p.r:r,3),pol&&p.r<0?colors[3]:colors[2],'ne')
   }
 }
 function directionArrow(p,tx,ty){
@@ -462,7 +483,7 @@ function inInset(p){
   return r&&p.px>=r.x&&p.px<=r.x+r.w&&p.py>=r.y&&p.py<=r.y+r.h
 }
 function traceInset(p){
-  const {x,w}=cache.inset;S.t=S.t0+(S.t1-S.t0)*clamp((p.px-x-15)/(w-30),0,1);updateRanges();requestDraw()
+  const {x,w}=cache.inset;S.t=locusTimeStop(S.t0+(S.t1-S.t0)*clamp((p.px-x-15)/(w-30),0,1),w-30,p,'inset');delete S.locPin;delete S.onMirror;updateRanges();requestDraw()
 }
 
 

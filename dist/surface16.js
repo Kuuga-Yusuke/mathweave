@@ -34,13 +34,14 @@ function surfaceNormals(model){
 }
 // An offline CPU depth buffer avoids painter-order seams on overhanging parametric
 // surfaces. Interpolate height and vertex light separately, never across gaps.
-function drawSmoothSurface(model,unit){
- const {pitch,yaw,mesh}=S;
- const active=S.spin||drag?.camera||rangeFinger!=null||!!anim;
+// A complex graph supplies phase colours and a linear upper clipping plane.
+function drawSmoothSurface(model,unit,phase=null){
+ const {pitch,yaw,mesh}=phase||S;
+ const active=S.spin||drag?.camera||rangeFinger!=null||!!anim||phase?.active;
  const density=Math.min(active?1:Math.max(1.6,dpr),Math.sqrt((active?400000:1750000)/(W*H)));
  const width=Math.max(1,Math.round(W*density)),height=Math.max(1,Math.round(H*density));
  const sx=width/W,sy=height/H;
- const key=[W,H,width,height,pitch,yaw,S.offX,S.offY,unit,mesh,contourMode()].join('|');
+ const key=[W,H,width,height,pitch,yaw,S.offX,S.offY,unit,mesh,phase?phase.key:contourMode()].join('|');
  let raster=cache.surfaceRaster;
  if(!raster||raster.width!==width||raster.height!==height){
   const el=document.createElement('canvas');el.width=width;el.height=height;
@@ -52,7 +53,7 @@ function drawSmoothSurface(model,unit){
   const depth=raster.depth,pixels=raster.image.data;
   const sn=Math.sin(yaw),cs=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch);
   const delta=model.max-model.min||1;
-  const lines=contourMode()==='both',opacity=mesh?(lines?.12:.235):0;
+  const lines=!phase&&contourMode()==='both',opacity=mesh?(lines?.12:.235):0;
   depth.fill(-Infinity);pixels.fill(0);
   for(const p of model.samples){
    const [nx,ny,nz]=p.N;
@@ -62,8 +63,12 @@ function drawSmoothSurface(model,unit){
    const shine=Math.max(0,(-.225*vx+.295*vy+.929*vz)*facing)**18;
    const light=.79+.222*diffuse+.04*abs(vz),gloss=shine*14;
    const [x,y,z]=p.screen;
-   p.paint=[x*sx,y*sy,z,1023*(p[2]-model.min)/delta,light,gloss,p.row,p.col]
+   p.paint=[x*sx,y*sy,z,1023*((p[2]-model.min)/delta),light,gloss,p.row,p.col];
+   if(phase)p.paint.push(...p.rgb)
   }
+  // Shade equal-modulus bands at the pixel height. Sampling the abrupt
+  // colour change at the mesh corners would leave jagged rings.
+  const bandOffset=phase?.rings?Math.log2(model.ceiling/1023):null;
   function triangle(a,b,c){
    const x0=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0]))),x1=Math.min(width-1,Math.ceil(Math.max(a[0],b[0],c[0])));
    const y0=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1]))),y1=Math.min(height-1,Math.ceil(Math.max(a[1],b[1],c[1])));
@@ -83,15 +88,30 @@ function drawSmoothSurface(model,unit){
      if(u< -1e-7||v< -1e-7||u+v>1.0000001)continue;
      const z=b[2]+za*u+zc*v;
      if(z<depth[index])continue;
+     const heightIndex=b[3]+ha*u+hc*v;
+     if(phase&&heightIndex>1023.00001)continue;
      depth[index]=z;
      const w=1-u-v,shade=a[4]*u+b[4]*w+c[4]*v;
      const line=opacity?opacity*Math.max(0,1-Math.min(sideA?u*altA:1,sideC?v*altC:1)):0;
-     const i=3*Math.max(0,Math.min(1023,Math.round(b[3]+ha*u+hc*v)));
-     const light=shade*(1-line),gloss=a[5]*u+b[5]*w+c[5]*v;
+     let light=shade*(1-line),gloss=a[5]*u+b[5]*w+c[5]*v;
      const k=index*4;
-     pixels[k]=surfaceColors[i]*light+gloss;
-     pixels[k+1]=surfaceColors[i+1]*light+gloss;
-     pixels[k+2]=surfaceColors[i+2]*light+gloss;
+     if(phase){
+      if(bandOffset!==null&&heightIndex>0){
+       const exponent=Math.log2(heightIndex)+bandOffset;
+       const cycle=exponent-Math.floor(exponent);
+       const t=Math.abs(cycle-.5)*2;
+       light*=.94+.12*cycle;
+       gloss+=35*t**14
+      }
+      pixels[k]=(a[8]*u+b[8]*w+c[8]*v)*light+gloss;
+      pixels[k+1]=(a[9]*u+b[9]*w+c[9]*v)*light+gloss;
+      pixels[k+2]=(a[10]*u+b[10]*w+c[10]*v)*light+gloss
+     }else{
+      const i=3*Math.max(0,Math.min(1023,Math.round(heightIndex)));
+      pixels[k]=surfaceColors[i]*light+gloss;
+      pixels[k+1]=surfaceColors[i+1]*light+gloss;
+      pixels[k+2]=surfaceColors[i+2]*light+gloss
+     }
      pixels[k+3]=255
     }
    }

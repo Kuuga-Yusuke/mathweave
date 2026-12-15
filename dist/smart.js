@@ -78,10 +78,11 @@ function buildModel(original,opt){
   const {path,axes='x',key='raw',complex=false}=opt;
   const x=axes[0],named=opt.named||[...params].filter(k=>!axes.includes(k)).join('');
   const letters=[...named].filter(k=>dependsOn(original,k));
-  S.p??={};S.ranges??={};
-  let tune=get(path);
-  if(!tune||typeof tune!=='object'||Array.isArray(tune)){tune={};set(path,tune)}
-  const paramPath=opt.paramPath||'p',env=get(paramPath);
+  const state=opt.state||S;
+  state.p??={};state.ranges??={};
+  let tune=get(path,state);
+  if(!tune||typeof tune!=='object'||Array.isArray(tune)){tune={};set(path,tune,state)}
+  const paramPath=opt.paramPath||'p',env=get(paramPath,state);
   const shape={original,opt,axes,letters,tune,path,key,kind:'general',title:opt.title||'复合函数',roles:{},fields:[],moves:[],env};
   const {fields,moves,roles}=shape,bound=new Map();
   for(let letter of letters)if(!finite(env[letter]))env[letter]=1;
@@ -222,6 +223,13 @@ function buildModel(original,opt){
       [['dx',x==='q'?'角度平移 · 弧度':x==='t'?'时间平移':'水平平移','h'],['dy',x==='q'?'极径增量':'竖直平移','v']]);
     for(const [id,label,sym] of shifts)bind(id,label,0,'move',sym,'moves')
   }
+  if(opt.locusScale&&!opt.noMove){
+    if(axes==='t'&&polynomial(original,'t',1))bind('drift',L('线性增量','Linear term'),0,'scale','v','moves');
+    if(axes==='xy'){
+      bind('stretchX',L('横向伸缩','Horizontal scale'),1,'length','s_x','moves');
+      bind('stretchY',L('纵向伸缩','Vertical scale'),1,'length','s_y','moves')
+    }else bind('stretch',axes==='q'?L('极径倍率','Radius scale'):L('分量伸缩','Component scale'),1,'length','s','moves')
+  }
   shape.val=id=>{
     const d=roles[id];
     if(!d)return 0;
@@ -229,7 +237,7 @@ function buildModel(original,opt){
   };
   shape.assign=(id,n)=>{
     let d=roles[id];if(!d||!finite(n)||opt.fixed||abs(n)>1e7)return;
-    set(d.loc,n*d.signed)
+    set(d.loc,n*d.signed,state)
   };
   shape.all=[...fields,...moves];
   shape.signature=()=>shape.all.map(d=>shape.val(d.id)).join('|');
@@ -251,8 +259,14 @@ function buildModel(original,opt){
       tree=sumTerm(swapSymbols(tree,{z}),w);
       if(shape.val('di'))tree=sumTerm(tree,mulTerm(shape.val('di'),'i'))
     }else if(axes==='xy'){
-      tree=sumTerm(swapSymbols(tree,{x:sumTerm('x',-h),y:sumTerm('y',-v)}),w)
+      const u=sumTerm('x',-h),q=sumTerm('y',-v);
+      const sx=shape.val('stretchX')||1,sy=shape.val('stretchY')||1;
+      tree=sumTerm(swapSymbols(tree,{x:sx===1?u:['/',u,sx],y:sy===1?q:['/',q,sy]}),w)
+    }else if(opt.locusScale&&shape.val('stretch')&&shape.val('stretch')!==1){
+      if(h)tree=swapSymbols(tree,{[x]:sumTerm(x,-h)});
+      tree=axes==='q'?mulTerm(shape.val('stretch'),sumTerm(tree,v)):sumTerm(mulTerm(shape.val('stretch'),tree),v)
     }else if(h||v)tree=sumTerm(swapSymbols(tree,{[x]:sumTerm(x,-h)}),v);
+    if(axes==='t'&&shape.val('drift'))tree=sumTerm(tree,mulTerm(shape.val('drift'),'t'));
     if(numeric&&letters.length)tree=tidyTree(swapSymbols(tree,Object.fromEntries(letters.map(k=>[k,(opt.fixed||env)[k]]))));
     return tree
   };
@@ -290,7 +304,7 @@ function smartTex(tree,axes='x'){
 }
 function smartExpression(raw,axes,path='tune',opt={}){
   const named=[...params].filter(k=>!axes.includes(k)).join(''),math=compile(raw,axes+named,opt.complex);
-  const defaultLog=new Set(math.used.filter(k=>!axes.includes(k)&&!finite(S.p?.[k])));
+  const defaultLog=new Set(math.used.filter(k=>!axes.includes(k)&&!finite((opt.state||S).p?.[k])));
   return buildModel(math.ast,{axes,path,...opt,defaultLog})
 }
 function smartSlider(d){
@@ -382,6 +396,8 @@ function syncModelTip(m){
 }
 function resetModel(m){
   if(!m)return;
+  if(S.type==='polar'){S.poleX=S.poleY=0;delete S.locPin;delete S.onMirror}
+  if(isLocus()){delete S.pick;delete S.locPin}
   for(let d of m.all){
     if(!d.letter)set(d.loc,d.base);
     else{

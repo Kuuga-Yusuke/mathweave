@@ -147,7 +147,7 @@ function getFeatures(shown,lines){
 }
 function plotTool(){
   let t=S.tool;
-  setToolbar(toolbar(tool('tool:pan','hand','移动',t==='pan','平移视图，不改变函数')+tool('tool:adjust','adjust','调形',t==='adjust','拖动控制点改变函数')+rule+tool('tool:point','point','点',t==='point','点击画布标记点')+tool('tool:line','line','直线',t==='line','点击两点绘制直线')+tool('tool:tangent','tangent','切线',t==='tangent','点击曲线作切线')+rule+tool('analysis','cross',analysisLabels[S.analysis],false,'查找交点、零点、极值和截距').replace('</button>',I('chevron-down',14)+'</button>')+(t==='adjust'?'':snapTool())));
+  setToolbar(toolbar(tool('tool:pan','hand','移动',t==='pan','平移视图，不改变函数')+tool('tool:adjust','adjust','调形',t==='adjust','拖动控制点改变函数')+rule+tool('tool:point','point','点',t==='point','点击画布标记点')+tool('tool:line','line','直线',t==='line','点击两点绘制直线')+tool('tool:tangent','tangent','切线',t==='tangent','点击曲线作切线')+rule+tool('analysis','cross',analysisLabels[S.analysis],false,'查找交点、零点、极值和截距').replace('</button>',I('chevron-down',14)+'</button>')+snapTool()));
 }
 function plotDraw(){
   for(const o of compiled.curves)o.update();
@@ -177,7 +177,7 @@ function plotDraw(){
   if(!S.hideFeatures){
     for(const [i,p] of features.slice(0,60).entries()){
       const dense=features.length>6||W<510;
-      let name=dense?p.name:p.name+'  '+coordText(p.x,p.y);
+      let name=dense?p.name:p.name+'  '+pointCanvas(p,2);
       graphDot(p.x,p.y,'#25324b',name,dense?'ne':i%3===0?'farW':i%3===1?'nw':'farE')
     }
   }
@@ -185,7 +185,7 @@ function plotDraw(){
   if(checkmarkReady()&&S.tool!=='adjust')checkmarkGuides();
   if(S.exam==='h26-5')showParabolaFoci();
   S.marks.forEach((p,i)=>{
-    graphDot(p.x,p.y,colors[2],coordText(p.x,p.y,4),'ne',true);
+    graphDot(p.x,p.y,colors[2],pointCanvas(p,4),'ne',true);
     if(['point','pan'].includes(S.tool))handles.push({key:'mark:'+i,px:G.x(p.x),py:G.y(p.y),x:p.x,y:p.y})
   });
   if(extra.lineStart){const q=extra.lineStart;graphDot(q.x,q.y,colors[3],'P','nw',true);if(hover)segment(q.x,q.y,hover.x,hover.y,colors[3],1.9,[7,4])}
@@ -275,16 +275,20 @@ function drawAdjust(){
 }
 function adjustDrag(d,p){
   const o=compiled.curves[S.selected];if(!o||o.c.locked)return;
-  const m=o.model,round=v=>Math.round(v*1000)/1000;
-  const dx=p.x-d.start.x,dy=p.y-d.start.y;
+  const m=o.model;
+  const free=d.key==='moveFn'||d.key==='slope';
+  const axis=d.key==='moveFn'&&['x','y'].includes(S.dragAxis)?S.dragAxis:
+    free?null:['freq','phase','logBase','logEdge'].includes(d.key)?'x':'y';
+  const base=d.origin||d.base;
+  const tangent=d.targets&&!p.shift&&turnToTangent(d,p,{x:base.x+p.x-d.start.x,y:base.y+p.y-d.start.y});
+  const {dx,dy,hit}=tangent?{dx:tangent.x-base.x,dy:tangent.y-base.y,hit:tangent}:
+    snappedShift(d,p,base,{axis,lines:d.guides||[],points:d.anchorMarks||[]});
+  const round=v=>hit.planar?v:Math.round(v*10000)/10000;
   if(d.key==='moveFn'){
-    if(!p.shift)d.axis=null;
-    else d.axis??=abs(dx)>=abs(dy)?'x':'y';
-    const axis=S.dragAxis==='x'||S.dragAxis==='y'?S.dragAxis:d.axis;
-    m.assign('dx',axis==='y'||!dx?d.dx:round(d.dx+dx));
-    m.assign('dy',axis==='x'||!dy?d.dy:round(d.dy+dy));
+    m.assign('dx',!dx?d.dx:round(d.dx+dx));
+    m.assign('dy',!dy?d.dy:round(d.dy+dy));
     d.moveX=m.val('dx')-d.dx;d.moveY=m.val('dy')-d.dy;
-    d.constraint=axis
+    d.axis=d.lockAxis
   }
   dragFeature(m,d,dx,dy,round);
   if(d.key==='amp')m.assign('amp',round(d.amp+dy));
@@ -312,13 +316,15 @@ function plotDown(p){
   }
   const m=compiled.curves[S.selected]?.model;if(!m||m.opt.fixed)return;
   const base=h||p,origin=!h?closest(p,15):h;
-  return {origin,key:h?.key||'moveFn',base,baseValue:m.val('base'),exponent:m.val('rate')*(base.x-m.val('dx'))+m.val('inner'),...Object.fromEntries(['dx','dy','amp','freq','phase','intercept','bias','rate','coef0','coef1','coef2'].map(k=>[k,m.val(k)]))}
+  const fixed=h?.key==='slope'?{x:m.val('dx'),y:m.val('intercept')+m.val('dy')}:null;
+  const targets=fixed?cartesianTangencies(fixed,S.selected):null;
+  return {origin,fixed,targets,guides:guideLines(S.selected),anchorMarks:S.marks,key:h?.key||'moveFn',base,baseValue:m.val('base'),exponent:m.val('rate')*(base.x-m.val('dx'))+m.val('inner'),...Object.fromEntries(['dx','dy','amp','freq','phase','intercept','bias','rate','coef0','coef1','coef2'].map(k=>[k,m.val(k)]))}
 }
 function plotDrag(d,p){
   if(d.key.startsWith('mark:')){
     const index=+d.key.split(':')[1],q=plotSnap(p,d.key,true);
     if(q?.excluded)return;
-    const nearest=q||closest(p,11)||p;S.marks[index]={x:nearest.x,y:nearest.y}
+    const nearest=q||closest(p,11)||snapPosition(p,p,p,d.key,{lines:guideLines()});S.marks[index]={x:nearest.x,y:nearest.y}
   }else if(d.key.startsWith('tan:')){
     const l=S.lines[+d.key.split(':')[1]],f=compiled.curves[l.i].fn;
     const x=snapAbscissa(f,p.x,d.key,p);
@@ -447,7 +453,7 @@ Object.assign(actions,{
   lineSave(i){
     let change={};try{for(let k of ['x','k','c'])if($('l'+k))change[k]=parseValue($('l'+k).value);
     if('x' in change&&!finite(slope(compiled.curves[S.lines[i].i].fn,change.x)))throw Error('此处切线斜率不确定');
-    saveUndo();Object.assign(S.lines[i],change);modal.close();render()}catch(e){$('lineError').textContent=e.message}
+    saveUndo();Object.assign(S.lines[i],change);delete S.lines[i].ends;delete S.locPin;modal.close();render()}catch(e){$('lineError').textContent=e.message}
   },
   range:rangeDialog,
   applyRange(k){

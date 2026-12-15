@@ -798,3 +798,67 @@ dialog:has(#entryBody) .body{padding-bottom:13px}
  html[lang=en] .toolbar:has([data-act="geoVisibility"]) button{font-size:10.5px}
 }
 .meet-note{border-left:3px solid #ff975c;padding:4px 0 4px 10px;color:#744726}
+
+/* Plane-curve tools, coordinates, branch selection */
+#corner.avoid-grip,#topright.avoid-grip{right:auto;left:10px}
+#stage:has(#corner.avoid-grip) #coord{left:56px}
+.loc-tools{display:grid;gap:6px;margin:-3px 0 3px}
+.loc-tools .smart-links{margin:0;justify-content:flex-start;gap:4px}
+.loc-tools .tiny-action{padding-inline:5px}
+.loc-tools .ref-on{background:#fff3e6;color:#994609}
+.loc-tools .ref-on svg{color:#cf611c}
+@media(max-width:390px){
+ html[lang=en] .loc-tools .tiny-action{padding-inline:3px;font-size:12px;gap:3px}
+ html[lang=en] .loc-tools .tiny-action svg{width:13px;height:13px}
+}
+.loc-line{display:flex;align-items:center;gap:3px;padding:2px 6px;background:#f7f5ff;border-radius:9px}
+.loc-line button:first-child{flex:1;justify-content:flex-start;overflow:hidden;color:#7345cb;font-size:13px}
+.loc-line i{width:9px;height:9px;border-radius:50%;flex:none}
+.loc-list{display:grid;gap:5px;margin:12px 0;max-height:55vh;overflow:auto}
+.loc-list button{width:100%;color:#334363;display:grid;grid-template-columns:1fr auto 20px;gap:8px;text-align:left;border:1px solid var(--line);padding:10px 12px}
+.loc-list button span{white-space:normal;overflow-wrap:anywhere}
+.loc-list button span:nth-child(2){font-size:13px;text-align:right;font-variant-numeric:tabular-nums;color:#146f61}
+.loc-read{border:1px solid #b7e4d7;background:#effaf6;border-radius:12px;padding:9px 12px;color:#126755;font-size:13px}
+.loc-read .between{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.loc-value{font-size:15px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.loc-read p{font-size:12px;margin-top:4px}
+.loc-branches{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-top:7px;font-size:12px}
+.loc-branches button{border:1px solid #b7e4d7;background:#fff;color:#146757;font-size:12px;padding:3px 6px}
+#snapBadge{max-width:calc(100% - 16px);white-space:normal;overflow-wrap:anywhere}
+@media(min-width:761px) and (max-width:1210px){
+ .loc-bar .rule{display:none}.loc-bar button{gap:4px;padding-inline:7px}
+ .loc-bar [data-act="cycleGrid"] span,.loc-bar [data-act="toggleInset"] span{display:none}
+}
+@media(min-width:761px) and (max-width:1000px){
+ .loc-bar button:not([data-act="tool:adjust"]) span{display:none}
+ .loc-bar button{padding-inline:5px}
+}
+@media(max-width:760px){
+ .loc-bar .rule{display:none}.toolbar.loc-bar{gap:2px;padding:4px}
+ .toolbar.loc-bar button,html[lang=en] .toolbar.loc-bar button{min-width:35px;max-width:59px;gap:3px;padding-inline:4px;font-size:11px}
+}
+@media(max-width:460px){
+ .toolbar.loc-bar button,html[lang=en] .toolbar.loc-bar button{padding-inline:2px;min-width:31px;max-width:42px}
+ .toolbar.loc-bar [data-act="cycleGrid"] span,.toolbar.loc-bar [data-act="toggleInset"] span{display:none}
+ html[lang=en] .toolbar.loc-bar button{font-size:10px}
+}
+@media(max-width:360px){
+ .toolbar.loc-bar{gap:1px}
+ .toolbar.loc-bar button,html[lang=en] .toolbar.loc-bar button{flex:1 1 auto;width:33px;min-width:31px;font-size:10px}
+ html[lang=en] .toolbar.loc-bar [data-act="tool:tangent"] span{display:none}
+ .loc-list button{font-size:12px;padding:8px 6px;gap:4px}
+}
+
+#locPinSlot:empty{display:none}
+.exact-pair{display:inline-flex;max-width:100%;align-items:center;gap:6px 12px;flex-wrap:wrap;line-height:1.55;vertical-align:middle}
+.exact-pair .katex{font-size:1.12em}
+.exact-pair small{font-size:12px;line-height:1.5;color:#52657d;font-weight:450;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.points .grow:has(.exact-pair){white-space:normal;min-width:0;overflow-x:auto}
+.points .exact-pair{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.loc-list button:has(.exact-pair){grid-template-columns:1fr minmax(35%,63%) 18px}
+.loc-list .exact-pair{justify-content:flex-end}
+.live-exact{margin-top:8px;border-top:1px solid #d6e7fc;padding-top:6px}
+.loc-read .island-small{padding:3px;color:#316d5c}
+@media(max-width:480px){.loc-list button:has(.exact-pair){grid-template-columns:1fr 17px}
+.loc-list button:has(.exact-pair)>span:nth-child(2){grid-row:2;grid-column:1/-1;text-align:left}
+.loc-list .exact-pair{justify-content:flex-start}}

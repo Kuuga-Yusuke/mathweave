@@ -1,5 +1,6 @@
 'use strict';
 function prepComplex(){
+  liftDefaults();
   const m=smartExpression(S.raw,'z','tune',{complex:true});setupModels([m]);
   const obj={z:new Complex()};
   compiled.z=(re,im)=>{
@@ -7,18 +8,18 @@ function prepComplex(){
     try{return m.fn(obj)}catch{return null}
   }
 }
-function domainColor(w,rings){
+function domainColor(w,rings,lifted=false){
   if(!w||!finite(w.re+w.im))return [255,255,255];
   const radius=w.abs();
   if(radius<1e-12)return [0,0,0];
   let a=w.arg()/TAU;if(a<0)a++;
   let h=a*6,k=Math.floor(h),q=h-k;
-  let t=2/PI*Math.atan(Math.pow(radius,.54));
-  if(rings){
+  let t=2/PI*Math.atan(Math.pow(radius,lifted?.34:.54));
+  if(rings&&!lifted){
     let ring=Math.log2(radius);ring-=Math.floor(ring);
     t+=.14*(ring-.55)*Math.sin(PI*t)
   }
-  let c=(1-abs(2*t-1))*.79,b=t-c/2;
+  let c=(1-abs(2*t-1))*(lifted?.66:.79),b=t-c/2;
   return [[1,q,0],[1-q,1,0],[0,1,q],[0,1-q,1],[q,0,1],[1,0,1-q]][k%6].map(v=>(b+v*c)*255)
 }
 function refineDomain(key){
@@ -55,27 +56,32 @@ function domainImage(){
   ctx.putImageData(buf,0,0);cache.colorKey=sig;cache.texture=image;if(!preview&&!extra.exporting)refineDomain(sig);return image
 }
 function complexPanel(){
-  return eq('raw','w=')+modelPanel(true)+section('输入点 z')+pair(num('re','实部 Re z'),num('im','虚部 Im z'))+check('rings','显示等模圆环')+
+  return eq('raw','w=')+modelPanel(true)+liftPanel()+section('输入点 z')+pair(num('re','实部 Re z'),num('im','虚部 Im z'))+check('rings','显示等模圆环')+
   '<div class="row" style="gap:17px"><div class="wheel"></div><p class="small">色相对应辐角。<br>模越大，颜色越亮。<br>相邻色带的模相差两倍。</p></div>'
 }
 function drawComplex(){
   refreshModels();syncModelEquations();
-  setToolbar(toolbar(tool('tool:pan','hand','移动',S.tool!=='pick')+tool('tool:pick','point','取点',S.tool==='pick')));
-  viewport(7,5);g.drawImage(domainImage(),0,0,W,H);grid(true,'Re','Im');
-  let z=new Complex(S.re,S.im),w=compiled.z(S.re,S.im),ok=w&&finite(w.re+w.im);
-  const a=G.x(S.re),b=G.y(S.im);
-  path(G.cx,G.cy,a,b,'#ffffffc7',1.6,[6,5]);circ(a,b,9,'#202b46aa','white',2);
-  grabDot(S.re,S.im,'#253656','z = '+complexText(z,2),'z','ne');
-  setCursor(S.tool==='pick'?'crosshair':'grab');
+  setToolbar(liftToolbar());viewport(7,5);
+  if(liftReady())paintModulus();
+  else{
+   cache.liftScene=cache.liftRead=null;
+   g.drawImage(domainImage(),0,0,W,H);grid(true,'Re','Im');
+   const z=new Complex(S.re,S.im),a=G.x(S.re),b=G.y(S.im);
+   path(G.cx,G.cy,a,b,'#ffffffc7',1.6,[6,5]);circ(a,b,9,'#202b46aa','white',2);
+   grabDot(S.re,S.im,'#253656',prefs.labels?'z = '+complexText(z,2):'','z','ne');
+   setCursor(S.tool==='pick'?'crosshair':'grab')
+  }
+  const w=compiled.z(S.re,S.im),ok=w&&finite(w.re+w.im);
   setReadout(section('映射结果')+result('w = f(z)<strong>'+complexText(w,5)+'</strong>')+
     fact('模 |w|',ok?pretty(w.abs(),5):'未定义')+fact('主辐角 Arg w',ok&&w.abs()>1e-12?pretty(w.arg(),5)+' rad':'未定义')+
     fact('角度',ok&&w.abs()>1e-12?pretty(w.arg()*180/PI,3)+'°':'未定义')+
-    '<p class="small">拖动黑色标记，比较不同位置的输出。负实轴方向的角度为 π 或 −π。</p>')
+    (liftReady()?liftDetails(ok?w.abs():NaN):'<p class="small">拖动黑色标记，比较不同位置的输出。负实轴方向的角度为 π 或 −π。</p>'))
 }
 function chooseComplex(p){S.re=+p.x.toFixed(4);S.im=+p.y.toFixed(4);updateRanges();requestDraw()}
 pages.complex={prepare:prepComplex,panel:complexPanel,draw:drawComplex,
   spec:()=>({label:'w',vars:'z'+params,complex:true,hint:'用 z 表示复变量，i 表示虚数单位。试试 z^2、1/z 或 exp(i z)。'}),
-  down(p){if(handleAt(p.px,p.py)||S.tool==='pick')return {key:'z'}},drag(d,p){chooseComplex(p)},click(p){saveUndo();chooseComplex(p);if(S.tool!=='pick'&&!S.exam)modelFocus('raw');flashMath('select',p)}
+  down:liftDown,drag:liftDrag,click:liftClick,
+  caption:()=>S.raw+(liftReady()?L('   ·   高度 |w|   ·   颜色 Arg w','   ·   Height |w|   ·   Hue Arg w'):'')
 };
 function signalPanel(){
   let {type}=S,isL=type==='laplace',series=type==='series';

@@ -39,6 +39,7 @@ function changeControl(key,v){
     if(o&&(key===o.a||key===o.b))updateEcc()
   }
   if(S.type==='implicit')delete S.pick;
+  if(isLocus()){delete S.locPin;if(key==='t')delete S.onMirror}
   if(S.type==='plot'&&key.startsWith('lines.'))extra.pinned=null;
   if(S.type==='plot'&&key.startsWith('p.'))for(let c of S.curves)if(!c.local&&!c.locked)c.values=true
 }
@@ -151,8 +152,9 @@ function implicitSpecial({original,bind,shape,withType,variable}){
   const {type,c,s,h,k}=o;
   withType('conic',type==='line'?o.vertical?'竖直线':'直线':variations.geo[type]);
   if(type==='line'){
-    const slope=o.vertical?0:bind('slope','斜率',o.slope),b=bind('intercept',o.vertical?'直线横坐标':'纵截距',o.intercept);
-    return mulTerm(o.factor,['-',o.vertical?'x':'y',o.vertical?b:variable('x',slope,b)])
+    const slope=bind('slope',o.vertical?L('横向变化率 dx/dy','Rate dx/dy'):'斜率',o.vertical?0:o.slope);
+    const b=bind('intercept',o.vertical?L('横截距','x-intercept'):'纵截距',o.intercept);
+    return mulTerm(o.factor,['-',o.vertical?'x':'y',variable(o.vertical?'y':'x',slope,b)])
   }
   const circle=type==='circle',par=type==='parabola';
   const A=bind(circle?'radius':par?'focal':'axisA',circle?'圆的半径':par?'顶点到焦点的距离':type==='hyperbola'?'实半轴':'第一半轴',o.a,'length',circle?'R':par?'p':'a');
@@ -178,6 +180,7 @@ function extraConicFields(m){
 function pairedAxes(){
   if(S.type!=='param2'||S.exam||compiled.models?.length!==2)return;
   const [x,y]=compiled.models;
+  if([x,y].some(m=>m.roles.stretch&&m.val('stretch')!==1))return;
   if(![x,y].every(m=>['cos','sin'].includes(m.wave)&&m.roles.amp&&m.roles.phase&&m.roles.freq&&m.val('amp')>0&&m.roles.amp.signed===1))return;
   const freq=x.val('freq');if(abs(freq)<1e-10||abs(abs(freq)-abs(y.val('freq')))>1e-10)return;
   const phase=m=>Math.sign(m.val('freq'))*(m.val('phase')-m.val('freq')*m.val('dx')-(m.wave==='sin'?PI/2:0));
@@ -227,18 +230,9 @@ function drawImplicitHandles(){
   grabDot(x,y,colors[0],(type==='parabola'?'焦距参数':type==='circle'?'半径':'a =')+' '+pretty(a),'impA','ne');
   grabDot(h,k,colors[2],type==='parabola'?'顶点':'中心','impCenter','sw')
 }
-function implicitDrag(d,p){
-  if(!d.axes||S.frozen)return;
-  const {h,k,a,b,c,s,A,B}=d.axes,dx=p.x-d.start.x,dy=p.y-d.start.y;
-  const q=n=>+n.toFixed(3);
-  if(d.key==='impCenter'){compiled.model.assign('cx',q(h+dx));compiled.model.assign('cy',q(k+dy));delete S.pick}
-  if(d.key==='impA')changeControl(A.loc,Math.max(.05,q(a+dx*c+dy*s)));
-  if(d.key==='impB')changeControl(B.loc,Math.max(.05,q(b-dx*s+dy*c)));
-  updateRanges()
-}
 function normalizedConicTex(m){
   const o=m?.conic;if(!o||S.type!=='implicit'||S.level!==0)return;
-  if(o.type==='line')return o.vertical?'x='+texNum(m.val('intercept'),7):'y='+lineTex(m.val('slope'),m.val('intercept'));
+  if(o.type==='line')return (o.vertical?'x=':'y=')+lineTex(m.val('slope'),m.val('intercept'),o.vertical?'y':'x');
   if(abs(o.s*o.c)>1e-10)return;
   const c=m.val('cx'),d=m.val('cy'),x=sumTerm('x',-c),y=sumTerm('y',-d),u=o.c?mulTerm(o.c,x):mulTerm(o.s,y),v=o.c?y:x;
   const xp=square(o.c?x:y),yp=square(v);

@@ -160,10 +160,10 @@ function geoHandleDrag(index){
   stops:geometryPoints(o).filter(q=>geoDist(q,fixed)*G.u>6&&q.kind!=='lineAxis'&&q.kind!=='midpoint')}
 }
 function snapGeoHandle(d,p){
- if(!snapEnabled()||p.alt){d.read=null;return p}
+ if(!snapEnabled()||p.alt){clearSnap();d.read=null;return p}
  const point=nearestGeoSpot(p,d.stops,d.read);
  if(point){
-  d.read={...point,snapped:true};
+  clearSnap();d.read={...point,snapped:true};
   return point
  }
  let best=null,score=Infinity;
@@ -175,7 +175,9 @@ function snapGeoHandle(d,p){
   if(dist<geoRadius(p)*.76*release&&dist<score){score=dist;best={t,projection}}
  }
  d.read=best?.t||null;
- return best?.projection||p
+ if(best){clearSnap();return best.projection}
+ const free=snapPosition(p,d.moving,p,d.key);
+ return free.planar?free:p
 }
 function paintGeoProbe(){
  const pointer=hover||extra.geoTap,prev=cache.geoRead;
@@ -207,6 +209,6 @@ function paintGeoProbe(){
  circ(X,Y,hit.snapped?10.5:8.5,hue+'18','#ffffffdf',3.8);
  circ(X,Y,hit.snapped?10.5:8.5,null,hue,1.9);
  if(!handleAt(X,Y))circ(X,Y,4.5,hue,'#fff',1.6);
- const body=hit.label+(prefs.coords?'  '+coordText(hit.x,hit.y,W<500?3:5):'');
+ const body=hit.label+(prefs.coords?'  '+pointCanvas(hit,W<500?3:5):'');
  if(!chip(X,Y,body,hue,X>W*.55?'nw':'ne',true)&&prefs.coords)chip(X,Y,coordText(hit.x,hit.y,4),hue,'n',true)
 }

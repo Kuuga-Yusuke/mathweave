@@ -190,6 +190,7 @@ function probe(x,y,color=colors[0],label){
 }
 function fitView(mult,px=W/2,py=H/2){
   if(drawingOverlay())return zoomAnswer(mult,px,py);
+  if(liftReady()){S.liftZoom=clamp(S.liftZoom*mult,.2,8);requestDraw();return}
   if(S.mod==='space'){S.scale=clamp(S.scale*mult,.12,12);requestDraw();return}
   if(!G||!['plot','calc','geo','complex'].includes(S.mod))return;
   const z=clamp(S.view.z*mult,.003,4000),f=1-S.view.z/z;
@@ -200,10 +201,11 @@ function resetView(){
   delete extra.geoTap;closeMenu();closeMotionTag();clearSnap();
   if(drawingOverlay()){S.figureView={x:0,y:0,z:1};requestDraw();persist();return}
   const init=S.card!=null&&formulaCards[S.card]?formulaCardState(S.card):currentQuestion()?.setup||examples[S.mod][S.index].data;
+  if(S.mod==='complex')liftCameraHome();
   S.view={x:0,y:0,z:1,...init.view};if(S.mod==='space')Object.assign(S,{yaw:init.yaw??.78,pitch:init.pitch??.53,scale:init.scale??1,offX:0,offY:0,spin:false});
   clearFloat();hover=null;requestDraw();persist()
 }
 function pointer(ev){
   const r=canvas.getBoundingClientRect(),px=ev.clientX-r.left,py=ev.clientY-r.top;
-  return {px,py,x:G?.X(px),y:G?.Y(py),shift:ev.shiftKey||ev.button===2,alt:ev.altKey,touch:ev.pointerType==='touch'}
+  return {px,py,x:G?.X(px),y:G?.Y(py),shift:ev.shiftKey||ev.button===2,middle:ev.button===1,alt:ev.altKey,touch:ev.pointerType==='touch'}
 }

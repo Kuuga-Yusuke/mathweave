@@ -28,7 +28,7 @@ function flashMath(key,p,selection){
 }
 function motionStart(d,p){
   closeMotionTag();
-  if(!d||d.camera||d.key?.startsWith('mark:'))return;
+  if(!d||d.camera||d.key==='liftDrag'||d.key?.startsWith('mark:'))return;
   if(S.mod==='plot'||S.mod==='geo'||S.mod==='calc'||S.mod==='complex'||S.mod==='signal')beginTag(d.key||'pick',p)
 }
 function motionControl(key,dragging=false){
@@ -103,6 +103,9 @@ function motionContents(tag){
     }else{
       const o=conic();eqs=[o.tex];brief=o.circ?hi('R',S.a):o.par?hi('p',S.a):hi('e',S.ecc)
     }
+  }else if(isLocus()&&key.startsWith('guide:')){
+    const l=S.lines[+key.split(':')[1]];if(!l)return;
+    color=l.color;eqs=[l.vertical?'x='+texNum(l.c):'y='+lineTex(l.k,l.c)];brief=hi('m',l.vertical?Infinity:l.k)
   }else if(S.type==='param2'){
     eqs=compiled.models.map((m,i)=>(i?'y':'x')+'(t)='+m.numTex);
     brief=hi('t',S.t)
@@ -140,6 +143,7 @@ function motionContents(tag){
     const d=compiled.models?.flatMap(m=>m.all).find(f=>f.loc===control)||model?.all?.find(f=>f.loc===control);
     if(d||!brief)brief=hi(d?.sym||control.split('.').at(-1),value)
   }
+  if(isLocus()&&key==='locMove'&&drag?.moved)brief=hi('Δx',drag.moveX??0)+'    '+hi('Δy',drag.moveY??0);
   if(!eqs.length)return;
   return {eqs,brief,color}
 }

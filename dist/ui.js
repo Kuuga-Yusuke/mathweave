@@ -71,7 +71,7 @@ function eq(key,prefix='',color=colors[0]){
   return `<div class="equation"><span class="swatch row" style="--color:${color};justify-content:center">${I('wave',17)}</span><button class="math-btn" data-act="edit:${key}" title="编辑公式（支持 LaTeX）">${value}</button>${ib('edit:'+key,'square-pen','编辑公式')}</div>`
 }
 function points(list,type='locate',limit=20){
-  return '<div class="points">'+list.slice(0,limit).map((v,i)=>`<button data-act="${type}:${i}" title="定位到此点"><span class="letter">${v.name||String.fromCharCode(65+i)}</span><span class="grow">(${pretty(v.x,4)},&nbsp; ${pretty(v.y,4)})</span>${I('locate',16)}</button>`).join('')+'</div>'
+  return '<div class="points">'+list.slice(0,limit).map((v,i)=>`<button data-act="${type}:${i}" title="定位到此点"><span class="letter">${v.name||String.fromCharCode(65+i)}</span><span class="grow">${pointReading(v,4)}</span>${I('locate',16)}</button>`).join('')+'</div>'
 }
 function tool(act,ic,label,active=false,title){return button(act,ic,label,active?'active':'',title,18)}
 function toolbar(str){return '<div class="toolbar">'+str+'</div>'}
@@ -144,6 +144,12 @@ function help(){
   <h3>在图上作图</h3><p>点曲线读取坐标。选“直线”后点两次，选“切线”后点曲线。切点可拖动，双击画布可复位。双指捏合或滚轮缩放。三维图支持按住 Shift 或右键平移。</p>
   <h3>${L('解析几何读点','Reading coordinates in Geometry')}</h3>
   <p>${L('鼠标靠近曲线或直线就能读坐标。绿色圆环表示吸附到特殊点。选择「作切线」时只吸附曲线上的点。拖动橙色控制点可以让直线经过焦点、中心或顶点，也能吸附到相切的位置。按住 Alt 临时取消吸附。','Hover over a line or a conic for a coordinate readout. A green ring marks a snapped point. The tangent tool uses only points on the conic. Drag a line handle through a focus, centre or vertex, or toward a tangent. Hold Alt to bypass snapping.')}</p>
+  <h3>${L('找点、调曲线和比较两条曲线','Find a point, adjust a curve and compare')}</h3>
+  <p>${L('极坐标、参数方程与隐式曲线都有「特殊点」列表。选圆心或焦点时，P 留在曲线上。若多次经过同一点，可点不同的参数值比较各次的方向。','Use Key points in Polar, Parametric or Implicit graphs. Selecting a centre or focus leaves P on the curve. Where the path visits a point more than once, select a parameter value to see the direction on that visit.')}</p>
+  <p>${L('选「保留参照」固定一条橙色曲线。再选「调曲线」拖动彩色点，观察交点。拖动时靠近原点、坐标轴、辅助线或整数刻度会轻轻吸附。用「直线」点两处作辅助线，拖紫点靠近相切位置。','Choose Keep copy to fix the orange curve. Use Adjust to drag the coloured handles and look for intersections. Handles snap near the origin, axes, lines and integers. Choose Line and tap twice. Drag a purple handle towards a tangent.')}</p>
+  <p>${L('能从公式算出精确坐标时，面板会同时列出根式或分数和近似小数。可在「图像设置」中关闭「优先显示精确坐标」。','Where the formula yields a simple radical or fraction, the panel also shows a decimal approximation. Turn off Prefer exact coordinates in Graph settings for decimals alone.')}</p>
+  <h3>${L('复变函数的模高曲面','Modulus of a complex function')}</h3>
+  <p>${L('按住鼠标中键上拖升起曲面，下拖回到平面。也可以点「模高曲面」或调节「立体展开」。底面是输入 z，高度表示输出的模，颜色表示辐角。拖动旋转，按住 Shift 拖动平移，点曲面读取数值。','Drag with the middle button up or down, choose 3D modulus, or use the Lift slider. The plane shows z, height shows the output modulus and hue shows its argument. Drag to rotate, Shift-drag to pan and tap to read the value.')}</p>
   <h3>从参数读图</h3><p>点画布上的曲线或左侧彩色图标切换参数。一次函数有斜率和纵截距，对数函数有底数和真数系数。相位旁的 π 按钮可选常见弧度。点叠层图标用灰色虚线对照原图。新输入的同名字母默认独立，面板可切换联动。</p>
   <p>展开「平移图像」试试 h = 2 与 v = 1。横向替换为 x−2，竖向整体加 1。拖点或改值后，用曲线旁的重置按钮恢复参数。</p>
   <h3>切换坐标与轨迹</h3><p>函数绘图面板顶部可切换直角坐标、极坐标、参数方程和隐式曲线。直接粘贴 <code>\rho=4\cos\theta</code>、<code>x=4cos(t); y=2sin(t)</code> 或 <code>x²+y²=9</code> 也可自动切换。</p>
@@ -253,6 +259,7 @@ function paintPanel(){
   historyButtons()
 }
 function paintCorner(){
+  $('topright').classList.remove('avoid-grip');$('corner').classList.remove('avoid-grip');
   const kit=S.mod==='kit',sp=S.mod==='space',signal=S.mod==='signal';
   $('hud').innerHTML=(!mobile()&&document.body.classList.contains('folded'))?ib('fold','panel-left-open','展开面板','island')+restoreButton(true):'';
   $('topright').innerHTML=kit?'':ib('settings','settings-2','图像设置','island',20);
@@ -291,7 +298,7 @@ function redraw(){
   if(answerOpen()){drawAnswer();return}
   pages[S.mod].draw();if(S.mod==='geo')paintGeoProbe();paintSnap();motionUpdate();
   if(!inNewton()&&prefs.coords&&['plot','calc','geo','complex'].includes(S.mod)){
-    const probe=S.mod==='geo'&&cache.geoRead,v=probe||hover||{x:0,y:0};
+    const probe=(liftReady()&&(cache.liftRead||{x:S.re,y:S.im}))||(S.mod==='geo'&&cache.geoRead)||(isLocus()&&cache.locusRead)||extra.snap?.point?.planar&&extra.snap.point,v=probe||hover||{x:0,y:0};
     const digits=probe?4:2;
     $('coord').innerHTML=I('scan',15)+'<span>x &nbsp;'+pretty(v.x,digits)+'</span><span>y &nbsp;'+pretty(v.y,digits)+'</span>'
   }

@@ -134,6 +134,10 @@ function validateProject(v){
   if(r.n!==undefined&&(!Number.isInteger(r.n)||r.n<0||r.n>(r.type==='double'?26:r.type==='taylor'?10:100)))throw Error();
   if(r.N!==undefined&&(!Number.isInteger(r.N)||r.N<1||r.N>40))throw Error();
   if(r.surfaceStyle!==undefined&&!['color','lines','both'].includes(r.surfaceStyle)||r.density!==undefined&&!['low','normal','high'].includes(r.density))throw Error();
+  if(r.mod==='complex'&&r.lift!==undefined){
+    if(!finite(r.lift)||r.lift<0||r.lift>100||!finite(r.liftYaw)||abs(r.liftYaw)>TAU||!finite(r.liftTilt)||r.liftTilt<.12||r.liftTilt>1.43||
+       !finite(r.liftZoom)||r.liftZoom<.2||r.liftZoom>8||!finite(r.liftX)||!finite(r.liftY)||abs(r.liftX)>1e7||abs(r.liftY)>1e7)throw Error()
+  }
   if(r.mod==='space'&&(!finite(r.scale)||r.scale<.1||r.scale>12||!finite(r.span)||r.span<=0||r.span>1e7))throw Error();
   if(r.mod==='signal'&&(!finite(r.T)||r.T<.1||r.T>100||!finite(r.period)||r.period<=0))throw Error();
   if(r.mod==='kit'&&(!Array.isArray(r.history)||r.history.length>18))throw Error();
@@ -151,6 +155,17 @@ function validateProject(v){
   if(['pathInt','surfInt'].includes(r.type)){
     if(!['scalar','vector'].includes(r.measure)||!finite(r.cut)||r.cut<0||r.cut>100)throw Error();
     if(r.type==='surfInt'&&!Object.hasOwn(surfBases,r.baseZone)||r.type==='pathInt'&&!(r.t0<r.t1))throw Error()
+  }
+  if(r.mod==='plot'&&r.type!=='plot'){
+    for(const k of ['poleX','poleY'])if(r[k]!=null&&(!finite(r[k])||abs(r[k])>1e7))throw Error();
+    if(r.reference)checkReference(r.reference,r.type);
+    if(r.locPin&&(!finite(r.locPin.x)||!finite(r.locPin.y)))throw Error();
+    if(r.lines!=null&&(!Array.isArray(r.lines)||r.lines.length>8||r.lines.some(l=>l.kind!=='line'||!finite(l.k)||!finite(l.c)||!colors.includes(l.color)||typeof l.vertical!=='boolean')))throw Error();
+    for(const line of r.lines||[])if(line.ends){
+      const c=normalLine(line);
+      if(!Array.isArray(line.ends)||line.ends.length!==2||line.ends.some(p=>!locFinite(p)||abs(p.x*c.nx+p.y*c.ny-c.c)>1e-6*Math.max(1,abs(c.c))))throw Error()
+    }
+    for(const group of [r.tune,r.tuneX,r.tuneY])for(const key of ['stretch','stretchX','stretchY'])if(group?.[key]!=null&&group[key]<=0)throw Error();
   }
   if(r.mod==='plot'&&r.type==='plot'){
     if(!Array.isArray(r.curves)||!Array.isArray(r.lines)||!Array.isArray(r.marks))throw Error();
@@ -181,8 +196,9 @@ function settingsMenu(anchor){
   let body=(S.mod==='space'?(contourMode()==='lines'?'':check('mesh','曲面网格'))+check('pref.grid','底面网格',prefs.grid):check('pref.grid','网格',prefs.grid)+(S.mod!=='signal'?check('pref.minor','细分网格',prefs.minor)+check('pref.axis','坐标轴',prefs.axis)+check('pref.coords','坐标读数',prefs.coords):''))+
   (!['signal','space'].includes(S.mod)?check('pref.labels','图形标注',prefs.labels):'')+
   (S.mod==='plot'&&!isLocus()?check('numeric','显示参数代入式',S.numeric):'')+button('reload','rotate-ccw',S.exam?L('还原本题','Reset question'):S.card!=null?L('还原试绘卡','Reset card'):L('还原本例','Reset example'))+button('help','circle-help','使用帮助');
-  if(['plot','geo','calc','space','signal','complex'].includes(S.mod))body=check('pref.dragFormula','操作时显示公式浮签',prefs.dragFormula!==false)+(S.type==='plot'?check('pref.dragPreview','调形时虚线对照上一步',prefs.dragPreview!==false):'')+body;
-  if(S.type==='plot'||S.mod==='calc'||S.mod==='geo')body=check('pref.snap',S.mod==='geo'?L('吸附几何特殊点','Snap to geometry points'):L('吸附函数特殊点','Snap to key points'),snapEnabled())+body;
+  if(['plot','geo','calc','space','signal','complex'].includes(S.mod))body=check('pref.dragFormula','操作时显示公式浮签',prefs.dragFormula!==false)+(S.mod==='plot'?check('pref.dragPreview','调形时虚线对照上一步',prefs.dragPreview!==false):'')+body;
+  if(S.mod==='plot'||S.mod==='calc'||S.mod==='geo')body=check('pref.snap',S.mod==='geo'?L('吸附几何特殊点','Snap to geometry points'):L('吸附函数特殊点','Snap to key points'),snapEnabled())+body;
+  if(['plot','calc','geo'].includes(S.mod))body=check('pref.exact',L('优先显示精确坐标','Prefer exact coordinates'),prefs.exact!==false)+body;
   menu(anchor,'<div class="settings"><h3>图像设置</h3>'+body+'</div>')
 }
 Object.assign(actions,{
@@ -210,7 +226,7 @@ function inputNumber(key,n){
   if((['n','N'].includes(key)&&r)&&(!Number.isInteger(n)||n<+r.min||n>+r.max))throw Error('请输入 '+r.min+' 到 '+r.max+' 的整数');
   if((S.mod==='geo'&&['a','b'].includes(key)||['r','period','span','T','u1','v1'].includes(key))&&n<=0)throw Error('此处需要大于零的数');
   if(key==='bandWidth'&&(n<.1||n>25))throw Error('宽度范围是 0.1 到 25');
-  if(['cut','travel'].includes(key)&&(n<0||n>100))throw Error('请输入 0 到 100 之间的百分比');
+  if(['cut','travel','lift'].includes(key)&&(n<0||n>100))throw Error('请输入 0 到 100 之间的百分比');
   if(key==='t'&&(n<S.t0||n>S.t1))throw Error('参数不能超出起止范围');
   if(S.mod==='signal'&&(['freq','omega'].includes(key))&&abs(n)>(key==='omega'?8:5))throw Error('请选择图中频率范围内的数值');
   if(S.mod==='signal'&&key==='T'&&(n<.1||n>100))throw Error('观测范围为 0.1 到 100 秒');
@@ -301,6 +317,7 @@ document.addEventListener('keydown',e=>{
   if(e.target===canvas&&e.key.startsWith('Arrow')&&(G||S.mod==='space')){
     e.preventDefault();let dx=+(e.key==='ArrowRight')-+(e.key==='ArrowLeft'),dy=+(e.key==='ArrowUp')-+(e.key==='ArrowDown');
     if(S.mod==='space'){S.yaw+=.13*dx;S.pitch=clamp(S.pitch+.13*dy,-PI/2,PI/2)}
+    else if(liftReady())rotateLift(.13*dx,.13*dy);
     else{S.view.x+=dx*50/G.u;S.view.y+=dy*50/G.u}requestDraw()
   }
 });
@@ -316,7 +333,7 @@ const touches=new Map();let pinch=null;
 const dist2=()=>{let [a,b]=touches.values();return Math.hypot(a.px-b.px,a.py-b.py)};
 canvas.oncontextmenu=e=>e.preventDefault();
 canvas.addEventListener('pointerdown',e=>{
-  if(e.button===1)return;
+  if(e.button===1){if(S.mod!=='complex'||drawingOverlay())return;e.preventDefault()}
   clearSnap();delete extra.geoTap;let p=pointer(e);hover=p;touches.set(e.pointerId,p);
   canvas.setPointerCapture(e.pointerId);clearFloat();
   if(S.mod==='plot'&&!isLocus())extra.pinned=null;
