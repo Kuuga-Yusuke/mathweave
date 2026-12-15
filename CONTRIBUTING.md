@@ -1,8 +1,8 @@
 # 参与数境 · Contributing to MathWeave
 
-[反馈数学问题、操作故障或教学建议](https://github.com/Kuuga-Yusuke/mathweave/issues/new/choose)。欢迎中文或英文。请友好讨论，说明推理和依据，尊重不同的解题方法。公开截图请先遮住人名、学校、学号和账号。请勿上传整份试卷、未获授权的材料或带学生个人信息的作品文件。安全问题请[私下提交](SECURITY.md)。
+[反馈数学问题、操作故障或教学建议](https://github.com/Kuuga-Yusuke/mathweave/issues/new/choose)。欢迎中文或英文。请遵守[社区约定](CODE_OF_CONDUCT.md)。请友好讨论，说明推理和依据，尊重不同的解题方法。公开截图请先遮住人名、学校、学号和账号。请勿上传整份试卷、未获授权的材料或带学生个人信息的作品文件。安全问题请[私下提交](SECURITY.md)。
 
-[Open an issue](https://github.com/Kuuga-Yusuke/mathweave/issues/new/choose) in English or Chinese. Explain the reasoning and respect different ways to solve a problem. Remove identifying details from public screenshots. Please avoid uploading full papers, material you lack permission to share, or projects containing student information. [Report security concerns privately](SECURITY.md).
+[Open an issue](https://github.com/Kuuga-Yusuke/mathweave/issues/new/choose) in English or Chinese. Follow our [code of conduct](CODE_OF_CONDUCT.md). Explain the reasoning and respect different ways to solve a problem. Remove identifying details from public screenshots. Please avoid uploading full papers, material you lack permission to share, or projects containing student information. [Report security concerns privately](SECURITY.md).
 
 ## 反馈一道题 · Reporting a problem
 
