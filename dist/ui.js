@@ -97,7 +97,7 @@ function menu(anchor,content,align='right'){
 function showDialog(title,content,wide=false,rebuild){
   closeMenu();stopMotion();modal.className=wide?'wide':'';
   modal.innerHTML=`<div class="dialog-head"><h2>${esc(title)}</h2>${langInDialog(title,rebuild)}${ib('close','x','关闭', '',20)}</div><div class="body">${content}</div>`;
-  localize(modal);if(!modal.open)modal.showModal();modal.scrollTop=0
+  localize(modal);stepInputs(modal);if(!modal.open)modal.showModal();modal.scrollTop=0
 }
 function exampleLibrary(mod=S.mod){
   showDialog('示例库',`<div class="exlayout"><div class="exlist">${Object.entries(modules).map(([m,[label,ic]])=>button('gallery:'+m,ic,label,m===mod?'active':'')).join('')}</div><div id="gallery"></div></div>`,true);
@@ -270,6 +270,7 @@ function paintPanel(){
   $('controls').innerHTML=(q?promptBox(q):S.mod==='plot'?plotTabs():gbEnabled()?'':Object.keys(opts).length>1?seg('type',opts,S.type,S.mod==='kit'||S.mod==='space'?'long':''):'')+(drawingOverlay()?'':module.panel());
   $('guide').innerHTML=q?button('exams','notebook-pen','选择其他真题','full outline'):guide();
   if(english){localize($('nav'));localize($('switcher'));localize($('panel-title'));localize($('controls'));localize($('guide'))}
+  stepInputs($('controls'));
   $$('.math-btn').forEach(fitFormula);
   paintCorner();updateOrder();
   historyButtons()

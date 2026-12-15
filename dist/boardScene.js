@@ -3,33 +3,29 @@ function gbPairFor(a,b,scene=cache.gb){
  return a&&b&&scene?.pairs.find(p=>p.a===a&&p.b===b||p.a===b&&p.b===a)
 }
 function gbScene(){
- for(const n of compiled.gb)gbRefresh(n);
- const visible=compiled.gb.filter(n=>gbVisible(n.item));
- const nodes=visible.filter(n=>!n.join&&!n.fixed&&!n.problem&&(!n.line||S.showLine!==false));
+ for(const n of compiled.gb){gbRefresh(n);gbDemoSyncType(n)}
  const view=[G.u,G.cx,G.cy,W,H,english,!!(drag?.moved||anim||rangeFinger!=null)].join('/');
- const sig=view+'|'+visible.map(n=>[n.id,n.sig,n.data.focus,n.item.clipTo].join(':')).join(',');
+ gbResolveBindings(view);
+ const visible=compiled.gb.filter(n=>gbVisible(n.item));
+ const nodes=visible.filter(n=>!n.paused&&!n.join&&!n.fixed&&!n.problem&&(!n.line||S.showLine!==false));
+ const sig=view+'|'+compiled.gb.map(n=>[n.id,n.sig,n.data.focus,n.item.clipTo,n.item.hidden,n.paused,n.item.demo?.t,n.item.demo?.branch,n.item.binding?JSON.stringify(n.item.ends):''].join(':')).join(',')+S.showLine;
  if(cache.gb?.sig===sig)return cache.gb;
  const scene=cache.gb={nodes,sig,pairs:[],points:[],cross:[],records:new Map()};
- const memo=cache.gbPairMemo??=new Map();
+ scene.view=view;
+ for(const n of compiled.gb)n.relation=gbDemoShape(n);
  for(const n of nodes){
   n.clip=null;
   if(n.conic)n.paths=gbCurveSamples(n.conic);
   else if(!n.line)n.segs=gbFieldSegments(n)
  }
  for(let i=0;i<nodes.length;i++)for(let j=0;j<i;j++){
-  const a=nodes[j],b=nodes[i],key=a.id+','+b.id;
-  const token=a.sig+'|'+b.sig+((!a.conic&&!a.line||!b.conic&&!b.line)?view:'');
-  let entry=memo.get(key);
-  if(entry?.token!==token){
-   entry={token,pair:gbPair(a,b)};memo.set(key,entry)
-  }
-  gbCaseOrder(entry.pair);scene.pairs.push(entry.pair)
+  scene.pairs.push(gbCachedPair(nodes[j],nodes[i],view))
  }
  for(const node of nodes)if(node.line&&node.item.clipTo){
   const shape=gbNode(node.item.clipTo);
-  node.clip=shape?.conic?.closed?gbPairFor(node,shape,scene)?.hits||[]:[]
+  node.clip=shape?.conic?.closed?gbCachedPair(node,shape,view).hits:[]
  }
- gbConnectors(scene,visible);
+ gbJoinClips(scene);gbConnectors(scene,visible);
  function add(p,kind,label,owners,curve,weight,key,name=''){
   if(!locFinite(p)||abs(p.x)+abs(p.y)>1e9)return;
   let q=scene.points.find(a=>locDist(a,p)<1e-7);
@@ -47,6 +43,7 @@ function gbScene(){
   if(q.weight<weight){q.kind=kind;q.label=label;q.weight=weight}
   return q
  }
+ gbLinkEndpoints(scene,add);
  for(const p of scene.pairs){
   p.visible=p.hits.filter(q=>!gbClipped(p.a,q)&&!gbClipped(p.b,q));
   for(const hit of p.visible){
@@ -81,7 +78,7 @@ function gbScene(){
     const p=planeMeet(normalLine(n.line),normalLine(ax));
     if(p&&!gbClipped(n,p))add(p,'lineAxis',locusLabel(ax.vertical?'axisY':'axisX'),[n],false,2,gbPointKey(n,ax.vertical?'yAxis':'xAxis'))
    }
-   for(const [i,p] of (n.item.ends||[]).entries())if(!n.item.pins?.[i]&&!gbClipped(n,p))add(p,'anchor',L('直线控制点','Line handle'),[n],false,2,gbPointKey(n,'anchor'+i));
+   for(const [i,p] of (n.item.ends||[]).entries())if(!n.item.binding&&!n.item.pins?.[i]&&!gbClipped(n,p))add(p,'anchor',L('直线控制点','Line handle'),[n],false,2,gbPointKey(n,'anchor'+i));
    continue
   }
   gbDefiningPoints(n).forEach((p,i)=>{
@@ -95,6 +92,7 @@ function gbScene(){
    return add(p,kind,role,[n],on,w,gbPointKey(n,slot||kind+i),base)
   };
   if(o){
+   if(n.item.demo?.definition)put(n.relation.P,'probe',L('定义动点','Moving point'),true,7,'P','probe');
    if(o.par){
     put(o.toWorld(0,0),'vertex',L('顶点','Vertex'),true,4,'V','vertex0');
     if(n.data.focus!==false){
@@ -151,8 +149,9 @@ function gbInspect(p,onlyCurve=false,prior=null){
 // The weaker edge attraction is evaluated only after point and tangent
 // targets. A constrained grip uses intersections of its rail with the curve.
 function gbTargets(exclude,base=null,axis=null){
- const nodes=cache.gb.nodes.filter(n=>n.id!==exclude).concat(cache.gb.aux.filter(n=>!gbJoinKeys(n.item).includes(exclude)));
- const points=cache.gb.points.filter(q=>!q.ids.some(id=>id<-2&&gbJoinKeys(gbItem(gbPartOwner(id))).includes(exclude))&&(!q.ids.includes(exclude)||q.weight>=8&&q.ids.some(id=>id!==exclude)&&!gbNode(exclude)?.fixed));
+ const skip=gbDependentIds(exclude);
+ const nodes=cache.gb.nodes.filter(n=>!skip.has(n.id)).concat(cache.gb.aux.filter(n=>!gbJoinKeys(n.item).includes(exclude)));
+ const points=cache.gb.points.filter(q=>!q.ids.some(id=>skip.has(id)&&id!==exclude||id<-2&&gbJoinKeys(gbItem(gbPartOwner(id))).includes(exclude))&&(!q.ids.includes(exclude)||q.weight>=8&&q.ids.some(id=>id!==exclude)&&!gbNode(exclude)?.fixed));
  const rail=axis&&planeLine(base,{x:base.x+axis[0],y:base.y+axis[1]});
  const allowed=rail?points.filter(q=>locDist(lineFoot(q,normalLine(rail)),q)*G.u<.01):points;
  let intersections=null;

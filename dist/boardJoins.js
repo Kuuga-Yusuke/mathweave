@@ -5,6 +5,8 @@
 function gbJoinKeys(v){return [v.curveId,v.lineId,v.pointId]}
 function gbJoinValid(v,items,bad){
  const keys=gbJoinKeys(v);
+ for(const k of ['hideA','hideB','triangle','keepCurve','equations'])if(v[k]!=null&&typeof v[k]!=='boolean')bad();
+ if(v.triangle&&!v.segments)bad();
  if(v.id<3||v.form||v.family||new Set(keys).size!==3||typeof v.segments!=='boolean'||
     v.case18!=null&&v.case18!==true)bad();
  for(const [i,id] of keys.entries()){
@@ -19,12 +21,12 @@ function gbConnectors(scene,visible){
  scene.links=[];scene.aux=[];
  for(const n of compiled.gb)if(n.join){
   const v=n.item,[curve,line,point]=gbJoinKeys(v).map(gbNode);
-  const pair=gbPairFor(curve,line,scene),p=point.fixed;
+  const pair=curve.conic&&line.line&&!line.paused?gbCachedPair(curve,line,scene.view):null,p=point.fixed;
   const info=n.info={n,curve,line,point,pair,p,parts:[],hits:[]};
   if(!pair?.cut||!curve.conic||!line.line){
-   info.status=L('请显示原曲线和割线','Show the original curve and secant');continue
+   info.status=L('等待原曲线和割线恢复','Waiting for the original curve and secant');continue
   }
-  info.hits=pair.hits.filter(q=>!gbClipped(line,q));
+  info.hits=pair.hits.filter(q=>!visible.includes(line)||!gbClipped(line,q));
   for(const [i,q] of info.hits.entries()){
    const l=planeLine(p,q);
    if(!l||!finite(l.k+l.c))continue;
@@ -37,8 +39,8 @@ function gbConnectors(scene,visible){
   else if(gbSameLine(...info.parts))info.status=L('三点共线，两直线重合','Collinear points. The lines coincide.');
   if(!visible.includes(n)||S.showLine===false)continue;
   scene.links.push(info);
-  for(const part of info.parts){
-   if(!v.segments&&part.index===1&&gbSameLine(...info.parts))continue;
+  for(const part of gbVisibleParts(info)){
+   if(!v.segments&&!v.hideA&&part.index===1&&gbSameLine(...info.parts))continue;
    // A hidden reference point must not reappear as the intersection
    // of its own two connectors.
    for(const other of scene.nodes.concat(scene.aux)){
@@ -97,13 +99,12 @@ function gbJoinButton(pair){
  return button(found?'gbPick:'+found.id:'gbJoinSetup:'+pair.a.id+':'+pair.b.id,'gbLink',text||L('联动','Link'),'tiny-action',L('由定点连接两个交点','Link a fixed point to both intersections'),14)
 }
 function gbJoinInspector(n){
- const v=n.item;
+ const v=n.item,bound=gbItem(v.lineId)?.binding;
  return '<div id="gbInspector" class="gb-inspector gb-join">'+
   '<div class="between"><strong>'+L('联动连线','Linked lines')+'</strong>'+ib('gbJoinSetup:'+v.curveId+':'+v.lineId,'plus',L('连接另一点','Connect another point'),'blue',16)+'</div>'+
-  '<div id="gbJoinLive"></div>'+
-  row(button('gbPick:'+v.lineId,'line',L('调整割线','Adjust secant'),'tiny-action')+button('gbPick:'+v.pointId,'point',L('查看定点','Select point'),'tiny-action')+
-   button('gbSegments:'+n.id,'',v.segments?L('恢复直线','Full lines'):L('只看线段','Segments'),'tiny-action'),'gb-buttons')+
-  '<p class="small">'+L('转动割线或移动定点，两条线会重新连接到交点。删除原对象会同时移除联动线，可撤销。','Change the secant or move the point to update both lines. Deleting an input removes its links. Undo restores them.')+'</p></div>'
+  '<div id="gbJoinLive"></div>'+gbJoinDisplay(n)+
+  row(button('gbPick:'+v.lineId,'line',bound?L('查看绑定','View binding'):L('调整割线','Adjust secant'),'tiny-action')+button('gbPick:'+v.pointId,'point',L('查看定点','Select point'),'tiny-action'), 'gb-buttons')+
+  '<p class="small">'+(bound?L('割线已绑定。移动原图形或定点，两条连线会跟着变化。','This secant is bound. Move a source object or the fixed point to update both lines.'):L('转动割线或移动定点，两条线会重新连接到交点。删除原对象会同时移除联动线，可撤销。','Change the secant or move the point to update both lines. Deleting an input removes its links. Undo restores them.'))+'</p></div>'
 }
 function gbJoinCandidates(){
  return (cache.gb?.pairs||[]).filter(p=>!p.aux&&p.cut&&p.visible.length===2)
@@ -131,7 +132,8 @@ function gbJoinSetup(curve,line,point,draft){
   <label class="field">${L('从哪个定点出发','Fixed point')}<select id="gbJoinPoint">${opts}<option value="" ${selected?'':'selected'}>${L('＋ 新建定点','＋ New point')}</option></select></label>
   <div class="gb-point-dialog" id="gbJoinNew"><label class="field">${L('点名','Name')}<input id="gbFixedName" data-no-i18n value="${esc(name)}" maxlength="24" autocomplete="off"></label>
   ${gbQuickFields('point',L('坐标','Point'),{x1:defaultX,y1:o.k})}</div>
-  <div class="gb-point-preview" id="gbJoinPreview" aria-live="polite"></div>
+  ${button('gbJoinPick','mouse-pointer-2',L('在图上选定点','Pick point on graph'),'outline full')}
+  <div class="gb-point-preview" id="gbJoinPreview"  aria-live="polite"></div>
   <p class="small">${L('改变割线斜率，两条直线始终经过定点和各自的交点。','As the secant turns, both lines continue to pass through the fixed point and their respective intersections.')}</p>
   ${button('gbCase18','book-open',L('试一试 · 2018 全国Ⅰ卷理科第 19 题','Try 2018 Paper I, Science Q19'),'tiny-action')}
  </div>
@@ -175,15 +177,16 @@ function gbMakeJoin(pair,point,created){
  }
  gbInsert({kind:'join',curveId:pair.a.id,lineId:pair.b.id,pointId:point.id,segments:false},{width:2.35},false);
  if(modal.open)modal.close();
- b.line=b.selected=pair.b.id;b.curve=pair.a.id;S.tool=gbLocked(pair.b.item)||pair.b.model?'pan':'line';
+ b.line=b.selected=pair.b.id;b.curve=pair.a.id;S.tool=gbLocked(pair.b.item)||pair.b.model||pair.b.item.binding?'pan':'line';
  render();extra.gbPicked=b.line;
  if(!gbVisible(point))toast(L('定点已隐藏，联动线仍会更新','The hidden point still drives both lines'));
  else if(G.x(point.x)<12||G.x(point.x)>W-12||G.y(point.y)<77||G.y(point.y)>H-42)gbFit(true);
+ else if(pair.b.item.binding)notice(L('割线已绑定。移动原图形，观察两条联动线。','The secant is bound. Move a source object to update the links.'),3200);
  else notice(L('拖动割线，观察两条联动直线。','Drag the secant to move both linked lines.'),3200)
 }
 Object.assign(actions,{
  gbJoinSetup:(a,b)=>gbJoinSetup(a,b),
  gbJoinFixed:id=>gbJoinSetup(null,null,id),
  gbJoinApply(){const d=gbJoinPreview();if(d)gbMakeJoin(d.pair,d.node?.item,d)},
- gbSegments(id){const v=gbItem(+id);if(v?.kind!=='join')return;saveUndo();v.segments=!v.segments;render()}
+ gbSegments(id){const v=gbItem(+id);gbSetLinkMode(id,v?.segments&&!v.triangle?'lines':'segments')}
 });

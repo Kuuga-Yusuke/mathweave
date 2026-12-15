@@ -76,7 +76,7 @@ function gbCaseAngle(angle){
  if(gbLocked(n.item))return toast(L('请先解锁割线。','Unlock the secant first.'));
  stopMotion();saveUndo();
  n.item.args.angle=angle;
- n.item.hidden=false;S.showLine=true;
+ S.showLine=true;
  S.board.curve=group.item.curveId;
  S.board.line=S.board.selected=n.id;
  S.tool='line';render();extra.gbPicked=n.id
@@ -84,12 +84,12 @@ function gbCaseAngle(angle){
 function gbCaseWedges(){
  if(!S.board.angleLabels)return;
  const group=gbCaseNode(),t=group?.info,a=gbJoinAngles(t);
- if(!a||!gbVisible(group.item)||!gbVisible(t.point.item))return;
+ if(!a||!gbVisible(group.item)||!gbVisible(t.point.item)||!gbVisibleParts(t).length)return;
  const {P,O,base,delta}=a;
  segment(O.x,O.y,P.x,P.y,'#256d82',1.8,[5,4]);
  const x=G.x(P.x),y=G.y(P.y),r=Math.min(68,G.u*.36);
  for(const [i,d] of delta.entries()){
-  if(abs(d)<1e-8)continue;
+  if(abs(d)<1e-8||!gbLinkVisible(group.item,i))continue;
   const color=i?'#198368':'#007b93';
   g.save();g.beginPath();g.moveTo(x,y);g.arc(x,y,r,-base,-base-d,d>0);g.closePath();g.fillStyle=color+'24';g.fill();
   g.beginPath();g.arc(x,y,r,-base,-base-d,d>0);g.lineWidth=2;g.strokeStyle=color;g.stroke();g.restore();

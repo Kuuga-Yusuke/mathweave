@@ -41,12 +41,28 @@ function gbPaintTag(v){
   if(!finite(px+py)||px<0||py<0||px>W||py>H||w>W-10)continue;
   const positions=manual?[[saved.dx-w/2,saved.dy-h/2]]:
     [loc==='middle'?[-w/2,-h/2]:opts[loc]||opts.ne,...Object.values(opts)];
-  if(!manual&&!anchors){
+  if(!manual&&key.startsWith('eq_j')&&W<620){
+   // Place long labels outside a narrow triangle before trying the
+   // ordinary positions alongside a line.
+   const link=cache.gb.aux.find(v=>'eq_'+gbNoteId(v.id)===key);
+   if(link?.clip){
+    const ys=[link.from,...link.owner.info.hits].map(q=>G.y(q.y));
+    const x=clamp(-w/2,7-px,W-7-px-w),top=Math.min(...ys)-py-h,bottom=Math.max(...ys)-py;
+    const outward=G.y(link.to.y)<G.y(link.from.y)?-1:1,rows=[];
+    for(const gap of [12,48,78]){
+     const y=outward<0?top-gap:bottom+gap;
+     rows.push([x,y],[clamp(x,7-px,Math.max(7,W-80-w)-px),y],[7-px,y])
+    }
+    positions.unshift(...rows)
+   }
+  }
+  if(!manual&&(!anchors||px===candidates.at(-1)[0]&&py===candidates.at(-1)[1]&&/^(?:eq_j|grip_)/.test(key))){
    // A narrow screen can leave no room beside a short chord. Try a
    // second row with a leader, on the requested side of the point first.
    const up=loc.startsWith('n');
-   for(const gap of [42,65,89])for(const dy of up?[-h-gap,gap]:[gap,-h-gap]){
-    positions.push([-w/2,dy],[-w-8,dy],[8,dy])
+   for(const gap of [42,65,89,116,142])for(const dy of up?[-h-gap,gap]:[gap,-h-gap]){
+    positions.push([-w/2,dy],[-w-8,dy],[8,dy]);
+    if(anchors)positions.push([clamp(-w/2,7-px,W-7-px-w),dy])
    }
   }
   for(const offset of positions){
@@ -126,21 +142,30 @@ function gbClickNote(p){
  }
  return false
 }
+function gbOutsidePosition(q,scene){
+ for(const t of scene.links){
+  if(t.hits.length!==2||!t.n.item.segments)continue;
+  const [a,b]=t.hits;
+  if(![a,b,t.p].some(v=>locDist(v,q)<1e-7))continue;
+  const dx=q.x-(a.x+b.x+t.p.x)/3,dy=q.y-(a.y+b.y+t.p.y)/3;
+  return (abs(dy)>.45*abs(dx)?dy>0?'n':'s':'')+(abs(dx)>.45*abs(dy)?dx>0?'e':'w':'')
+ }
+}
 function gbPointMarks(scene){
  const b=S.board,pin=extra.gbPin;
  for(const q of scene.list){
   const list=q.keys.map(key=>scene.records.get(key));
   const shown=list.find(r=>r.kind==='fixed')||list.find(r=>r.kind==='center'&&(r.owner.conic.circ?r.owner.data.focus:b.centers)||
-   r.kind==='focus'&&r.owner.data.focus||r.kind==='vertex'&&b.vertices||r.kind==='given'&&S.tool==='shift'&&r.owner.id===b.curve||r.kind==='single'||r.kind==='fixed');
+   r.kind==='focus'&&(r.owner.data.focus||gbDemoShows(r.owner))||r.kind==='probe'||r.kind==='vertex'&&b.vertices||r.kind==='given'&&S.tool==='shift'&&r.owner.id===b.curve||r.kind==='single'||r.kind==='fixed');
   const located=pin&&locDist(pin,q)<1e-7;
   const on=q.name&&(!q.secondary||b.coords)||shown||q.custom||located;
   if(!on)continue;
   const focus=shown?.kind==='focus',centre=shown?.kind==='center';
-  const hue=located?'#07856c':shown?.kind==='fixed'?shown.owner.item.color:q.name?'#213451':focus?'#8154be':shown?.owner?.item.color||'#1954ad';
+  const hue=shown?.kind==='probe'?'#008372':located?'#07856c':shown?.kind==='fixed'?shown.owner.item.color:q.name?'#213451':focus?'#8154be':shown?.owner?.item.color||'#1954ad';
   graphDot(q.x,q.y,hue,'','ne',!q.name||located||shown?.kind==='fixed');
   if(shown?.kind==='fixed'&&S.board.selected===shown.owner.id)circ(G.x(q.x),G.y(q.y),9.5,null,hue,1.6);
   const text=gbPointText(q);
-  if(text)gbTag(q.key,G.x(q.x),G.y(q.y),text,'#23324b',centre?'sw':focus?'s':q.x>S.view.x?'ne':'sw',false,q.key,b.names?q.pointName:'')
+  if(text)gbTag(q.key,G.x(q.x),G.y(q.y),text,'#23324b',gbOutsidePosition(q,scene)||(centre?'sw':focus?'s':q.x>S.view.x?'ne':'sw'),false,q.key,b.names?q.pointName:'')
  }
  if(pin&&!scene.list.some(q=>locDist(pin,q)<1e-7)){
   const text=[b.names&&pin.label,(pin.cross?b.coords:b.special)&&pointCanvas(pin)].filter(Boolean).join(' ');

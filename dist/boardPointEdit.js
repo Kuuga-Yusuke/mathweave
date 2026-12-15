@@ -65,11 +65,7 @@ function gbPreparePointMove(r,p){
   // Translate the actual given points and directrix as well. Rebuilding
   // them from a canonical sample would silently replace the teacher's data.
   if(v.form&&Object.hasOwn(v.args,'x1')){
-   const args={...v.args},dx=p.x-o.h,dy=p.y-o.k;
-   for(let i=1;Object.hasOwn(args,'x'+i);i++){
-    args['x'+i]+=dx;args['y'+i]+=dy
-   }
-   if(v.form==='directrix'||v.form==='eccLine')args.C-=args.A*dx+args.B*dy;
+   const args=gbShiftGiven(v,p.x-o.h,p.y-o.k);
    if(Object.values(args).some(t=>abs(t)>1e7))throw Error(L('坐标超出范围','Coordinates out of range'));
    return {data:gbPack(v.basis,v.form,args)}
   }
@@ -153,7 +149,7 @@ function gbApplyPoint(){
  if(gbVisible(gbCurrent().item))gbBringIntoView(gbCurrent())
 }
 function gbDoubleClick(p){
- if(modal.open||extra.gbNamePick||extra.gbPlotPoint||['draw','tangent','measure'].includes(S.tool))return false;
+ if(modal.open||extra.gbBind||extra.gbNamePick||extra.gbPlotPoint||['draw','tangent','measure'].includes(S.tool))return false;
  const q=gbPointAt(p);if(!q)return false;
  const r=gbEditOptions(q)[0];
  closeMotionTag();clearFloat();

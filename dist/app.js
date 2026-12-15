@@ -112,7 +112,14 @@ function validateProject(v){
       if(typeof x==='number'&&!finite(x))throw Error()
     }
   };
-  checkTree(r);if(r.board)gbValidate(r);
+  // Keep the imported board as an undoable reset target, including across
+  // a reload. Check it independently and never accept nested reset targets.
+  const {boardOrigin,...contents}=r;
+  checkTree(contents);if(r.board)gbValidate(r);
+  if(boardOrigin!==undefined){
+    if(!r.board||!gbEnabled(r)||!boardOrigin?.board||!gbEnabled(boardOrigin)||boardOrigin.boardOrigin!==undefined)throw Error();
+    r={...contents,boardOrigin:validateProject({version:1,current:boardOrigin})}
+  }
   for(let [key,x] of Object.entries(model)){
     if(typeof x==='number'&&!finite(r[key]??x)||typeof x==='boolean'&&typeof (r[key]??x)!=='boolean')throw Error()
   }
@@ -185,6 +192,10 @@ async function openProject(file){
   try{
     if(file.size>2000000)throw Error();
     const v=JSON.parse(await file.text()),next=validateProject(v);
+    if(next.board&&gbEnabled(next)){
+      delete next.boardOrigin;
+      next.boardOrigin=structuredClone(next)
+    }
     stopMotion();if(S.mod===next.mod)saveUndo();else{saved[S.mod]=structuredClone(S);undos=[];redos=[]}
     S=next;render(true);toast('已载入作品')
   }catch{S=prev;render();toast('无法读取，请使用数境导出的作品文件')}
@@ -212,7 +223,13 @@ Object.assign(actions,{
   seg(k,v){stopMotion();if(k==='type')switchType(v);else{saveUndo();set(k,v);render()}},
   fold(){setPanelMode(document.body.classList.contains('folded')?'':mobile()&&!document.body.classList.contains('tall')?'tall':'folded')},
   settings:(_,__,el)=>settingsMenu(el),export:(_,__,el)=>exportMenu(el),download:exportImage,
-  project(){closeMenu();download(new Blob([JSON.stringify({version:1,current:pack().current})],{type:'application/json'}),'.json')},
+  project(){
+    closeMenu();
+    // A shared file contains exactly the current diagram, never a previous
+    // teacher's copy or objects the student has deleted since opening it.
+    const current=pack().current;delete current.boardOrigin;
+    download(new Blob([JSON.stringify({version:1,current})],{type:'application/json'}),'.json')
+  },
   restore(){closeMenu();$('openFile').click()},
   reload:restoreOrigin,zoom:n=>{fitView(+n>0?1.25:.8);persist()},home:resetView,
   async fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{setPanelMode(document.body.classList.contains('folded')?'':'folded');toast('当前浏览器限制全屏，已切换画布大小')}}

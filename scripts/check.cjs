@@ -7,8 +7,8 @@ const assert=require('node:assert/strict');
 const cwd=path.resolve(__dirname,'..');
 const suites={
  build: ['distribution16','cardflow','cardtest','cardenglish','delivery'],
- math: ['verify','compare','advanced','models','precision','answers','integrals','special15','contour15','exact17','placement17','reference17','board18','construction19'],
- interaction: ['interact','device','responsive','gesture','motiontest','readouts','assistance','pointers','bounds','controls15','recent15','geometry16','plane17','lift17','drawing18','gestures19'],
+ math: ['verify','compare','advanced','models','precision','answers','integrals','special15','contour15','exact17','placement17','reference17','board18','construction19','geometry191'],
+ interaction: ['interact','device','responsive','gesture','motiontest','readouts','assistance','pointers','bounds','controls15','recent15','geometry16','plane17','lift17','drawing18','gestures19','interactions191'],
  lessons: ['study','bilingual','i18nsweep','walktest','playback','guides15']
 };
 const all=Object.values(suites).flat();

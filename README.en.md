@@ -26,6 +26,22 @@ Unzip the folder, open **数境-数学实验室.html** in a browser and choose *
 2. Ask for a prediction. Set the horizontal step h to 1 and then −1. The secant slopes are 1.5 and 0.5. Drag the orange point Q towards P from both sides.
 3. Q snaps to P. At h = 0 the difference quotient is undefined. Pull Q slightly away and observe the slopes approaching 1 from either side. Choose **Hide secant** to leave the tangent on screen. Ask why the derivative is 1.
 
+## Which two lengths add up to a constant?
+
+In **Geometry**, add an **Ellipse**. Turn on **Definition**, **Focal distance** and **Semi-axes**. Or choose **Export → Open project** and load [Definition of an ellipse](boards/ellipse-definition.json).
+
+Drag the green point P or play the slider. One segment grows as the other shrinks. Their lengths add up to 8. Change the semi-major axis from 4 to 5, leaving the semi-minor axis at 3. Ask students to predict the new sum and the distance between the foci before checking the labels.
+
+![The two distances from P are about 5.629 and 2.371. The semi-axes are 4 and 3 and the foci are 2√7 apart.](docs/definition-en.png)
+
+## What happens to a common chord as the circle moves?
+
+Open [Common chord of a circle and an ellipse](boards/bound-intersections.json) and drag the centre of the orange circle. The green line follows A and B. Pull the circle clear of the ellipse and bring it back. Why does a single point of contact fail to determine this line?
+
+With snapping on, choose **Draw line** and click the two intersections in turn. For an existing line, select **Bind intersections**. Choose **Detach** to keep the line in its current position.
+
+![A green line through the two intersections of a blue ellipse and an orange circle. The panel shows the equation and both coordinates.](docs/binding-en.png)
+
 ## Which angles stay equal as the chord turns?
 
 Open **Exams → 2018 Paper I, Science Q19 → Rotate the chord and link MA, MB** or load [the focal chord board](boards/focal-chord.json).
@@ -34,11 +50,19 @@ Drag A or B. The purple line turns around the right focus F, and the orange line
 
 ![A purple chord through F and two orange lines through M. The slopes of MA and MB add to zero.](docs/focal-en.png)
 
-To build your own experiment, draw a secant of a conic, select **Link to point** and enter the fixed point. Both lines follow their intersections as the secant moves. Select the pair and choose **Segments** to hide their extensions.
+To build your own experiment, draw a secant and select **Link to point → Pick point on graph**. Select the linked pair, choose **Triangle** and turn on **Label linked lines**. Hide the curve, the secant, MA or MB and ask students to reconstruct the missing part.
+
+## Nine classroom boards
+
+The offline ZIP includes nine classroom boards. Choose **Export → Open project** and select a file from `boards`.
+
+| Topic | Boards |
+| --- | --- |
+| Curves | [Circle family](boards/circle-family.json) · [Definition of an ellipse](boards/ellipse-definition.json) · [Common chord of a circle and an ellipse](boards/bound-intersections.json) |
+| Measuring and labelling | [Chord and arc midpoints](boards/chord.json) · [Line angles](boards/angles.json) · [Labels and exact chord length](boards/labels.json) |
+| Linked lines | [Moving secant](boards/linked-secants.json) · [2018 focal chord](boards/focal-chord.json) · [Hyperbola and triangle](boards/hyperbola-triangle.json) |
 
 ## When does an equation describe a circle?
-
-The offline ZIP includes six classroom boards. Choose **Export → Open project** and pick [a circle family](boards/circle-family.json), [chord and arc midpoints](boards/chord.json), [line angles](boards/angles.json), [labels and exact chord length](boards/labels.json), [linked secants](boards/linked-secants.json) or [the 2018 focal chord](boards/focal-chord.json) from the `boards` folder.
 
 Open **Geometry → Equation**. Paste `x²+y²+2ax−4ay−10a=0` or choose **Circle family**, then select **Draw alone**.
 

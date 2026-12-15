@@ -37,6 +37,10 @@ function gbStyleBox(anchor){
  if(!popup.hidden){
   for(const el of $$('[data-gb-display]',popup))el.onchange=()=>{
    saveUndo();b[el.dataset.gbDisplay]=el.checked;
+   if(el.dataset.gbDisplay==='equations'){
+    for(const v of b.items)if(v.kind==='join')delete v.equations;
+    for(const control of $$('[data-link-equations]'))control.checked=el.checked
+   }
    if(el.checked&&['centers','foci'].includes(el.dataset.gbDisplay)){
     b.special=true;popup.querySelector('[data-gb-display="special"]').checked=true
    }
@@ -89,6 +93,7 @@ function gbDelete(id){
  b.items=b.items.filter(q=>!removed.has(q.id));
  for(const k of removed)gbPurgeTags(k);
  for(const v of b.items){
+  if(gbInputIds(v).some(k=>removed.has(k)))delete v.binding;
   if(v.clipTo===+id)delete v.clipTo;
   if(v.tangentTo===+id)delete v.tangentTo;
   if(v.pins?.includes(+id))gbSetPins(v,v.pins.map(k=>k===+id?null:k))
@@ -100,11 +105,16 @@ function gbDelete(id){
 function gbDeleteKey(e){
  if(e.key!=='Delete'||e.repeat||e.ctrlKey||e.altKey||e.metaKey||drag||!gbEnabled()||S.board.lesson||
     drawingOverlay()||!popup.hidden||e.target.closest('input,textarea,select,[contenteditable]'))return;
+ if(e.target===canvas)canvas.classList.add('after-geometry-delete');
  const n=gbCurrent();if(!n||extra.gbPicked!==n.id||!gbVisible(n.item))return;
  e.preventDefault();
  if(gbLocked(n.item))return toast(L('请先解锁图形','Unlock this object first'));
+ // Delete changes :focus-visible even if the selection came from a click.
+ // Keep the focus for canvas navigation and restore its ring on the next key.
  gbDelete(n.id);toast(L('已删除图形，可撤销恢复','Object deleted. Undo to restore.'))
 }
+canvas.addEventListener('blur',()=>canvas.classList.remove('after-geometry-delete'));
+canvas.addEventListener('keydown',e=>{if(e.key!=='Delete')canvas.classList.remove('after-geometry-delete')});
 function gbLock(id){
  const q=gbItem(+id);if(!q)return;
  saveUndo();
@@ -116,6 +126,7 @@ function gbEye(id){
  const v=gbItem(+id);if(!v)return;
  saveUndo();
  const show=!gbVisible(v);
+ if(show)for(const t of S.board.items)if(t.triangle&&t.curveId===v.id)t.keepCurve=true;
  v.hidden=!show;
  if(show&&(['line','join'].includes(v.kind)||gbNode(v.id)?.line))S.showLine=true;
  if(!show&&v.id===S.board.selected)S.tool='pan';

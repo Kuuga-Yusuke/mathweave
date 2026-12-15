@@ -17,7 +17,7 @@ function gbDefaults(s){
  }
 }
 function gbItem(id){return S.board?.items.find(v=>v.id===id)}
-function gbVisible(item){return item&&!item.hidden&&(S.showLine!==false||!['line','join'].includes(item.kind)&&!gbNode(item.id)?.line)}
+function gbVisible(item){return item&&!item.hidden&&!gbTriangleMasks(item)&&(S.showLine!==false||!['line','join'].includes(item.kind)&&!gbNode(item.id)?.line)}
 function gbLocked(item){return item.id===1&&!item.local?!!S.geoLock:item.locked}
 function gbData(item){return item.id<=2&&!item.local?S:item}
 function gbPath(item){return item.id<=2&&!item.local?'':gbItemPath(item)}
@@ -96,7 +96,7 @@ function gbValidate(s){
   }
   if(item.tangentTo!=null&&(item.kind!=='line'||item.tangentTo===item.id||!b.items.some(q=>q?.id===item.tangentTo)))bad();
   if(!item.local&&(item.id===1&&item.kind!==s.type||item.id===2&&item.kind!=='line'))bad();
-  gbAssertArgs(item,bad);
+  gbAssertArgs(item,bad);gbValidateConstruction(item,bad);gbCheckDemo(item,bad);
   const v=item.id<=2&&!item.local?s:item;
   if(item.kind==='join')gbJoinValid(item,b.items,bad);
   else if(item.kind==='point'){
@@ -114,6 +114,7 @@ function gbValidate(s){
   }else if(!number(v.h)||!number(v.k)||!number(v.a)||v.a<=0||!number(v.angle??0)||
     !['circle','parabola'].includes(item.kind)&&(!number(v.b)||v.b<=0))bad()
  }
+ gbCheckBindings(b.items,bad);
  for(const key of ['selected','line','curve'])if(b[key]!=null&&!ids.has(b[key]))bad();
  for(const it of b.items)if(it.clipTo!=null&&(!ids.has(it.clipTo)||it.clipTo===it.id||!['line','implicit'].includes(it.kind)))bad();
  if(b.measure&&(!Array.isArray(b.measure.ids)||b.measure.ids.length>2||b.measure.ids.some(v=>!ids.has(v)&&v!==-1&&v!==-2&&!(Number.isInteger(v)&&v<-2&&b.items.some(t=>t.kind==='join'&&t.id===gbPartOwner(v))))||typeof b.measure.other!=='boolean'))bad();
@@ -129,7 +130,7 @@ function gbPrepare(){
   gbRefresh(node);
   return node
  });
- gbRepairSelection();
+ gbOrderBindings();gbRepairSelection();
  if(board.lesson?.id!=null&&!gbNode(board.lesson.id)?.conic?.circ)delete board.lesson;
  if(board.lesson)S.tool='lesson';
  if(!board.lesson&&S.tool==='lesson')S.tool='pan';
@@ -211,11 +212,11 @@ function gbSelect(id,mode,scroll=false){
  const node=gbNode(+id);if(!node)return;
  const b=S.board,isLine=!!node.line||node.item.kind==='line';
  stopMotion();clearSnap();closeMotionTag();closeMenu();delete extra.gbStart;delete extra.gbPin;
- delete extra.gbPlotPoint;delete extra.gbNamePick;
+ delete extra.gbPlotPoint;delete extra.gbNamePick;delete extra.gbBind;
  b.selected=node.id;if(node.join){b.curve=node.item.curveId;b.line=node.item.lineId}
  else if(!node.fixed)b[isLine?'line':'curve']=node.id;
  extra.gbPicked=node.id;
- S.tool=mode||(node.join||node.fixed||gbLocked(node.item)||!gbVisible(node.item)||node.line&&node.model?'pan':isLine?'line':'shift');
+ S.tool=mode||(node.join||node.fixed||node.item.binding||gbLocked(node.item)||!gbVisible(node.item)||node.line&&node.model?'pan':isLine?'line':'shift');
  S.geometryPart=isLine?'line':'shape';
  paintPanel();
  // Make the new handles hit-testable before the next pointer event.

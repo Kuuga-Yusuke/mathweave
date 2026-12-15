@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "current": {
+    "mod": "geo",
+    "type": "ellipse",
+    "index": 0,
+    "view": {
+      "x": 1,
+      "y": 1.8,
+      "z": 0.92
+    },
+    "h": 0,
+    "k": 0,
+    "vertical": false,
+    "focus": true,
+    "showLine": true,
+    "tool": "pan",
+    "a": 4,
+    "b": 2.5,
+    "m": 0.45,
+    "c": 0.6,
+    "spin": false,
+    "board": {
+      "items": [
+        {
+          "id": 3,
+          "kind": "ellipse",
+          "color": "#2864f6",
+          "width": 3,
+          "dash": "solid",
+          "hidden": false,
+          "locked": false,
+          "h": 0,
+          "k": 0,
+          "a": 4,
+          "b": 3,
+          "angle": 0,
+          "focus": true,
+          "majorB": false,
+          "ecc": 0.6614378277661477
+        },
+        {
+          "id": 4,
+          "kind": "circle",
+          "color": "#ff723c",
+          "width": 3,
+          "dash": "solid",
+          "hidden": false,
+          "locked": false,
+          "h": 4.1953,
+          "k": 3.6037,
+          "a": 3,
+          "b": 3,
+          "angle": 0,
+          "focus": true
+        },
+        {
+          "id": 5,
+          "kind": "line",
+          "color": "#10a381",
+          "width": 2.6,
+          "dash": "solid",
+          "hidden": false,
+          "locked": false,
+          "m": -0.8479679860608678,
+          "c": 3.9362601895690066,
+          "vertical": false,
+          "ends": [
+            {
+              "x": 3.914525410446207,
+              "y": 0.6168679608888447
+            },
+            {
+              "x": 1.2945158175878495,
+              "y": 2.8385522188051002
+            }
+          ],
+          "binding": [
+            {
+              "a": 3,
+              "b": 4,
+              "index": 0,
+              "roots": [
+                {
+                  "x": 3.914525410446207,
+                  "y": 0.6168679608888447
+                },
+                {
+                  "x": 1.2945158175878495,
+                  "y": 2.8385522188051002
+                }
+              ]
+            },
+            {
+              "a": 3,
+              "b": 4,
+              "index": 1
+            }
+          ]
+        }
+      ],
+      "next": 6,
+      "selected": 5,
+      "curve": 4,
+      "line": 5,
+      "coords": false,
+      "names": true,
+      "special": true,
+      "vertices": false,
+      "centers": true,
+      "foci": true,
+      "angleLabels": false,
+      "equations": false,
+      "weak": true,
+      "chordLabels": false,
+      "tags": {}
+    },
+    "angle": 0,
+    "majorB": false,
+    "ecc": 0.7806247497997998,
+    "custom": true
+  }
+}

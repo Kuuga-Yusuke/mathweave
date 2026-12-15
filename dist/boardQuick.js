@@ -12,7 +12,7 @@ function gbFieldTitle(kind,form,key){
   b:['b',hyp?L('虚半轴','Conjugate axis / 2'):L('第二半轴','Second radius')],
   h:['h',par?L('顶点 x','Vertex x'):L('中心 x','Centre x')],k:['k',par?L('顶点 y','Vertex y'):L('中心 y','Centre y')],
   angle:['θ',form==='normal'?L('倾角 °','Inclination °'):L('旋转角 °','Rotation °')],
-  c:['c',form==='vertical'?L('横坐标','x-coordinate'):L('纵截距','y-intercept')],
+  c:['c',form==='horizontal'?L('纵坐标','y-coordinate'):form==='vertical'?L('横坐标','x-coordinate'):L('纵截距','y-intercept')],
   m:['m',L('斜率','Slope')],u:['u',L('横截距','x-intercept')],v:['v',L('纵截距','y-intercept')],
   length:['L',hyp?L('距离之差的绝对值','Absolute difference'):L('距离之和','Sum of distances')]
  };
@@ -27,6 +27,8 @@ function gbMethodHint(kind,form){
  if(form==='five')return L('五点共同决定曲线类型。预览会显示实际识别结果。','All five points determine the type shown in the preview.');
  if(form==='triple')return L('输入三个不共线的点。圆心是两条边的垂直平分线的交点。','Use three noncollinear points. Two perpendicular bisectors meet at the centre.');
  if(form==='directrix')return L('准线为 Ax + By + C = 0。抛物线上每一点到焦点、准线的距离相等。','The directrix is Ax + By + C = 0. Points on the parabola are equidistant from it and the focus.');
+ if(form==='horizontal')return L('输入纵坐标 c，得到平行于 x 轴的直线 y = c。','Enter the y-coordinate to draw a horizontal line.');
+ if(form==='vertical')return L('输入横坐标 c，得到平行于 y 轴的直线 x = c。','Enter the x-coordinate to draw a vertical line.');
  if(form==='through')return L('竖直线也可以用两点确定。画好后可直接拖动两点。','Two points also define a vertical line. Drag either point on the graph.');
  if(form==='foci'||form==='focusPoint')return kind==='ellipse'?L('距离和大于两焦点间的距离。','The sum exceeds the focal separation.'):L('距离差的绝对值介于 0 与两焦点间距之间。','The absolute difference lies between zero and the focal separation.');
  return L('支持分数、根号和 π，例如 √2 或 3/2。','Fractions, square roots and π are accepted. Try √2 or 3/2.')
@@ -146,8 +148,7 @@ function gbEditor(id){
  const el=$('formula-entry');
  modal.querySelector('.dialog-head h2').textContent=n?L('编辑方程','Edit equation'):L('智能识别方程','Recognise equations');
  if(n){
-  const eq=n.model?(n.model.changed()?safeFormula(n.model.ast,'xy'+params):n.data.raw):safeFormula(n.tree,'xy');
-  el.value=eq?(eq+'='+(n.model?n.data.level:0)):'';
+  el.value=gbEntryText(n);
   modal.querySelector('[data-act="commit"] span').textContent=L('应用','Apply')
  }
  $('formulaHelp').insertAdjacentHTML('beforeend','<div class="gb-examples">'+[
@@ -167,7 +168,7 @@ function gbAddDefault(kind){
  const count=compiled.gb.filter(n=>gbEffective(n)===kind).length;
  if(kind==='line'){
   base.m=count%2?-.5:.5;base.c=S.view.y-base.m*S.view.x+(count%5)*.4
- }else{
+ }else if(kind==='circle'){
   base.h=Math.round(S.view.x)+count%5;base.k=Math.round(S.view.y)-Math.floor(count/5)
  }
  saveUndo();gbInsert(base);render(true);extra.gbPicked=gbCurrent().id;gbBringIntoView(gbCurrent())

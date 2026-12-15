@@ -26,6 +26,8 @@ for(const vendor of ['katex','katex-fonts','complex','lucide','feather']){
 const cards=JSON.parse(read('new-cards.json'));
 assert.equal(cards.length,76);assert.equal(cards.filter(c=>c.img).length,67);
 assert(cards.every(c=>c.title&&c.en.title&&(!c.img||c.en.img)));
-assert.equal(JSON.parse(read('package-lock.json')).version,JSON.parse(read('package.json')).version);
+const version=JSON.parse(read('package.json')).version;
+assert.equal(JSON.parse(read('package-lock.json')).version,version);
+assert.ok(index.includes('MathWeave '+version)&&app.includes('MathWeave '+version),'Version missing from the page or bundle');
 assert.equal((read('真题目录.md').match(/\(dist\/index\.html#exam\//g)||[]).length>=224,true,'Question links missing');
 console.log('Validated both HTML files, '+scripts.length+' scripts, '+fonts.length+' offline fonts, licences and bilingual card data.');
