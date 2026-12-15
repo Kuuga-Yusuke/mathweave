@@ -117,7 +117,7 @@ const url=pathToFileURL(process.argv[2]?path.resolve(process.argv[2]):__dirname+
    }
    gbFixedChanges(gbNode(5),{x:4,y:2})();redraw();checkLink(n);
    gbEye(5);ok(!cache.gb.points.some(p=>p.kinds.includes('fixed'))&&cache.gb.aux.length===2,'hidden point still drives lines');
-   gbEye(4);ok(cache.gb.aux.length===0,'hidden input suppresses lines');
+   gbEye(4);ok(!cache.gb.nodes.includes(gbNode(4))&&cache.gb.aux.length===2,'hiding the secant keeps both live connectors');checkLink(gbNode(6));
    gbEye(4);ok(cache.gb.aux.length===2,'restored secant');
    actions.gbSegments(6);ok(cache.gb.aux.every(q=>q.clip?.length===2),'two segments');
    S.board.measure={ids:[gbPartId(6,0),-2],other:false};redraw();ok(!!gbAngle(),'auxiliary line in protractor');

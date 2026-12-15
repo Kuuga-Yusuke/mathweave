@@ -98,7 +98,7 @@ function motionContents(tag){
       else if(key!=='slider'&&model.roles[key])brief=hi(model.roles[key].sym,model.val(key))
     }
   }else if(gbEnabled()){
-    if(S.board.lesson||key==='gbDraft')return;
+    if(S.board.lesson||key==='gbDraft'||key==='gbDemo'||key==='slider'&&control?.endsWith('.demo.t'))return;
     const n=key==='geoControl'||key==='geoLine'||key==='geoTangent'?gbRuler():gbCurrent();
     if(!n)return;
     color=n.item.color;eqs=[n.conic?.tex||n.tex];

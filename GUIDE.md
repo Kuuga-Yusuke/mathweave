@@ -1,6 +1,6 @@
 # 数境 · 数学可视化实验室
 
-**MathWeave 1.9**　[English guide](#mathweave-in-english)
+**MathWeave 1.9.1**　[English guide](#mathweave-in-english)
 
 离线包解压后双击 **数境-数学实验室.html**。使用源码时，用浏览器打开 **dist/index.html**。公式解析、绘图、中英切换和作答均在本机完成，无需注册、安装或联网。只有主动点击「核对原题」等来源链接时才会浏览外部网站。
 
@@ -9,19 +9,51 @@
 - 练习和作品保存在当前浏览器。换设备、移动文件或清除缓存前，可先从「导出」保存 JSON 作品，再在另一台设备载入。作品文件只保存当前实验，答题历史和试绘卡进度各自独立。离线文件的存储权限和隔离方式取决于浏览器。
 - 英文题目、推导、图注和提示按同一数学条件编写，保留试卷和题号。英文为教学译文。查看原题的链接指向中文来源。
 
-## 1.9 解析几何画板
+## 1.9.1 解析几何画板
+
+### 按条件作图，再用手调图
+
+- 快捷添加椭圆、双曲线时中心在原点，抛物线的顶点在原点。点画板列表中的方程，或点参数区上方的大公式，改写后按 **Enter** 或点勾号应用。按 **Esc** 取消。输入未完成或有误时，原图保留。锁定图形需先解锁，绑定线需先解除绑定。
+- 试试 **按参数作图 → 圆 → 三点定圆**。在 **按原参数** 下，拖动圆心会同时平移三个点。切换到 **自由调整** 可拖圆心或半径端点。点 **三点定圆** 返回，三个点会随新圆心和半径更新。两焦点与离心率作出的椭圆也可这样平移和切换。自由调整时，拖焦点会沿焦轴移动，另一焦点保持对称。若两焦点重合，需先将曲线调回原作图条件允许的形状。
+- 选中抛物线，**镜像开口** 保持顶点不动并反转方向。**关于 x 轴** 或 **关于 y 轴** 会把顶点、焦点和曲线一起反射。
+- 用数值框右侧箭头或键盘 **↑ / ↓** 调整到相邻整数。比如 3.6 上调到 4，下调到 3。对于离心率等受限参数，整数越界时按小步长调整。直接输入仍可用分数、根号或 `pi`。
+- 选择 **按参数作图 → 直线 → 水平线** 或 **竖直线**。选中直线后，沿 y 轴拖水平线的截距点，沿 x 轴拖竖直线的截距点。拖动两点式直线的一端可绕另一端转动，接近水平或竖直时自动吸附，参数面板随方向切换。按住 **Alt** 可暂时取消吸附。
+
+### 把直线绑定到两个交点
+
+1. 载入[圆和椭圆的公共弦](boards/bound-intersections.json)。移动圆心，观察绿色直线。想自己画时，打开吸附，选 **画直线**，先后点两个交点，直线会自动绑定。两个点也可以来自两组不同的图形。
+2. 选中已有直线，点 **绑定交点**。直线上恰好有两个独立交点时会直接绑定，其他情况依次点选高亮交点。可以把绑定线作为下一步作图的依据。依赖于当前直线的交点不会参与选择。
+3. 任一交点消失或两点重合，直线暂停显示。交点恢复后继续跟随。隐藏原图形保留绑定。**解除绑定** 或删除原图形会把直线保留在最后一次有效的位置。按住 Alt 画线可避免自动绑定。
+
+### 用动点验证课本定义
+
+选中曲线，点 **课本定义**。拖动 P 或播放动点滑块，在画布和侧栏对照距离与数值。可独立开关 **焦距** 和 **半轴**。
+
+| 图形 | 动点 P 满足的关系 | 建议操作 |
+| --- | --- | --- |
+| 椭圆 | `PF₁ + PF₂ = 2a > 2c` | 在[椭圆的定义](boards/ellipse-definition.json)中把长半轴改成 5，短半轴保留 3。距离和为 10，焦距为 8。 |
+| 双曲线 | `PF₁ − PF₂` 的绝对值为 `2a`，小于焦距 `2c` | 切换到另一支，观察差的符号和绝对值。 |
+| 抛物线 | `PF = PH`，H 是 P 到准线的垂足 | 反转开口，比较焦点和准线的位置。 |
+| 圆 | `PO = R` | 拖动 P，比较不同方向的半径。 |
 
 ### 让割线和两条连线一起动
 
 1. 在 **真题** 中打开 **2018 年全国Ⅰ卷理科第 19 题**，点 **转动焦点弦**。也可从下面的画板列表直接打开这个例子。已知椭圆 $x^2/2+y^2=1$、右焦点 $F(1,0)$ 和定点 $M(2,0)$。
 2. 拖动交点 A、B 中的任意一个，或直接输入割线斜率。倾角滑块旁有播放键。先把 **角度** 关掉，请学生猜 $\angle OMA$ 与 $\angle OMB$ 的关系，再打开核对。
 3. 选 **竖直**，割线为 $x=1$，两个交点的纵坐标是 $\pm\sqrt{2}/2$。选 **水平**，两条连线重合，两角都为零。其他位置可用 $x=1+ky$ 表示割线，这里的 k 是横坐标对纵坐标的变化率。点 **看原题** 回到证明。
-4. 自己出题时，画一条与圆、椭圆、双曲线或抛物线交于两点的直线，在弦长旁点 **联动连线**。有一个可用定点时直接连接，多个时选择对应的点。没有定点也可以直接填坐标。选中定点后点 **连接两个交点** 也能开始。联动线在列表里只占一行，可调样式、隐藏、删除或切到 **只看线段**。
+4. 自己出题时，画一条与圆、椭圆、双曲线或抛物线交于两点的直线，在弦长旁点 **联动连线**。有一个可用定点时直接连接，多个时选择对应的点。没有定点时，填坐标或点 **在图上选定点**，靠近特殊点、坐标轴或整数位置可吸附。选中定点后点 **连接两个交点** 也能开始。联动线在列表里只占一行，可调样式、隐藏、删除或切到 **只看线段**。
 5. 试着让割线相切再相离。相切时只画一条连线，无实交点时暂停绘制，重新相交后自动恢复。定点与某个交点重合时，这一条直线无法确定。隐藏定点会保留连线。删除构造所需的对象会同时移除相应的联动线，一次撤销可以全部恢复。
+6. 打开[双曲线与三角形](boards/hyperbola-triangle.json)。**只看线段** 收起 MA、MB 的延长线，**只看三角形** 还将割线裁成 AB，并暂时隐藏原曲线。用眼睛按钮分别显示或隐藏曲线、割线、两条联动线，或只隐藏 MA、MB 中的一条。**标出联动线方程** 可单独开关两条连线的方程。选 **完整直线** 恢复延长部分。
 
 ### 从题干开始
 
-离线包的 `boards` 文件夹有六份现成的课堂画板。点 **导出 → 打开作品文件**，可载入[含参圆](boards/circle-family.json)、[弦和弧的中点](boards/chord.json)、[直线夹角与倾角](boards/angles.json)、[四类标注与精确弦长](boards/labels.json)、[自由割线联动](boards/linked-secants.json)或[2018 焦点弦](boards/focal-chord.json)。
+离线包的 `boards` 文件夹里有九份课堂画板。点 **导出 → 打开作品文件**，任选一份开始。
+
+| 课堂主题 | 画板 |
+| --- | --- |
+| 观察曲线 | [含参圆](boards/circle-family.json) · [椭圆的定义](boards/ellipse-definition.json) · [圆和椭圆的公共弦](boards/bound-intersections.json) |
+| 测量与标注 | [弦和弧的中点](boards/chord.json) · [直线夹角与倾角](boards/angles.json) · [四类标注与精确弦长](boards/labels.json) |
+| 联动连线 | [自由割线](boards/linked-secants.json) · [2018 焦点弦](boards/focal-chord.json) · [双曲线与三角形](boards/hyperbola-triangle.json) |
 
 1. 点 **输入方程**。可以粘贴普通数学写法或 LaTeX，写等式两边，也可以只写等于零的左边。**Shift + Enter** 换行，最多一次 12 条。**添加并绘制** 会保留画板上的其他图形，**单独绘制** 会替换当前画板，按撤销可恢复。每张画板最多 48 个对象。
 2. 试着输入 `x²+y²+2ax−4ay−10a=0`。拖动 a，或点播放。配方得到 `(x+a)²+(y−2a)²=5a²+10a`。圆心为 `(−a, 2a)`，半径平方必须大于零。在 −2 和 0 处各退化为一点，两者之间无实点。一个自由字母且半径平方可展开为至多二次多项式时，面板可给出临界值和范围。
@@ -41,7 +73,7 @@
 
 | 图形 | 可用条件 | 可以讨论的问题 |
 | --- | --- | --- |
-| 直线 | 两点、点斜式、斜截式、一般式、截距式、一点与倾角或竖直线 | 两点的横坐标相等时，为什么斜率不存在？ |
+| 直线 | 两点、点斜式、斜截式、一般式、截距式、一点与倾角、水平线或竖直线 | 两点的横坐标相等时，为什么斜率不存在？ |
 | 圆 | 圆心与半径、直径端点、三个不共线的点或一般式 | 三点共线时，两条垂直平分线还有交点吗？ |
 | 椭圆和双曲线 | 中心与半轴、半轴与离心率、两焦点与离心率、焦点和准线与离心率、两焦点与定长、两焦点与一点或一般二次式 | 距离和要大于焦点间距。距离差的绝对值要大于零且小于焦点间距。 |
 | 抛物线 | 顶点与焦距参数、顶点与焦点、焦点与准线或一般二次式 | 此处 p 是顶点到焦点的距离，局部方程为 `v²=4pu`。 |
@@ -312,18 +344,46 @@ Open **dist/index.html** in a recent browser or double-click **数境-数学实�
 
 For the separate card library, keep **数境-LaTeX试绘卡.html** next to the main HTML file with both filenames unchanged. Select **EN**, search in either language, then use **Open graph**. The cards are also available directly inside the lab. Cards 1–66 retain their original numbers and 67–76 introduce the new integral experiments.
 
-### Geometry board in 1.9
+### Geometry board in 1.9.1
+
+**Edit the drawing.** Quick ellipses and hyperbolas start at the origin, as does the vertex of a quick parabola. Click an equation in the list or above the controls. Press **Enter** or click the tick to apply. **Esc** cancels. An incomplete equation leaves the graph intact. Unlock a locked object or detach a bound line before editing it.
+
+- Try **Construct → Circle → Three points**. In **Construction**, dragging the centre moves all three points together. Choose **Free adjust** to drag the centre or radius. Return to **Three points** to see the updated coordinates. The same workflow works for an ellipse defined by two foci and its eccentricity. Return to a valid shape before switching back to a method requiring distinct foci.
+- For a parabola, **Reverse** keeps the vertex fixed. **Across x** and **Across y** reflect the entire curve, vertex and focus.
+- The arrows beside a number or **↑ / ↓** move to the next integer in that direction. From 3.6, up gives 4 and down gives 3. A restricted parameter such as eccentricity can take a smaller step. You can still type a fraction, a root or `pi`.
+- Select **Construct → Line → Horizontal** or **Vertical**. Drag a horizontal line by its intercept on the y-axis, or a vertical line by its intercept on the x-axis. Turn a two-point line by dragging one end. Near the horizontal or vertical direction, it snaps into place and the controls follow. Hold **Alt** to bypass snapping.
+
+**Bind a line to two intersections.** Open [Common chord of a circle and an ellipse](boards/bound-intersections.json) and drag the centre of the circle. To start from scratch, enable snapping and use **Draw line** to pick two intersections. They can belong to different pairs of objects. Hold Alt to avoid automatic binding.
+
+For an existing line choose **Bind intersections**. The app uses two independent intersections already on the line or asks you to pick two highlighted points. A bound line can take part in a later construction. A line pauses while an intersection is missing or the two points coincide. Hiding a parent keeps the binding active. Choosing **Detach** or deleting a parent leaves the last valid line in place.
+
+**Explore a definition.** Choose **Definition** and drag P or play its slider. Switch the focal distance and semi-axes on independently.
+
+| Curve | What to watch |
+| --- | --- |
+| Ellipse | `PF₁ + PF₂ = 2a > 2c`. In [Definition of an ellipse](boards/ellipse-definition.json) change the semi-major axis to 5, keeping the other at 3. The sum is 10 and the foci are 8 apart. |
+| Hyperbola | The absolute difference of the distances is `2a`, less than `2c`. Change branches and check which distance is greater. |
+| Parabola | `PF = PH` where H is the perpendicular foot on the directrix. Reverse the opening and compare the focus and directrix. |
+| Circle | `PO = R`. Drag P to compare radii in different directions. |
 
 **Explore a moving focal chord.** Open 2018 Paper I, Science Q19 in the exam bank and select **Rotate the chord and link MA, MB**. Drag A or B, type the secant slope or play the inclination slider. The line turns around F(1, 0). MA and MB pass through M(2, 0). Switch **Angles** on to compare the two angles at M. On the vertical chord the endpoint heights are ±√2/2. On the horizontal chord both angles vanish. Choose **Question** for the proof.
 
-**Build another example.** Draw a secant of a conic. Choose **Link to point** beside the chord measurement. Use an existing point or enter its coordinates. Both connectors share one row. Select it to adjust the style or choose **Segments**. At tangency there is just one line. When there are no real intersections, the connectors disappear until the secant cuts the curve again. If the fixed point coincides with an endpoint, those two points cannot determine a unique line. Hiding the point keeps both connectors. Deleting an input removes the dependent pair. Undo restores them.
+**Build another example.** Draw a secant of a conic. Choose **Link to point** beside the chord measurement. Use an existing point, enter coordinates or choose **Pick point on graph** to snap the point into place. Both connectors share one row. Select it to adjust the style or choose **Segments**. At tangency there is just one line. When there are no real intersections, the connectors disappear until the secant cuts the curve again. If the fixed point coincides with an endpoint, those two points cannot determine a unique line. Hiding the point keeps both connectors. Deleting an input removes the dependent pair. Undo restores them.
+
+Try [Hyperbola and triangle](boards/hyperbola-triangle.json). **Segments** trims MA and MB. **Triangle** also trims the secant to AB and temporarily hides the curve. Use the eye buttons to show the curve, the secant, both connectors or either one separately. **Label linked lines** shows the two connector equations. Choose **Lines** to restore the extensions.
 
 - Choose **Point** and enter a name and coordinates, paste `P(√2, 3/2)` or choose **Pick on graph**. Select **Draw line through point** and pick a second point. Moving the fixed point updates the line. With one fixed point, a slope edit preserves it. Use the eye to hide the point or **Detach** to free the line. **Copy point coordinates** copies the current values into a construction.
 - Double-click a centre, focus, vertex or given point to set its coordinates. The axis determines the grey field. Standard ellipses and hyperbolas keep their orientation, centre and eccentricity while you drag a focus. The other focus moves symmetrically. Hold Alt to bypass snapping.
 - Click a label or choose **Labels** to rename a point. Drag text away from the diagram. **Reset position** and **Reset all positions** restore automatic placement. Project files remember names and placement. Move an intersection by adjusting its parent objects.
 - Click a line and press **Delete**. Undo restores it. Making a tangent preserves your existing lines.
 
-The offline ZIP includes six classroom boards. Choose **Export → Open project** and pick [a circle family](boards/circle-family.json), [chord and arc midpoints](boards/chord.json), [line angles](boards/angles.json), [labels and exact chord length](boards/labels.json), [linked secants](boards/linked-secants.json) or [the 2018 focal chord](boards/focal-chord.json) from the `boards` folder.
+The offline ZIP includes nine classroom boards. Choose **Export → Open project** and select a file from `boards`.
+
+| Topic | Boards |
+| --- | --- |
+| Curves | [Circle family](boards/circle-family.json) · [Definition of an ellipse](boards/ellipse-definition.json) · [Common chord of a circle and an ellipse](boards/bound-intersections.json) |
+| Measuring and labelling | [Chord and arc midpoints](boards/chord.json) · [Line angles](boards/angles.json) · [Labels and exact chord length](boards/labels.json) |
+| Linked lines | [Moving secant](boards/linked-secants.json) · [2018 focal chord](boards/focal-chord.json) · [Hyperbola and triangle](boards/hyperbola-triangle.json) |
 
 Choose **Equation** and enter an equality in plain maths or LaTeX. A single expression is set equal to zero. Use **Shift + Enter** for a new line, up to 12 equations per entry. Add them to the existing board, or choose **Draw alone** and use Undo to get the old board back. A board holds up to 48 objects.
 
@@ -335,7 +395,7 @@ Pick an object in the list or on the canvas. Tap again at an overlap to cycle th
 
 | Object | Ways to construct it |
 | --- | --- |
-| Line | Two points, point and slope, slope and intercept, general form, intercepts, point and inclination, or a vertical line |
+| Line | Two points, point and slope, slope and intercept, general form, intercepts, point and inclination, horizontal or vertical |
 | Circle | Centre and radius, diameter endpoints, three noncollinear points, or general form |
 | Ellipse and hyperbola | Centre and axes, axis and eccentricity, foci and eccentricity, focus with directrix and eccentricity, both foci with a distance sum or absolute difference, both foci with a point, or a general quadratic |
 | Parabola | Vertex with focal length, vertex and focus, focus and directrix, or a general quadratic. Here `v²=4pu` uses p for the vertex-to-focus distance. |

@@ -182,7 +182,7 @@ function snapGeoHandle(d,p){
 function paintGeoProbe(){
  const pointer=hover||extra.geoTap,prev=cache.geoRead;
  cache.geoRead=null;
- if(!G||!pointer||S.mod!=='geo'||gbEnabled()&&S.board.lesson)return;
+ if(!G||!pointer||S.mod!=='geo'||gbEnabled()&&(S.board.lesson||extra.gbPlotPoint||extra.gbBind))return;
  let hit=null;
  if(drag?.moved){
    if(gbEnabled()&&drag.read)hit=drag.read;
@@ -202,7 +202,7 @@ function paintGeoProbe(){
  const X=G.x(hit.x),Y=G.y(hit.y);
  if(X<0||X>W||Y<0||Y>H)return;
  const hue=hit.snapped?'#00836b':hit.curve?'#2559d7':'#c34d18';
- if(!drag)setCursor(gbEnabled()&&(extra.gbPlotPoint||extra.gbNamePick)||S.tool==='tangent'?'crosshair':handleAt(X,Y)?'move':'pointer');
+ if(!drag)setCursor(gbEnabled()&&(extra.gbPlotPoint||extra.gbNamePick||extra.gbBind)||S.tool==='tangent'?'crosshair':handleAt(X,Y)?'move':'pointer');
  if(!prefs.coords&&S.tool!=='tangent'&&!drag)return;
  if(prefs.coords&&prefs.axis){
   if(abs(G.cx-X)>10)path(clamp(G.cx,0,W),Y,X,Y,hue+'77',1.2,[4,4]);

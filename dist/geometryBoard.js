@@ -4,11 +4,12 @@ const gbOriginal=pages.geo,gbPrevious={...actions};
 function gbTool(t){
  if(!gbEnabled())return gbPrevious.tool(t);
  clearSnap();stopMotion();closeMotionTag();clearFloat();notice('');
- delete extra.gbStart;delete extra.gbPin;delete extra.gbNamePick;delete extra.gbPlotPoint;hover=null;
+ delete extra.gbBind;delete extra.gbStart;delete extra.gbPin;delete extra.gbNamePick;delete extra.gbPlotPoint;hover=null;
  if(t==='line'||t==='shift'){
   const n=t==='line'?gbRuler():gbShape();
   if(!n)return t==='line'?gbTool('draw'):gbQuick();
   if(gbLocked(n.item))return toast(L('请先解锁图形','Unlock this object first'));
+  if(n.item.binding){gbSelect(n.id,'pan',true);return toast(L('请调整原图形，或先解除交点绑定。','Adjust a source or detach the line first.'))}
   if(n.model&&n.line)return toast(L('请用原式参数调整直线，或先切换到两点式','Adjust the original parameters or switch to two points'));
   if(n.line)S.showLine=true;n.item.hidden=false;
   gbSelect(n.id,t,true);
@@ -81,22 +82,24 @@ function gbMoveFocus(n,d,q){
  extra.gbPicked=n.id;gbRefresh(n);gbSyncArgs(n)
 }
 function gbDown(p){
- if(extra.gbNamePick||extra.gbPlotPoint)return;
+ if(extra.gbNamePick||extra.gbPlotPoint||extra.gbBind)return;
  const note=gbDraggableTag(p);if(note)return {key:'gbNote',note};
  if(S.board.lesson)return gbLessonDown(p);
  delete extra.gbPin;
  if(S.tool==='draw'){
   const d={key:'gbDraft',targets:gbTargets(null)},point=extra.gbStart?.fixed||gbPlace(d,p,p);
-  return {...gbSnapLine({x:point.x,y:point.y},null),key:'gbDraft',pinned:extra.gbStart?.pinned??gbPinAt(point)}
+  return {...gbSnapLine({x:point.x,y:point.y},null),key:'gbDraft',loose:extra.gbStart?.loose||p.alt||!snapEnabled(),pinned:extra.gbStart?.pinned??gbPinAt(point)}
  }
  if(S.tool==='measure')return;
  if(S.tool==='tangent')return gbStartTangent(p);
+ const probe=gbProbeAt(p);if(probe)return probe;
  const h=handleAt(p.px,p.py);
  const example=gbCaseNode()?.info;
  if(example?.hits.length===2&&gbVisible(example.line.item)&&!gbLocked(example.line.item)){
   const q=example.hits.find(q=>locDist(p,q)*G.u<(p.touch?20:11));
   if(q)return gbTurningLine(example.line,q)
  }
+ if(S.tool==='line'){const grip=gbInterceptDrag(p);if(grip)return grip}
  if(S.tool==='line'&&h&&/^geo[01]$/.test(h.key)){
   const i=+h.key.at(-1);
   const n=gbRuler(),fixed=cache.linePts[1-i];
@@ -107,11 +110,14 @@ function gbDown(p){
   }
   if(n.item.form==='normal'||n.item.form==='pointSlope')return gbTurningLine(n,cache.linePts[i]);
   const pinned=n.item.ends?.findIndex(q=>locDist(fixed,q)<1e-7);
-  return {...gbSnapLine(fixed,n.id),moving:cache.linePts[i],pinned:n.item.pins?.[pinned]??gbPinAt(fixed)}
+  return {...gbSnapLine(fixed,n.id),movingIndex:i,moving:cache.linePts[i],pinned:n.item.pins?.[pinned]??gbPinAt(fixed)}
  }
  const fixed=gbFixedAt(p);
  if(fixed&&!gbLocked(fixed.item)&&(!h||fixed.id===S.board.selected)){
   return gbMovingPoint(fixed)
+ }
+ if(!h||h.key==='center'){
+  const centre=gbCentreDrag(p);if(centre)return centre
  }
  const focus=gbFocusDrag(p,h);if(focus)return focus;
  if(S.tool!=='shift')return;
@@ -119,12 +125,12 @@ function gbDown(p){
  const o=n.conic,m=n.model,origin=m?.roles.dx?{x:m.val('dx'),y:m.val('dy')}:o?{x:o.h,y:o.k}:null;
  let key=h?.key,base=h,axis;
  if(!key){
-  if(n.symbolic||gbNear(p,cache.gb.nodes,p.touch?14:8,n.id)?.id!==n.id||!origin||n.item.form||n.model&&n.data.level!==0&&!m.roles.dx)return;
+  if(n.symbolic||gbNear(p,cache.gb.nodes,p.touch?14:8,n.id)?.id!==n.id||!origin||n.model&&n.data.level!==0&&!m.roles.dx)return;
   key='center';base=origin
  }
  if(key.startsWith('gbGiven'))axis=gbGivenAxis(n,key);
- if(key==='geoA')axis=[o.c,o.s];
- if(key==='geoB')axis=[-o.s,o.c];
+ if(key==='geoA'||key==='geoA2')axis=[o.c,o.s];
+ if(key==='geoB'||key==='geoB2')axis=[-o.s,o.c];
  if(key==='gbSX')axis=[1,0];
  if(key==='gbSY')axis=[0,1];
  return {key,id:n.id,base,axis,origin,targets:gbTargets(n.id,base,axis),initial:o}
@@ -140,6 +146,11 @@ function gbChangeGeometry(n,d,p){
   n.item.args['x'+k]=number(q.x);n.item.args['y'+k]=number(q.y);gbRefresh(n);return
  }
  if(key==='center'){
+  if(S.board.selected!==n.id||S.tool!=='shift'){
+   S.board.selected=S.board.curve=n.id;S.tool='shift';paintPanel()
+  }
+  extra.gbPicked=n.id;
+  if(gbTranslation(n,d,{x:number(q.x),y:number(q.y)}))return;
   if(m){
    if(m.roles.dx){m.assign('dx',number(q.x));m.assign('dy',number(q.y))}
    else{m.assign('cx',number(q.x));m.assign('cy',number(q.y))}
@@ -148,7 +159,7 @@ function gbChangeGeometry(n,d,p){
   const x=key==='gbSX',scale=Math.min(2.2,118/G.u);
   m.assign(x?'stretchX':'stretchY',Math.max(.05,number(abs(x?q.x-origin.x:q.y-origin.y)/scale)))
  }else{
-  const a=key==='geoA',length=Math.max(.01,number(abs(a?o.local(q).x:o.local(q).y)));
+  const a=key==='geoA'||key==='geoA2',length=Math.max(.01,number(abs(a?o.local(q).x:o.local(q).y)));
   if(m)m.assign(a?(o.circ?'radius':o.par?'focal':'axisA'):'axisB',length);
   else v[a?'a':'b']=length
  }
@@ -197,10 +208,10 @@ function gbSecondPoint(d,p){
  const q=gbPlace(d,p,p);
  if(locDist(q,d.fixed)*G.u<6)return;
  const t={x:q.x,y:q.y};
- if(!d.read&&!p.alt&&snapEnabled()&&abs(t.x-d.fixed.x)*G.u<3)t.x=d.fixed.x;
+ gbSnapDirection(d,p,t);
  const line=planeLine(d.fixed,t);
  if(!line||!finite(line.k+line.c)||Math.max(abs(line.k),abs(line.c))>1e7)return;
- d.last=t;d.line=line;
+ d.last=t;d.line=line;d.unbound=p.alt||!snapEnabled();
  return line
 }
 function gbDrag(d,p){
@@ -216,12 +227,15 @@ function gbDrag(d,p){
    const node=gbNode(d.id);
    if(S.board.selected!==d.id){S.board.selected=d.id;paintPanel()}
    delete node.item.tangentTo;
-   gbAssignLine(node,line,[d.fixed,d.last]);gbRefresh(node);gbSyncArgs(node);
-   if(!node.item.form)gbSetPins(node.item,[d.pinned||null,gbPinAt(d.last)])
+   const before=gbMethod(node);
+   gbAssignLine(node,line,gbHandleOrder(d,d.fixed,d.last));gbRefresh(node);gbSyncArgs(node);
+   gbTrackLineForm(node);
+   if(before!==gbMethod(node))paintPanel();
+   if(!node.item.form)gbSetPins(node.item,gbHandleOrder(d,d.pinned||null,gbPinAt(d.last)))
   }
  }else{
   const n=gbNode(d.id);if(!n)return;
-  if(d.key==='gbFixed')gbDragFixed(n,d,p);else gbChangeGeometry(n,d,p)
+  if(d.key==='gbDemo')gbMoveProbe(n,d,p);else if(d.key==='gbFixed')gbDragFixed(n,d,p);else if(d.key==='gbIntercept')gbMoveIntercept(n,d,p);else gbChangeGeometry(n,d,p)
  }
  updateRanges()
 }
@@ -241,13 +255,16 @@ function gbCommitLine(d,save){
  if(S.board.items.length>=48)return toast(L('画板已满','Board full'));
  if(save)saveUndo();
  const b=S.board,m=b.measure;
- const it=gbInsert(gbLineData(d.line,[d.fixed,d.last]));
- gbSetPins(it,[d.pinned||gbPinAt(d.fixed),gbPinAt(d.last)]);
+ const pins=[d.pinned||gbPinAt(d.fixed),gbPinAt(d.last)];
+ const pair=!d.loose&&!d.unbound&&!pins.some(Boolean)&&gbMatchEndpoints(gbBindingChoices(null),[d.fixed,d.last]);
+ const it=gbInsert(pair?gbBindData(pair):gbLineData(d.line,[d.fixed,d.last]));
+ if(pair)S.tool='pan';else gbSetPins(it,pins);
  if(m&&m.ids.length<2){
   m.ids.push(it.id);
   if(m.ids.length<2)S.tool='draw'
  }
- render(true);extra.gbPicked=it.id;flashMath('geoLine',d.last)
+ render(true);extra.gbPicked=it.id;flashMath('geoLine',d.last);
+ if(pair)notice(L('已绑定两个交点。选中直线可解除。','Bound to both intersections. Select the line to detach.'),3200)
 }
 function gbUp(d){
  if(d.key==='gbNote'){requestDraw();return}
@@ -258,8 +275,10 @@ function gbUp(d){
  paintPanel();requestDraw()
 }
 function gbClick(p){
+ if(extra.gbBind)return gbBindClick(p);
  if(extra.gbPlotPoint){
-  const q=gbPlace({key:'gbFixed',targets:gbTargets(null)},p,p);
+  const q=gbPlacementTarget(p);
+  if(extra.gbPlotPoint.curve)return gbClickJoinPoint(q);
   return gbAddPoint(extra.gbPlotPoint.name,q)
  }
  if(gbClickNote(p))return;
@@ -281,7 +300,7 @@ function gbClick(p){
    else toast(L('请选择另一个点','Choose a different point'))
   }else{
    const d={key:'gbDraft',targets:gbTargets(null)},q=gbPlace(d,p,p);
-   extra.gbStart={...gbSnapLine({x:q.x,y:q.y},null),key:'gbDraft',pinned:gbPinAt(q)};
+   extra.gbStart={...gbSnapLine({x:q.x,y:q.y},null),key:'gbDraft',loose:p.alt||!snapEnabled(),pinned:gbPinAt(q)};
    notice(L('再点一处确定直线','Pick a second point'))
   }
   return

@@ -15,10 +15,13 @@ function gbName(n){
 }
 function gbListRow(n){
  const {item:v,id}=n,sel=S.board.selected===id,shown=gbVisible(v);
- const kind=gbEffective(n);
+ const kind=gbEffective(n),editable=gbMayEdit(n);
+ const hint=L('直接修改方程','Edit equation in place');
+ const tag=editable?`</span></button><button data-act="gbInline:${id}:row" class="gb-formula-button" title="${hint}" aria-label="${hint}"`:'<span';
+ const end=editable?'</button>':'</span></span></button>';
  return `<div class="gb-item${sel?' selected':''}${shown?'':' off'}" style="--series:${v.color}" data-gb-row="${id}">
- <button data-act="gbPick:${id}" class="gb-object" aria-pressed="${sel}"><i>${I(gbIcons[kind],19)}</i><span>
- <b id="gbName${id}">${gbName(n)}</b><span class="gb-row-math" id="gbEq${id}"></span></span></button>
+ <button data-act="gbPick:${id}" class="gb-object${editable?' gb-title-button':''}" aria-pressed="${sel}"><i>${I(gbIcons[kind],19)}</i><span>
+ <b id="gbName${id}">${gbName(n)}</b>${tag}><span class="gb-row-math" id="gbEq${id}"></span>${end}
  ${gbLocked(v)?ib('gbLock:'+id,'lock-keyhole',L('解锁图形','Unlock object'),'blue',15):''}
  ${ib('gbEye:'+id,shown?'eye':'eye-off',shown?L('隐藏图形','Hide object'):L('显示图形','Show object'),'',16)}
  ${ib('gbDelete:'+id,'x',L('移除图形','Remove object'),'',16)}</div>`
@@ -26,6 +29,7 @@ function gbListRow(n){
 function gbInspector(n){
  if(!n)return '<p class="small">'+L('输入方程，或按已知条件添加图形。','Enter an equation or choose a construction.')+'</p>';
  if(gbCaseLine(n))return '<div id="gbInspector"></div>';
+ if(n.item.binding)return gbBoundInspector(n);
  if(n.fixed)return gbFixedInspector(n);
  if(n.join)return gbJoinInspector(n);
  const {item:v,prefix:p,model}=n,kind=gbEffective(n),method=gbMethod(n),locked=gbLocked(v),par=kind==='parabola',hyp=kind==='hyperbola',circ=kind==='circle';
@@ -33,7 +37,7 @@ function gbInspector(n){
  if(v.form&&!methods.includes(v.form))methods.push(v.form);
  if(model||v.family)methods.unshift('source');
  const choices=methods.map(f=>{
-  const blocked=(f!==method&&f!=='source'&&(n.problem||f==='vertical'&&!n.line?.vertical||f==='slope'&&n.line?.vertical||f==='pointSlope'&&n.line?.vertical||f==='intercepts'&&(!n.line?.k||!n.line?.c)));
+  const blocked=(f!==method&&f!=='source'&&(n.problem||f==='horizontal'&&(n.line?.vertical||n.line?.k!==0)||f==='vertical'&&!n.line?.vertical||f==='slope'&&n.line?.vertical||f==='pointSlope'&&n.line?.vertical||f==='intercepts'&&(!n.line?.k||!n.line?.c)));
   return `<option value="${f}" ${f===method?'selected':''} ${blocked?'disabled':''}>${f==='source'?L('原式与参数','Original equation'):gbFormLabel(f)}</option>`
  }).join('');
  const header='<div class="gb-head"><span class="model-badge" style="--series:'+v.color+'" id="gbActiveName">'+gbName(n)+'</span>'+
@@ -65,7 +69,10 @@ function gbInspector(n){
    const names=pins.map(id=>esc(gbFixedName(gbNode(id)))).join(english?', ':'、');
    controls='<div class="between gb-pinned"><strong>'+L('经过定点 ','Through ')+names+'</strong>'+button('gbUnpin:'+n.id,'',L('解除关联','Detach'),'tiny-action')+'</div>'
   }
-  if(pins.length<2)controls+=check(p+'vertical',L('竖直线','Vertical'))+group((n.line.vertical?'':field('m',method,-4,4))+(pins.length?'':field('c',method)))
+  if(pins.length<2)controls+=check(p+'vertical',L('竖直线','Vertical'))+group(method==='horizontal'&&!pins.length?field('c',method)+field('m','slope',-4,4):
+   (n.line.vertical?'':field('m',method,-4,4))+(pins.length?'':field('c',method)));
+  if(!pins.length&&['vertical','horizontal'].includes(method))more='<p class="small gb-intercept-tip">'+
+   (n.line.vertical?L('沿 x 轴拖动绿色交点可平移竖直线。','Drag the green intercept along the x-axis.'):L('沿 y 轴拖动绿色交点可平移水平线。','Drag the green intercept along the y-axis.'))+'</p>'
  }else{
   controls=group(field('a',method,.1,7)+(par||circ?'':field('b',method,.1,7)+slider(p+'ecc','e',hyp?1.01:0,hyp?3:.99,.01,'离心率')));
   if(!par&&!circ)controls=gbDirectionSelect(n.data.angle||0)+controls;
@@ -76,7 +83,7 @@ function gbInspector(n){
  const links=(n.conic||n.line?button('geoParam','route','参数方程','tiny-action')+button('geoPolar','radar','极坐标表示','tiny-action'):'')+
   (n.tree?button('gbPlot','wave',L('隐式曲线','Implicit plot'),'tiny-action'):'');
  return '<div class="gb-inspector" id="gbInspector">'+header+
- '<div id="gbLive" style="--series:'+v.color+'"></div>'+
+ '<div id="gbLive"'+gbLiveAttributes(n)+' style="--series:'+v.color+'"></div><div id="gbDemoTools" data-curve="'+(n.conic?.type||'')+'">'+gbDemoTools(n)+'</div>'+
  '<fieldset class="smart-block" '+(locked?'disabled':'')+'>'+controls+'<div id="gbFamily"></div>'+more+'</fieldset>'+
  (locked?'<p class="small">'+L('图形已固定，解锁后可修改。','Unlock to edit this object.')+'</p>':'')+
  '<div id="gbMetrics"></div>'+show+
@@ -101,21 +108,33 @@ function gbMetrics(n){
  const coord=p=>pointCanvas(p,4);
  const centre=coord({x:o.h,y:o.k});
  if(o.circ)return fact(L('圆心','Centre'),centre)+fact(L('半径','Radius'),pretty(o.a,6))+fact(L('周长 · 面积','Perimeter · area'),pretty(TAU*o.a,4)+' · '+pretty(PI*o.a*o.a,4));
- if(o.par)return fact(L('顶点','Vertex'),centre)+fact(L('焦点','Focus'),coord(o.fs[0]))+formula(shortExpr(gbPolyTree({A:0,B:0,C:0,D:o.c,E:o.s,F:o.a-o.h*o.c-o.k*o.s}))+'=0')+'<p class="small">'+L('上式为准线，离心率为 1。','The equation above is the directrix. Eccentricity is 1.')+'</p>';
- return fact(L('中心','Centre'),centre)+(o.fs.length?o.fs.map((p,i)=>fact(esc(gbNamed(gbPointKey(n,'focus'+i),'F'+(i?'₂':'₁'))),coord(p))).join(''):'')
+ if(o.par)return gbDemoMetrics(o)+fact(L('顶点','Vertex'),centre)+fact(L('焦点','Focus'),coord(o.fs[0]))+formula(shortExpr(gbPolyTree({A:0,B:0,C:0,D:o.c,E:o.s,F:o.a-o.h*o.c-o.k*o.s}))+'=0')+'<p class="small">'+L('上式为准线，离心率为 1。','The equation above is the directrix. Eccentricity is 1.')+'</p>';
+ return gbDemoMetrics(o)+fact(L('中心','Centre'),centre)+(o.fs.length?o.fs.map((p,i)=>fact(esc(gbNamed(gbPointKey(n,'focus'+i),'F'+(i?'₂':'₁'))),coord(p))).join(''):'')
 }
 function gbSyncPanel(){
  const n=gbCurrent();
  for(const node of compiled.gb){
   const el=$('gbEq'+node.id);if(!el)continue;
-  const html=node.join?'<span data-no-i18n>'+esc(gbJoinDescription(node))+'</span>':K(node.conic?.tex||node.tex||'');
+  const html=node.paused?L('等待交点','Waiting'):node.join?'<span data-no-i18n>'+esc(gbJoinDescription(node))+'</span>':K(node.conic?.tex||node.tex||'');
   syncHTML(el,html);$('gbName'+node.id).textContent=gbName(node)
  }
- if(n?.join&&$('gbJoinLive'))syncHTML($('gbJoinLive'),gbJoinValue(n));
+ if(n?.item.binding&&$('gbBoundLive'))syncHTML($('gbBoundLive'),gbBoundLive(n));
+ if(n?.join&&$('gbJoinLive'))syncHTML($('gbJoinLive'),gbJoinRows(n));
+ if(n?.line&&!n.item.form&&$('gbForm')){
+  const method=gbMethod(n),select=$('gbForm');
+  if(select.value!==method)select.value=method;
+  const tip=$('controls').querySelector('.gb-intercept-tip');if(tip)tip.hidden=method==='slope';
+  for(const op of select.options){
+   if(op.value==='horizontal')op.disabled=n.line.vertical||n.line.k!==0;
+   if(op.value==='intercepts')op.disabled=n.line.vertical||!n.line.k||!n.line.c
+  }
+ }
  if(n&&$('gbLive')){
-  syncHTML($('gbLive'),gbLiveTex(n));
+  if(!$('gbLive').classList.contains('editing'))syncHTML($('gbLive'),gbLiveTex(n));
   syncHTML($('gbFamily'),gbFamilyNote(n));
   syncHTML($('gbMetrics'),gbMetrics(n));
+  gbSyncDemoTools(n);
+  if($('gbRelation'))syncHTML($('gbRelation'),gbDemoReport(n));
   $('gbActiveName').textContent=gbName(n)
  }
  if($('gbFocusTools'))syncHTML($('gbFocusTools'),n?.fixed||n?.join?gbMeasurePanel():gbQuickTools());
@@ -143,7 +162,7 @@ function gbPairText(pair){
 function gbQuickTools(){
  const b=S.board,n=gbRuler(),o=gbShape();
  const p=gbPairFor(o,n);
- let s=gbMeasurePanel();
+ let s=gbMeasurePanel()+gbBindButton(gbCurrent());
  if(n?.item.clipTo)s+=button('gbClip:0','line',L('恢复直线延长部分','Show extensions'),'tiny-action');
  if(p?.length){
   s+='<div class="gb-chord"><div class="between"><strong>'+L('弦长 ','Chord ')+(schoolNumbers.chord(p)||pretty(p.length,5))+'</strong>'+
@@ -151,7 +170,10 @@ function gbQuickTools(){
    '<div class="gb-jumps">'+gbJoinButton(p)+button('gbLocate:mid','locate',L('定位中点 ','Midpoint ')+esc(gbNamed(gbPairKey(p,'mid'),'M')),'tiny-action','',15)+
    (p.arcs?p.arcs.map((q,i)=>button('gbLocate:'+i,'',esc(q.label.slice(0,-1)+gbNamed(gbPairKey(p,'arc'+i),q.label.slice(-1))),'tiny-action')).join(''):'')+'</div></div>'
  }
- if(!gbCurrent()?.join)for(const t of cache.gb.links)if(t.curve===o&&t.line===n&&!t.n.item.case18)s+=gbJoinValue(t.n);
+ if(!gbCurrent()?.join)for(const t of cache.gb.links)if(t.line===n&&(t.curve===o||t.line===gbCurrent())){
+  if(!t.n.item.case18)s+=gbJoinValue(t.n);
+  s+=gbJoinDisplay(t.n,true)
+ }
  return s
 }
 function gbReadout(){

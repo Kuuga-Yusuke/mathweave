@@ -86,7 +86,10 @@ const url=pathToFileURL(process.argv[2]?path.resolve(process.argv[2]):__dirname+
     if(kind!=='line')Object.assign(v,{h:1.25,k:-.35,angle:kind==='circle'?0:37});
     const n=gbFromData(v);
     for(const form of gbForms(kind)){
-     if(form==='vertical')continue;
+     if(form==='vertical'||form==='horizontal'){
+      const line=gbFromData(gbPack(kind,form,gbArgs(n,form))).line;
+      ok(line.vertical===(form==='vertical')&&line.k===0,form+' direction');near(line.c,n.line.c);continue
+     }
      const data=gbPack(kind,form,gbArgs(n,form)),m=gbFromData(data);
      ok(data.kind===kind,form+' changed type to '+data.kind);
      if(m.line){near(m.line.k,n.line.k);near(m.line.c,n.line.c);continue}

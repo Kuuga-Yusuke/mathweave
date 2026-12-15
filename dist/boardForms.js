@@ -9,6 +9,7 @@ const gbFormDefs={
  intercepts:['截距式','Intercepts',['u','v'],'x/u+y/v=1'],
  lineABC:['一般式','General',['A','B','C'],'Ax+By+C=0'],
  normal:['一点与倾角','Point and angle',['x1','y1','angle'],'(y-y_1)\\cos\\theta=(x-x_1)\\sin\\theta'],
+ horizontal:['水平线','Horizontal',['c'],'y=c'],
  vertical:['竖直线','Vertical',['c'],'x=c'],
  radius:['圆心与半径','Centre and radius',['h','k','a'],'(x-h)^2+(y-k)^2=R^2'],
  triple:['三点定圆','Three points',gbXY(3),'OA=OB=OC=R'],
@@ -27,7 +28,7 @@ const gbFormDefs={
  five:['五点定曲线','Five points',gbXY(5),'Ax^2+Bxy+Cy^2+Dx+Ey+F=0']
 };
 function gbForms(kind){
- if(kind==='line')return ['slope','through','pointSlope','lineABC','intercepts','normal','vertical'];
+ if(kind==='line')return ['slope','through','pointSlope','lineABC','intercepts','normal','horizontal','vertical'];
  if(kind==='circle')return ['radius','triple','diameter','circleDEF'];
  if(kind==='parabola')return ['vertex','vertexFocus','directrix','eccLine','general','five'];
  if(kind==='ellipse'||kind==='hyperbola')return ['axes','eccAxes','foci','eccFoci','focusPoint','eccLine','general','five'];
@@ -122,6 +123,7 @@ function gbSolve(kind,form,v){
    return gbLineData(gbABC(-y,x,P.x*y-P.y*x))
   }
   case 'lineABC':return gbLineData(gbABC(A,B,C));
+  case 'horizontal':return gbLineData({k:0,c});
   case 'vertical':return gbLineData({vertical:true,c});
   case 'intercepts':
    if(!v.u||!v.v)throw Error(L('两个截距都须非零','Both intercepts must be nonzero'));
@@ -201,7 +203,7 @@ function gbArgs(node,form){
  if(l){
   const {k:m,c,vertical}=l;
   const P=vertical?{x:c,y:0}:{x:0,y:c};
-  if(form==='vertical')return {c};
+  if(form==='vertical'||form==='horizontal')return {c};
   if(form==='through')return pts(...(item.ends||[-2,2].map(t=>vertical?{x:c,y:t}:{x:t,y:m*t+c})));
   if(form==='normal')return {...pts(P),angle:vertical?90:Math.atan(m)*180/PI};
   if(form==='lineABC')return vertical?{A:1,B:0,C:-c}:{A:m,B:-1,C:c};
@@ -243,21 +245,23 @@ function gbArgs(node,form){
 }
 function gbPack(kind,form,args){
  const v=gbCheckData(gbSolve(kind,form,args));
- if(!['radius','axes','vertex','slope','vertical'].includes(form))Object.assign(v,{form,args:{...args},basis:kind});
+ if(!['radius','axes','vertex','slope','vertical','horizontal'].includes(form))Object.assign(v,{form,args:{...args},basis:kind});
  return v
 }
 function gbItemPath(item){return 'board.items.'+S.board.items.indexOf(item)+'.'}
 function gbEffective(n){return n.line?'line':n.conic?.type||n.item.kind}
 function gbMethod(n){
- return n.item.form||(n.model?'source':n.line?.vertical?'vertical':gbForms(n.item.kind)[0])
+ return n.item.form||(n.model?'source':n.line?.vertical?'vertical':n.line?.k===0&&!n.item.asSlope?'horizontal':gbForms(n.item.kind)[0])
 }
 function gbReplace(n,data,remember=false){
  const i=S.board.items.indexOf(n.item),old=n.item;
  const {id,color,dash,width,hidden,locked,clipTo}=old;
  const newItem={id,color,dash,width,hidden,locked,...data};
+ if(old.demo&&data.kind!=='line'&&(data.kind===old.kind||remember))newItem.demo=old.demo;
  if(id<=2)newItem.local=true;
  if(clipTo&&data.kind==='line')newItem.clipTo=clipTo;
  if(remember){
+  if(old.construction&&!data.form&&data.kind===old.kind&&!data.construction)newItem.construction=old.construction;
   if(n.model)newItem.family={kind:'implicit',raw:old.raw,p:{...old.p},tune:{...old.tune},level:old.level,focus:old.focus!==false};
   else if(old.family&&data.kind!=='implicit')newItem.family=old.family;
   if(typeof n.data.focus==='boolean'&&data.kind!=='line')newItem.focus=n.data.focus
@@ -275,10 +279,12 @@ function gbSwitchForm(form){
  try{
   if(form==='source')v=n.item.family;
   else if(!n.problem&&(n.line||o)){
+   if(form==='horizontal'&&(n.line?.vertical||n.line?.k!==0))throw Error(L('这条直线不水平','The line is not horizontal.'));
    if(form==='vertical'&&n.line&&!n.line.vertical)throw Error(L('这条线不竖直，不能等价改写为 x = 常数','A nonvertical line cannot be written as x = const.'));
    const args=gbArgs(n,form);
    if(!args)throw Error(L('当前直线不具备此形式的条件','This form is undefined for this line'));
-   v=gbPack(kind,form,args)
+   v=gbPack(kind,form,args);
+   if(form==='slope'&&n.line?.k===0)v.asSlope=true
   }
   if(!v)throw Error(L('请先恢复有效参数','Restore valid parameters first'));
   saveUndo();gbReplace(n,v,true);render()

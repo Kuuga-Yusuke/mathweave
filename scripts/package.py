@@ -32,10 +32,11 @@ def assemble():
     files = {LAB: (ROOT / LAB).read_bytes(), CARDS: (ROOT / CARDS).read_bytes(),
              GUIDE: guide.encode(), INDEX: index.encode(), 'LICENSE': text('LICENSE').encode(),
              'THIRD_PARTY_NOTICES.md': notices.encode()}
-    for board in ('circle-family', 'chord', 'angles', 'labels', 'focal-chord', 'linked-secants'):
+    for board in ('circle-family', 'chord', 'angles', 'labels', 'focal-chord', 'linked-secants',
+                  'bound-intersections', 'ellipse-definition', 'hyperbola-triangle'):
         name = f'boards/{board}.json'
         files[name] = (ROOT / name).read_bytes()
-    for name in sorted((ROOT / 'dist/vendor').glob('*-LICENSE.txt')):
+    for name in sorted((ROOT / 'dist/vendor').glob('*-LICENSE.txt'), key=lambda path: path.name):
         files['licenses/' + name.name] = name.read_bytes()
     # Local docs should work even when the repository is not on the same machine.
     for name in (INDEX, GUIDE, 'THIRD_PARTY_NOTICES.md'):
