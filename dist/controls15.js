@@ -3,12 +3,17 @@
 const viewHint=()=>L('仅恢复视角（0），保留参数、作图和推导进度','Reset view only (0). Keep parameters, drawings and steps.');
 const homeTool=()=>tool('home','house',L('视角归位','Reset view'),false,viewHint());
 function restoreButton(mini=false){
-  const label=S.exam?L('还原本题','Reset question'):S.card!=null?L('还原试绘卡','Reset card'):L('还原本例','Reset example');
+  const label=S.boardOrigin?L('还原载入的画板','Reset loaded board'):S.exam?L('还原本题','Reset question'):S.card!=null?L('还原试绘卡','Reset card'):L('还原本例','Reset example');
   const title=label+L('的初始参数与视图，可撤销',' and its view (undoable)');
   return mini?ib('reload','rotate-ccw',title,'island',19):button('reload','rotate-ccw',L('还原','Reset'),'reset-origin',title,17)
 }
 function restoreOrigin(){
   stopMotion();closeMenu();
+  if(gbEnabled()&&S.boardOrigin){
+   const boardOrigin=S.boardOrigin;saveUndo();
+   S={...structuredClone(boardOrigin),boardOrigin};render(true);
+   toast(L('已还原载入时的画板，可撤销','Restored the board as opened. Undo is available.'));return
+  }
   if(gbEnabled()&&gbCaseNode()){
    gbCase18();toast(L('已还原焦点弦实验，可撤销','Focal chord reset. Undo is available.'));return
   }

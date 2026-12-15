@@ -11,6 +11,8 @@
 
 ## 1.9.1 解析几何画板
 
+**载入课堂画板后**，点 **仅视角** 或按 **0** 回到文件里的视角，保留作图和调参。点 **还原** 恢复载入时的图形、参数和视角，可撤销。另存作品只包含当前画板，打开另存的文件后以它为还原起点。
+
 ### 按条件作图，再用手调图
 
 - 快捷添加椭圆、双曲线时中心在原点，抛物线的顶点在原点。点画板列表中的方程，或点参数区上方的大公式，改写后按 **Enter** 或点勾号应用。按 **Esc** 取消。输入未完成或有误时，原图保留。锁定图形需先解锁，绑定线需先解除绑定。
@@ -345,6 +347,8 @@ Open **dist/index.html** in a recent browser or double-click **数境-数学实�
 For the separate card library, keep **数境-LaTeX试绘卡.html** next to the main HTML file with both filenames unchanged. Select **EN**, search in either language, then use **Open graph**. The cards are also available directly inside the lab. Cards 1–66 retain their original numbers and 67–76 introduce the new integral experiments.
 
 ### Geometry board in 1.9.1
+
+**After opening a board**, choose **View** or press **0** to restore its camera and keep your edits. **Reset** restores the drawing and view as they were when opened. Undo is available. Saving a project exports only the current drawing. Opening that file makes it the new starting point.
 
 **Edit the drawing.** Quick ellipses and hyperbolas start at the origin, as does the vertex of a quick parabola. Click an equation in the list or above the controls. Press **Enter** or click the tick to apply. **Esc** cancels. An incomplete equation leaves the graph intact. Unlock a locked object or detach a bound line before editing it.
 

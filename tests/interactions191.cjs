@@ -119,7 +119,35 @@ const url=pathToFileURL(process.argv[2]?path.resolve(process.argv[2]):__dirname+
    await check('!anim&&Math.abs(gbCurrent().relation.value-8)<1e-7','play the definition');
    await run('S=validateProject(JSON.parse(JSON.stringify(pack())));render()');
    await check('!!gbCurrent().item.demo.definition','saved definition restored');
-   console.log('Geometry editing, arrows, snapping, bound line, triangle and definition',width,'OK');
+   // A classroom file is its own starting point. Reset and camera-only
+   // restore have different meanings even after a language change or reload.
+   const load=async board=>{
+    await page.locator('#openFile').setInputFiles({name:'board.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(board))});
+    await page.waitForFunction('!!S.boardOrigin&&!!gbCurrent()?.item.triangle');await frame()
+   };
+   await load(require('../boards/hyperbola-triangle.json'));
+   await use('gbPartEye:6:1');
+   await run('S.view.x=4;S.view.z=.8');
+   await use('home');
+   await check('S.view.x===0&&S.view.z===1.16&&cache.gb.aux.length===1','home preserves edits on the loaded board');
+   await run('S.view.x=-3;persist()');
+   if(!phone){
+    await page.evaluate(()=>localStorage.setItem(storeKey,JSON.stringify(pack())));
+    await page.reload();await page.evaluate(()=>document.fonts.ready);await frame();
+    await check('S.view.x===-3&&cache.gb.aux.length===1','restore session with board origin')
+   }
+   await use('reload');
+   await check('S.view.x===0&&gbCurrent().item.triangle&&cache.gb.aux.length===2','reset imported board');
+   await use('undo');await check('S.view.x===-3&&cache.gb.aux.length===1','undo imported reset');
+   if(!phone){
+    const [download]=await Promise.all([page.waitForEvent('download'),read('actions.project()')]);
+    const exported=JSON.parse(require('node:fs').readFileSync(await download.path(),'utf8'));
+    assert.ok(!('boardOrigin' in exported.current)&&exported.current.view.x===-3,'only the current diagram is exported');
+    await run('openModule("plot",0)');
+    await load(exported);await use('gbPartEye:6:1');await use('reload');
+    await check('S.view.x===-3&&cache.gb.aux.length===1','reopened file sets a new starting point')
+   }
+   console.log('Geometry editing, arrows, snapping, bound line, triangle, definition and project restore',width,'OK');
    await page.close()
   }
  }finally{await browser.close()}

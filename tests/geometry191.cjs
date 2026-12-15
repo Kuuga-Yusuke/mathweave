@@ -227,6 +227,11 @@ const url=pathToFileURL(process.argv[2]?path.resolve(process.argv[2]):__dirname+
     if(i===3)near(gbCurrent().relation.value,8);
     if(i===4)ok(gbCurrent().item.triangle&&cache.gb.aux.length===2&&labels()===2,'saved triangle')
    }
+   const malformed=structuredClone(S);
+   malformed.boardOrigin={...S,boardOrigin:S};
+   let nested=false;
+   try{validateProject({version:1,current:malformed})}catch{nested=true}
+   ok(nested,'nested board origins are rejected');
    return count
   },boards);
   assert.deepEqual(errors,[]);console.log('Free adjustment, definitions, intersections and independent visibility',total,'checks passed')
