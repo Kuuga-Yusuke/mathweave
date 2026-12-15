@@ -17,7 +17,12 @@ function updateEcc(){
   S.ecc=ellipseE(a,b,o.hyp)
 }
 function validateControls(key,v){
-  if(key==='lhX'&&inLH()&&!lhValidX(S.lh,v))throw Error(S.lh==='loop'?L('请输入 0.2 到 8 之间的数','Use a value from 0.2 to 8'):L('请输入 −3 到 3 之间的数','Use a value from −3 to 3'));
+  if(key==='lhX'&&inLH()){
+    if(S.lh==='custom'){
+      if(!lhValidX(S.lh,v))throw Error(L('取样值的绝对值不能超过一千万','Sample magnitude cannot exceed ten million'));
+      if(v!==lhBoundSample(v,lhProblem().at))throw Error(L('请在选定的一侧取样','Sample on the selected side'))
+    }else if(!lhValidX(S.lh,v))throw Error(S.lh==='loop'?L('请输入 0.2 到 8 之间的数','Use a value from 0.2 to 8'):L('请输入 −3 到 3 之间的数','Use a value from −3 to 3'))
+  }
   if(gbEnabled())gbValidateControl(key,v);
   const o=axisControl();
   if(key==='ecc'&&o){
@@ -30,6 +35,7 @@ function validateControls(key,v){
 }
 function changeControl(key,v){
   const o=axisControl();v=rangeGuard(key,v);
+  if(key==='lhX'&&inLH()&&S.lh==='custom')v=lhBoundSample(v,lhProblem().at);
   if(key==='ecc'&&o){
     const a=get(o.a),b=get(o.b),e=clamp(v,o.hyp?1.000001:0,o.hyp?100:.999999);
     if(o.hyp)set(o.b,a*Math.sqrt(e*e-1));

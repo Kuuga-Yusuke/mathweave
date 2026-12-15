@@ -1,5 +1,5 @@
 'use strict';
-// Append to keep every saved example index stable. Both lessons live under Derivatives.
+// Append to keep every saved example index stable. The lessons live under Derivatives.
 const lhStart=examples.calc.length;
 cal('diff','洛必达法则 · 从割线看极限','sin(x)/x',
  '把 Q 拖向原点。割线和切线的斜率会靠向哪个数？',
@@ -21,16 +21,17 @@ examplesEN.calc.push(["L’Hôpital’s rule · An endless loop",'Differentiate 
  'Break the loop. Divide both parts by eˣ so the only changing term is e⁻²ˣ. Drag right. This term tends to zero and both ratios tend to 1.']);
 
 function inLH(s=S){
- return s.mod==='calc'&&s.type==='diff'&&!s.exam&&(s.index===lhStart||s.index===lhStart+1)
+ return s.mod==='calc'&&s.type==='diff'&&!s.exam&&(s.index===lhStart||s.index===lhStart+1||s.index===lhStart+2)
 }
 function lhValidX(kind,x){
- return finite(x)&&(kind==='loop'?x>=.2&&x<=8:abs(x)<=3)
+ return finite(x)&&(kind==='custom'?abs(x)<=1e7:kind==='loop'?x>=.2&&x<=8:abs(x)<=3)
 }
 function lhValidate(s,model){
  if(!inLH(s)){
   if(s.lh!==undefined)throw Error();
   return
  }
+ if(model.lh==='custom')return lhCustomValidate(s,model);
  if(s.lh!==model.lh||s.raw!==model.raw||!lhValidX(s.lh,s.lhX)||
     !['pick','pan'].includes(s.tool)||s.lh==='loop'&&
     (!Number.isSafeInteger(s.lhCount)||s.lhCount<0||typeof s.lhExit!=='boolean')||
@@ -42,18 +43,20 @@ function lhExpression(loop,odd=false,solved=false){
  return '\\lim_{x\\to+\\infty}\\frac{'+(odd?plus:minus)+'}{'+(odd?minus:plus)+'}'+(solved?'=1':'')
 }
 function lhEntry(){
- return '<div class="lh-entry">'+section(L('洛必达法则','L’Hôpital’s rule'),'<span>'+L('进阶','Extension')+'</span>')+
+ return '<div class="lh-entry">'+section(L('洛必达法则','L’Hôpital’s rule'),button('lhOpen:custom','square-pen',L('自定义','Custom'),'lh-back','',15))+
   row(button('lhOpen:sine','chart-spline',L('从割线看极限','Two slopes'),'light grow')+
   button('lhOpen:loop','repeat-2',L('能一直洛吗？','Endless loop?'),'outline grow'))+'</div>'
 }
 function lhPanel(){
- const loop=S.lh==='loop';
+ const loop=S.lh==='loop',custom=S.lh==='custom';
  return '<div class="lh-panel">'+section(L('洛必达法则','L’Hôpital’s rule'),button('lhOpen:diff','arrow-left',L('导数实验','Derivatives'),'lh-back','',14))+
-  '<div class="seg">'+button('lhOpen:sine','',L('0/0 · 看斜率','0/0 · Slopes'),loop?'':'selected')+button('lhOpen:loop','',L('∞/∞ · 一直洛','∞/∞ · Loop'),loop?'selected':'')+'</div>'+
+  '<div class="seg">'+button('lhOpen:sine','',L('0/0 · 看斜率','0/0 · Slopes'),loop||custom?'':'selected')+button('lhOpen:loop','',L('∞/∞ · 一直洛','∞/∞ · Loop'),loop?'selected':'')+
+  button('lhOpen:custom','',L('自定义','Custom'),custom?'selected':'')+'</div>'+
+  (custom?lhCustomPanel():
   '<div id="lhFormula"></div><div id="lhActions" class="lh-actions"></div>'+
   slider('lhX',loop?'x':'h',loop?.2:-3,loop?8:3,.01,loop?L('横坐标','Sample'):L('水平增量 · 弧度','Step in radians'),false)+
   (loop?'':row(button('lhStep:half','shrink',L('让 h 减半','Halve h'),'light grow')+button('lhStep:flip','repeat-2',L('换到另一侧','Other side'),'outline grow')))+
-  '<div id="lhValues" class="lh-values"></div></div>'
+  '<div id="lhValues" class="lh-values"></div>')+'</div>'
 }
 function lhCurrent(){
  const loop=S.lh==='loop',odd=loop&&!!(S.lhCount%2);
@@ -121,6 +124,7 @@ function lhExplanation(){
 // Shared sample, colours and display precision in the panel, on the canvas and in exports.
 const lhA='#df581b',lhB='#00836d';
 function lhDraw(){
+ if(S.lh==='custom')return lhCustomDraw();
  const sample=cache.lh=lhSample(),loop=S.lh==='loop',ratio=!loop&&S.lhRatio;
  const pan=S.tool==='pan';
  const pick=tool('calcPick','crosshair',L('取点','Sample'),!pan),hand=tool('setCalcPan','hand',L('移动','Pan'),pan);
@@ -222,6 +226,7 @@ function lhFocusSample(){
  S.view={x:S.lhX/2,y:S.lhRatio?.7-(1-Math.cos(S.lhX))*.5:Math.sin(S.lhX)/2,z:clamp(2.8/v,1.25,4000)}
 }
 function lhKeepInView(playing=false){
+ if(S.lh==='custom')return lhCustomFollow();
  if(!G||!W||!H)return;
  const loop=S.lh==='loop',v=S.view;
  const u=G.u,cx=v.x,cy=v.y+(!loop&&S.lhRatio?.3:0);
@@ -231,6 +236,7 @@ function lhKeepInView(playing=false){
  }else if(out(S.lhX,S.lhRatio?lhSinc(S.lhX):Math.sin(S.lhX))||playing&&out(0,S.lhRatio?1:0))lhFocusSample()
 }
 function lhSelect(p){
+ if(S.lh==='custom')return lhCustomPick(p);
  const loop=S.lh==='loop';
  let x=loop?clamp(p.x,.2,8):clamp(p.x,-3,3);
  const stops=loop?[1,2,3,4,5,6,7,8]:[0,-PI/2,PI/2],reach=p.touch?12:7;
@@ -263,10 +269,11 @@ function lhAnimate(t){
 }
 Object.assign(actions,{
  lhOpen(which){
-  const idx=which==='diff'?examples.calc.findIndex(e=>e.type==='diff'):lhStart+Number(which==='loop');
-  if(S.index!==idx||!inLH())openModule('calc',idx)
+  const idx=which==='diff'?examples.calc.findIndex(e=>e.type==='diff'):lhStart+(which==='custom'?2:Number(which==='loop'));
+  if(S.index!==idx||!inLH())lhChangeLesson(idx)
  },
  lhStep(which){
+  if(S.lh==='custom')return lhCustomStep(which);
   saveUndo();clearSnap();
   if(which==='next'){S.lhExit=false;lhNext()}
   if(which==='half')S.lhX=abs(S.lhX)<1e-9?0:S.lhX/2;
