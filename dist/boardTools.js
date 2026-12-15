@@ -25,11 +25,11 @@ function gbStyleBox(anchor){
   const dash=gbStyleNames.map((key,i)=>`<button title="${names[i]}" aria-label="${names[i]}" data-act="gbDash:${key}" class="${v.dash===key?'active':''}"><svg viewBox="0 0 46 18"><path d="M3 9H43" stroke="${v.color}" stroke-width="2.7" stroke-linecap="round" stroke-dasharray="${gbPatternDash(key).join(' ')}"/></svg></button>`).join('');
   body=`<div class="gb-style-head"><select id="gbChoose" aria-label="${L('图形','Object')}">${compiled.gb.map(n=>'<option value="'+n.id+'" '+(node===n?'selected':'')+'>'+gbName(n)+'</option>').join('')}</select>
   <input type="color" id="gbCustom" value="${v.color}" title="${L('自定义颜色','Custom colour')}" aria-label="${L('自定义颜色','Custom colour')}"></div>
-  <div class="gb-palette">${buttons}</div><div class="gb-dashes">${dash}</div>
-  <label class="gb-width">${L('线宽','Width')}<input type="range" min="1" max="8" step=".2" id="gbWeight" value="${v.width}"><output id="gbWeightValue">${v.width}</output></label><hr>`
+  <div class="gb-palette">${buttons}</div><div ${node.fixed?'hidden':''} class="gb-dashes">${dash}</div>
+  <label ${node.fixed?'hidden':''} class="gb-width">${L('线宽','Width')}<input type="range" min="1" max="8" step=".2" id="gbWeight" value="${v.width}"><output id="gbWeightValue">${v.width}</output></label><hr>`
  }
  body+='<div class="gb-filters">'+[
-  ['coords',L('全部交点坐标','Intersection coordinates')],['special',L('特殊点坐标','Key point coordinates')],['centers',L('圆心、中心与顶点坐标','Centres and vertices')],
+  ['names',L('显示点名','Point names')],['vertices',L('顶点坐标','Vertex coordinates')],['coords',L('全部交点坐标','Intersection coordinates')],['special',L('特殊点坐标','Key point coordinates')],['centers',L('圆心与中心坐标','Centres')],
   ['foci',L('焦点坐标','Focus coordinates')],['equations',L('图形方程','Equations on graph')],
   ['chordLabels',L('显示弦长','Chord length')],['angleLabels',L('角度标记','Angle marks')],['weak',L('轻吸附到曲线与直线','Gentle snap to curves and lines')]
  ].map(([key,title])=>gbChoice(key,title,b[key])).join('')+'</div>';
@@ -84,11 +84,26 @@ function gbClear(){
 }
 function gbDelete(id){
  const b=S.board;saveUndo();
- b.items=b.items.filter(q=>q.id!==+id);
- for(const v of b.items)if(v.clipTo===+id)delete v.clipTo;
- if(b.measure?.ids.includes(+id))delete b.measure;
- if(b.selected===+id)S.tool='pan';
+ const removed=new Set([+id]);
+ for(const t of b.items)if(t.kind==='join'&&gbJoinKeys(t).includes(+id))removed.add(t.id);
+ b.items=b.items.filter(q=>!removed.has(q.id));
+ for(const k of removed)gbPurgeTags(k);
+ for(const v of b.items){
+  if(v.clipTo===+id)delete v.clipTo;
+  if(v.tangentTo===+id)delete v.tangentTo;
+  if(v.pins?.includes(+id))gbSetPins(v,v.pins.map(k=>k===+id?null:k))
+ }
+ if(b.measure?.ids.some(k=>removed.has(gbPartOwner(k))))delete b.measure;
+ if(removed.has(b.selected))S.tool='pan';
  render()
+}
+function gbDeleteKey(e){
+ if(e.key!=='Delete'||e.repeat||e.ctrlKey||e.altKey||e.metaKey||drag||!gbEnabled()||S.board.lesson||
+    drawingOverlay()||!popup.hidden||e.target.closest('input,textarea,select,[contenteditable]'))return;
+ const n=gbCurrent();if(!n||extra.gbPicked!==n.id||!gbVisible(n.item))return;
+ e.preventDefault();
+ if(gbLocked(n.item))return toast(L('请先解锁图形','Unlock this object first'));
+ gbDelete(n.id);toast(L('已删除图形，可撤销恢复','Object deleted. Undo to restore.'))
 }
 function gbLock(id){
  const q=gbItem(+id);if(!q)return;
@@ -102,7 +117,7 @@ function gbEye(id){
  saveUndo();
  const show=!gbVisible(v);
  v.hidden=!show;
- if(show&&(v.kind==='line'||gbNode(v.id)?.line))S.showLine=true;
+ if(show&&(['line','join'].includes(v.kind)||gbNode(v.id)?.line))S.showLine=true;
  if(!show&&v.id===S.board.selected)S.tool='pan';
  render()
 }
@@ -153,19 +168,22 @@ document.addEventListener('change',ev=>{
   delete extra.gbPin;requestDraw();persist()
  }
 })
-// These four switches affect canvas annotations only. Measurements,
+// These switches affect canvas annotations only. Measurements,
 // snap targets and the user's more detailed choices stay intact.
 function gbLabelsBar(){
  const b=S.board,el=$('bottom');
  const labels=[
+  ['names','tag',L('点名','Names')],
   ['coords','cross',L('交点坐标','Intersections')],
   ['special','point',L('特殊点坐标','Key points')],
+  ...(!b.lesson?[['vertices','triangle',L('顶点坐标','Vertices')]]:[]),
   ['chordLabels','line',L('弦长','Chord')],
   ['angleLabels','gbProtractor',L('角度','Angles')]
  ];
  const buttons=labels.map(([key,icon,label])=>{
   const hint=(b[key]?L('隐藏','Hide '):L('显示','Show '))+label;
-  return `<button data-act="gbLabel:${key}" aria-pressed="${b[key]}" title="${esc(hint)}" aria-label="${esc(hint)}">${I(icon,15)}<span>${label}</span></button>`
+  const short=W<520?({coords:L('交点','Cross'),special:L('特殊点','Key pts'),vertices:L('顶点','Tips')})[key]:null;
+  return `<button data-act="gbLabel:${key}" aria-pressed="${b[key]}" title="${esc(hint)}" aria-label="${esc(hint)}">${I(icon,15)}<span>${short||label}</span></button>`
  }).join('');
  const html='<div class="gb-labels'+(W<850?' short':'')+(W<540?' narrow':'')+'">'+buttons+'</div>';
  if(!el.children.length||el._last!==html){el.innerHTML=html;el._last=html}
@@ -195,7 +213,7 @@ function gbFit(onlyOut=false){
    else pts.push(gbLineFrame(n.line).p)
   }else if(n.segs)for(const [a] of n.segs)pts.push({x:G.X(a[0]),y:G.Y(a[1])})
  }
- for(const node of compiled.gb)if(node.single&&gbVisible(node.item))pts.push(node.single);
+ for(const node of compiled.gb)if((node.single||node.fixed)&&gbVisible(node.item))pts.push(node.single||node.fixed);
  if(!pts.length)return resetView();
  if(scene.nodes.every(n=>n.line))pts.push(...scene.cross);
  let l=Infinity,r=-l,b=l,t=r;

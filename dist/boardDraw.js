@@ -29,11 +29,13 @@ function gbEquationTag(n){
  }else for(let i=0;i<n.segs.length;i+=Math.max(1,Math.floor(n.segs.length/30))){
   const [a]=n.segs[i];pts.push({x:G.X(a[0]),y:G.Y(a[1])})
  }
- for(const p of pts){
-  const X=G.x(p.x),Y=G.y(p.y);
-  if(X<4||X>W-4||Y<4||Y>H-4)continue;
-  if(chip(X,Y,text,n.item.color,Y<H/2?'ne':'se',true))return
+ const key='eq_'+n.id,saved=S.board.tags[key];
+ if(saved?.ax!=null){
+  const anchor=gbCurveFoot(n,{x:saved.ax,y:saved.ay});
+  if(anchor)pts=[anchor,...pts]
  }
+ const positions=pts.map(p=>[G.x(p.x),G.y(p.y)]).filter(([x,y])=>x>=4&&x<=W-4&&y>=4&&y<=H-4);
+ if(positions.length)gbTag(key,...positions[0],text,n.item.color,positions[0][1]<H/2?'ne':'se',true,'','',positions)
 }
 function gbGuide(p,d){
  const line=planeLine(p,{x:p.x+d.x,y:p.y+d.y});if(line)straight(line.vertical?Infinity:line.k,line.c,'#92a4be',1.45,[6,5])
@@ -41,18 +43,12 @@ function gbGuide(p,d){
 function gbGuides(node){
  const o=node.conic;if(!o)return;
  if(node.data.focus){
-  if(o.par)gbGuide(o.toWorld(-o.a,0),o.rotated(0,1));
+  if(node.item.form==='eccLine'){
+   const {A,B,C}=node.item.args,l=gbABC(A,B,C);
+   straight(l.vertical?Infinity:l.k,l.c,'#9273ba',1.65,[6,5])
+  }else if(o.par)gbGuide(o.toWorld(-o.a,0),o.rotated(0,1));
   if(o.hyp)for(const s of [-1,1])gbGuide(o.toWorld(0,0),o.rotated(o.a,s*o.b))
  }
-}
-function gbMarks(node){
- const o=node.conic;if(!o)return;
- const b=S.board,f=node.data.focus,hue=node.item.color;
- if(f&&o.circ||b.special&&b.centers&&!o.circ){
-  const p={x:o.h,y:o.k};
-  graphDot(o.h,o.k,hue,(o.par?'V':'O')+(b.special&&b.centers?' '+pointCanvas(p):''),'sw',true)
- }
- if(f)o.fs.forEach((p,i)=>graphDot(p.x,p.y,'#8154be','F'+(o.fs.length===1?'':i?'₂':'₁')+(b.special&&b.foci?' '+pointCanvas(p):''),'s',true))
 }
 function gbJoinEdges(edges){
  // Marching squares emits tiny unordered segments. Join neighbours before
@@ -91,7 +87,12 @@ function gbStroke(n){
 }
 function gbLineGrips(n){
  if(!n?.line||!gbVisible(n.item)||gbLocked(n.item)||n.model)return [];
+ if(gbCaseLine(n)){
+  const hits=gbCaseNode().info?.hits;
+  if(hits?.length===2)return hits
+ }
  if(drag?.key==='geoControl'&&drag.id===n.id)return [drag.fixed,drag.last||drag.moving];
+ if(n.item.pins)return n.item.ends;
  if(n.clip)return n.clip.length===2?n.clip:[];
  if(n.item.ends?.every(p=>G.x(p.x)>10&&G.x(p.x)<W-10&&G.y(p.y)>66&&G.y(p.y)<H-10))return n.item.ends;
  const {k:m,c,vertical}=n.line;
@@ -101,7 +102,7 @@ function gbLineGrips(n){
 }
 function gbDefiningPoints(n){
  const {args:v,form}=n.item;if(!form)return [];
- const names={triple:['A','B','C'],diameter:['A','B'],five:['A','B','C','D','E'],foci:['F₁','F₂'],focusPoint:['F₁','F₂','P'],vertexFocus:['V','F'],directrix:['F']}[form];
+ const names={triple:['A','B','C'],diameter:['A','B'],five:['A','B','C','D','E'],foci:['F₁','F₂'],eccFoci:['F₁','F₂'],eccLine:['F'],focusPoint:['F₁','F₂','P'],vertexFocus:['V','F'],directrix:['F']}[form];
  return names?names.map((label,i)=>({...gbPoint(v,i+1),label})):[]
 }
 function gbReserveGrips(){
@@ -112,6 +113,7 @@ function gbReserveGrips(){
   if(n)gbDefiningPoints(n).forEach(reserve);
   if(o){reserve(o.toWorld(o.a,0));if(!o.circ&&!o.par)reserve(o.toWorld(0,o.b))}
  }
+ for(const q of cache.gb.points)if(q.name&&(!q.secondary||S.board.coords)||q.custom||q.kinds.includes('fixed')||S.board.vertices&&q.kinds.includes('vertex'))reserve(q);
  for(const n of cache.gb.nodes){
   if(n.conic&&n.data.focus)n.conic.fs.forEach(reserve);
   if(n.conic&&(S.board.centers||n.conic.circ&&n.data.focus))reserve({x:n.conic.h,y:n.conic.k})
@@ -121,13 +123,16 @@ function gbGrips(){
  cache.linePts=[];
  if(S.tool==='line'){
   const n=gbRuler();cache.linePts=gbLineGrips(n);
-  cache.linePts.forEach(({x,y},i)=>grabDot(x,y,n.item.color,'','geo'+i));return
+  cache.linePts.forEach(({x,y},i)=>{
+   if(n.item.pins?.[i])return;
+   grabDot(x,y,n.item.color,'','geo'+i)
+  });return
  }
  if(S.tool!=='shift')return;
  const n=gbShape();if(!n||!gbVisible(n.item)||gbLocked(n.item))return;
  const o=n.conic,color=n.item.color,def=gbDefiningPoints(n);
  if(def.length){
-  def.forEach((p,i)=>grabDot(p.x,p.y,color,p.label,'gbGiven'+(i+1),i%2?'nw':'ne'));return
+  def.forEach((p,i)=>grabDot(p.x,p.y,color,'','gbGiven'+(i+1),i%2?'nw':'ne'));return
  }
  if(n.symbolic||n.problem)return;
  if(n.model&&!n.model.conic){
@@ -145,28 +150,28 @@ function gbGrips(){
  if(!o.circ&&!o.par){
   const Q=o.toWorld(0,b);
   segment(h,k,Q.x,Q.y,colors[3],1.55,[5,4]);
-  grabDot(Q.x,Q.y,colors[3],S.board.special?'b = '+pretty(b):'','geoB','nw')
+  grabDot(Q.x,Q.y,colors[3],'','geoB','nw');
+  if(S.board.special)gbTag('grip_'+n.id+'_b',G.x(Q.x),G.y(Q.y),'b = '+pretty(b),colors[3],'nw')
  }
- grabDot(P.x,P.y,color,S.board.special?(o.par?'p':o.circ?'R':'a')+' = '+pretty(a):'','geoA','ne');
- grabDot(h,k,colors[2],S.board.special&&S.board.centers?'':o.par?L('顶点','Vertex'):L('中心','Centre'),'center','sw')
+ if(!o.par||!gbFocusEditable(n)){
+  grabDot(P.x,P.y,color,'','geoA','ne');
+  if(S.board.special)gbTag('grip_'+n.id+'_a',G.x(P.x),G.y(P.y),(o.par?'p':o.circ?'R':'a')+' = '+pretty(a),color)
+ }
+ if(gbFocusEditable(n))o.fs.forEach((f,i)=>grabDot(f.x,f.y,'#8154be','','gbFocus'+i));
+ grabDot(h,k,colors[2],'','center','sw')
 }
 function gbDraw(){
  if(S.board.lesson)return gbDrawLesson();
- gbToolbar();viewport(14,10);grid();gbLabelsBar();
+ gbToolbar();viewport(14,10);grid();gbLabelsBar();gbBeginLabels();
  const scene=gbScene(),active=gbCurrent();
  for(const node of scene.nodes)gbGuides(node);
+ for(const node of scene.aux)gbStroke(node);
  for(const node of scene.nodes)if(node!==active)gbStroke(node);
  if(scene.nodes.includes(active))gbStroke(active);
- for(const node of compiled.gb)if(node.single&&gbVisible(node.item))graphDot(node.single.x,node.single.y,node.item.color,S.board.special?'P '+pointCanvas(node.single):'P','ne',true);
  gbReserveGrips();
- if(S.board.angleLabels)gbPaintAngle();
+ if(S.board.angleLabels){gbPaintAngle();gbCaseWedges()}
  const pair=gbPairFor(gbShape(),gbRuler());
- if(extra.gbPin&&(extra.gbPin.cross?S.board.coords:S.board.special)){
-  const p=extra.gbPin;
-  graphDot(p.x,p.y,'#07856c',p.label+' '+pointCanvas(p),'ne',true)
- }
- for(const p of scene.cross)graphDot(p.x,p.y,'#213451',S.board.coords?p.name+' '+pointCanvas(p,4):'',p.x>S.view.x?'ne':'sw');
- for(const n of scene.nodes)gbMarks(n);
+ gbPointMarks(scene);
  if(S.board.chordLabels)for(const p of scene.pairs){
   if(p.length&&(p===pair||p.b.item.clipTo===p.a.id)){
    gbMarkMidpoint(p)
@@ -176,11 +181,11 @@ function gbDraw(){
  gbGrips();gbDrawDraft();
  const target=hover&&handleAt(hover.px,hover.py);
  setCursor(target?'move':['draw','tangent','measure'].includes(S.tool)?'crosshair':'grab');
- gbSyncPanel();gbReadout()
+ gbFinishLabels();gbSyncPanel();gbReadout();gbShowCase()
 }
 function gbMarkMidpoint(pair){
  const p=pair.mid,color=pair.b.item.color,length=schoolNumbers.chord(pair)||pretty(pair.length,4);
  const X=G.x(p.x),Y=G.y(p.y);
  circ(X,Y,4.3,color,'#fff',1.8);
- chip(X,Y,L('弦长 ','Chord ')+length,color,'s',true)
+ gbTag('len_'+pair.a.id+'_'+pair.b.id,X,Y,L('弦长 ','Chord ')+length,color,'s',true)
 }

@@ -1,9 +1,9 @@
 'use strict';
-const gbKinds=['ellipse','circle','hyperbola','parabola','implicit','line'];
+const gbKinds=['ellipse','circle','hyperbola','parabola','implicit','line','point','join'];
 const gbStyleNames=['solid','dashed','dotted','dashdot'];
 function gbEnabled(s=S){return s.mod==='geo'&&!s.exam&&!s.pivot&&!s.threeCircles}
 function gbKindLabel(k){
- return k==='line'?L('直线','Line'):k==='implicit'?L('隐式曲线','Implicit'):tr(variations.geo[k])
+ return k==='join'?L('联动线','Links'):k==='point'?L('定点','Point'):k==='line'?L('直线','Line'):k==='implicit'?L('隐式曲线','Implicit'):tr(variations.geo[k])
 }
 function gbKey(n){return String.fromCharCode(65+n%26)+(n>=26?1+Math.floor(n/26):'')}
 function gbStyle(id,kind,color){return {id,kind,color,width:kind==='line'?2.6:3,dash:'solid',hidden:false,locked:false}}
@@ -12,12 +12,12 @@ function gbDefaults(s){
   // The two original objects still read the v1 fields. Older worksheets,
   // the examples and their slope / eccentricity sliders remain editable.
   items:[gbStyle(1,s.type,colors[0]),gbStyle(2,'line',colors[1])],next:3,
-  selected:1,curve:1,line:2,coords:true,special:true,centers:true,foci:true,angleLabels:true,equations:false,weak:true,
-  chordLabels:true
+  selected:1,curve:1,line:2,coords:false,names:true,special:true,vertices:false,centers:true,foci:true,angleLabels:false,equations:false,weak:true,
+  chordLabels:false,tags:{}
  }
 }
 function gbItem(id){return S.board?.items.find(v=>v.id===id)}
-function gbVisible(item){return item&&!item.hidden&&(S.showLine!==false||item.kind!=='line'&&!gbNode(item.id)?.line)}
+function gbVisible(item){return item&&!item.hidden&&(S.showLine!==false||!['line','join'].includes(item.kind)&&!gbNode(item.id)?.line)}
 function gbLocked(item){return item.id===1&&!item.local?!!S.geoLock:item.locked}
 function gbData(item){return item.id<=2&&!item.local?S:item}
 function gbPath(item){return item.id<=2&&!item.local?'':gbItemPath(item)}
@@ -80,15 +80,28 @@ function gbValidate(s){
  const number=n=>finite(n)&&abs(n)<=1e8;
  if(!gbEnabled(s)||!Array.isArray(b.items)||b.items.length>48||!Number.isSafeInteger(b.next)||b.next<3||b.next>1e8)bad();
  for(const k of ['coords','special','centers','foci','angleLabels','equations','weak','chordLabels'])if(typeof b[k]!=='boolean')bad();
+ gbCheckNotes(b,bad);
  const ids=new Set();
  for(const item of b.items){
   if(!item||!Number.isSafeInteger(item.id)||item.id<1||item.id>=b.next||ids.has(item.id)||!gbKinds.includes(item.kind)||!gbValidStyle(item))bad();
   if(typeof item.hidden!=='boolean'||typeof item.locked!=='boolean')bad();
   ids.add(item.id);
+  if(item.pins!=null){
+   if(item.kind!=='line'||item.form||!item.ends||!Array.isArray(item.pins)||item.pins.length!==2)bad();
+   item.pins.forEach((id,i)=>{
+    if(id===null)return;
+    const q=b.items.find(n=>n?.id===id&&n.kind==='point');
+    if(!q||!item.ends[i]||locDist(q,item.ends[i])>1e-7)bad()
+   })
+  }
+  if(item.tangentTo!=null&&(item.kind!=='line'||item.tangentTo===item.id||!b.items.some(q=>q?.id===item.tangentTo)))bad();
   if(!item.local&&(item.id===1&&item.kind!==s.type||item.id===2&&item.kind!=='line'))bad();
   gbAssertArgs(item,bad);
   const v=item.id<=2&&!item.local?s:item;
-  if(item.kind==='line'){
+  if(item.kind==='join')gbJoinValid(item,b.items,bad);
+  else if(item.kind==='point'){
+   if(item.id<3||item.form||item.family||!number(v.x)||!number(v.y))bad()
+  }else if(item.kind==='line'){
    if(!number(v.m)||!number(v.c)||typeof v.vertical!=='boolean')bad();
    if(item.ends){
     const n=normalLine({k:v.m,c:v.c,vertical:v.vertical});
@@ -103,12 +116,13 @@ function gbValidate(s){
  }
  for(const key of ['selected','line','curve'])if(b[key]!=null&&!ids.has(b[key]))bad();
  for(const it of b.items)if(it.clipTo!=null&&(!ids.has(it.clipTo)||it.clipTo===it.id||!['line','implicit'].includes(it.kind)))bad();
- if(b.measure&&(!Array.isArray(b.measure.ids)||b.measure.ids.length>2||b.measure.ids.some(v=>!ids.has(v)&&v!==-1&&v!==-2)||typeof b.measure.other!=='boolean'))bad();
+ if(b.measure&&(!Array.isArray(b.measure.ids)||b.measure.ids.length>2||b.measure.ids.some(v=>!ids.has(v)&&v!==-1&&v!==-2&&!(Number.isInteger(v)&&v<-2&&b.items.some(t=>t.kind==='join'&&t.id===gbPartOwner(v))))||typeof b.measure.other!=='boolean'))bad();
  if(b.lesson)gbCheckLesson(b.lesson,b.items,bad)
 }
 function gbPrepare(){
  S.board??=gbDefaults(S);S.angle??=0;
  const board=S.board;
+ board.names??=true;board.vertices??=false;board.tags??={};
  compiled.gb=board.items.map(item=>{
   const node={id:item.id,item,data:gbData(item),prefix:gbPath(item)};
   if(item.kind==='implicit')node.model=gbBuildImplicit(item);
@@ -126,6 +140,11 @@ function gbRefresh(node){
  gbRefreshArgs(node);
  if(node.item.form&&node.problem){node.sig=node.argStamp;return}
  const {item,data:v,model}=node,kind=item.kind;
+ if(kind==='join'){node.join=true;node.sig=gbJoinKeys(item).join('.')+item.segments;return}
+ if(kind==='point'){
+  node.sig=v.x+'/'+v.y;node.fixed={x:v.x,y:v.y};
+  node.tex='('+texNum(v.x,6)+','+texNum(v.y,6)+')';return
+ }
  let sig;
  if(model){model.refresh();sig=[model.sig,v.level].join('/')}
  else if(kind==='line')sig=[v.vertical,v.m,v.c].join('/');
@@ -155,7 +174,7 @@ function gbRefresh(node){
 }
 function gbRepairSelection(){
  const b=S.board,nodes=compiled.gb;
- const shape=nodes.filter(n=>!n.line&&n.item.kind!=='line'),line=nodes.filter(n=>n.line||n.item.kind==='line');
+ const shape=nodes.filter(n=>!n.fixed&&!n.join&&!n.line&&n.item.kind!=='line'),line=nodes.filter(n=>n.line||n.item.kind==='line');
  function pick(name,group){
   const prev=group.find(n=>n.id===b[name]);
   const q=prev&&gbVisible(prev.item)?prev:group.find(n=>gbVisible(n.item))||prev||group[0];
@@ -166,7 +185,7 @@ function gbRepairSelection(){
   else b.curve=b.selected
  }
  pick('curve',shape);pick('line',line);
- if(!gbNode(b.selected))b.selected=b.curve??b.line
+ if(!gbNode(b.selected))b.selected=b.curve??b.line??nodes[0]?.id??null
 }
 function gbNextColor(){
  return colors.find(c=>!S.board.items.some(v=>v.color===c))||colors[(S.board.next-1)%colors.length]
@@ -178,7 +197,7 @@ function gbInsert(data,style={},focus=true){
  b.items.push(it);
  if(focus){
   b.selected=id;
-  if(it.kind==='line'){S.showLine=true;b.line=id;S.tool='line'}else{b.curve=id;S.tool='shift'}
+  if(it.kind==='point')S.tool='pan';else if(it.kind==='line'){S.showLine=true;b.line=id;S.tool='line'}else{b.curve=id;S.tool='shift'}
  }
  return it
 }
@@ -192,8 +211,11 @@ function gbSelect(id,mode,scroll=false){
  const node=gbNode(+id);if(!node)return;
  const b=S.board,isLine=!!node.line||node.item.kind==='line';
  stopMotion();clearSnap();closeMotionTag();closeMenu();delete extra.gbStart;delete extra.gbPin;
- b.selected=node.id;b[isLine?'line':'curve']=node.id;
- S.tool=mode||(gbLocked(node.item)||!gbVisible(node.item)||node.line&&node.model?'pan':isLine?'line':'shift');
+ delete extra.gbPlotPoint;delete extra.gbNamePick;
+ b.selected=node.id;if(node.join){b.curve=node.item.curveId;b.line=node.item.lineId}
+ else if(!node.fixed)b[isLine?'line':'curve']=node.id;
+ extra.gbPicked=node.id;
+ S.tool=mode||(node.join||node.fixed||gbLocked(node.item)||!gbVisible(node.item)||node.line&&node.model?'pan':isLine?'line':'shift');
  S.geometryPart=isLine?'line':'shape';
  paintPanel();
  // Make the new handles hit-testable before the next pointer event.
@@ -207,7 +229,11 @@ function gbControlChange(key){
  const n=compiled.gb.find(n=>key.startsWith(gbItemPath(n.item))||(!n.prefix&&(n.id===2?['m','c','vertical'].includes(key):['a','b','ecc','h','k','angle'].includes(key))));
  if(!n)return;
  const k=key.slice(n.prefix.length),v=n.data;
- if(n.item.kind==='line'&&['vertical','c','m'].includes(k))delete n.item.ends;
+ if(n.item.kind==='line'&&['vertical','c','m'].includes(k)){
+  delete n.item.tangentTo;
+  if(n.item.pins&&k!=='c')gbRotatePinned(n);
+  else{delete n.item.ends;delete n.item.pins}
+ }
  if(k==='ecc'&&n.prefix&&n.conic){
   const e=v.ecc;
   if(n.conic.hyp)v.b=v.a*Math.sqrt(e*e-1);

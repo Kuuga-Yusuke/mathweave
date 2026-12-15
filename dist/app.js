@@ -13,8 +13,8 @@ function historyButtons(){
   document.querySelector('[data-act=undo]').disabled=!undos.length;
   document.querySelector('[data-act=redo]').disabled=!redos.length
 }
-function saveUndo(){
-  undos.push(structuredClone(S));if(undos.length>60)undos.shift();redos=[];historyButtons()
+function saveUndo(snapshot=structuredClone(S)){
+  undos.push(snapshot);if(undos.length>60)undos.shift();redos=[];historyButtons()
 }
 function historyMove(from,to){
   if(!from.length)return;stopMotion();to.push(structuredClone(S));S=from.pop();render()
@@ -305,11 +305,12 @@ document.addEventListener('keydown',e=>{
   if(e.target.matches('input,textarea,select')&&e.target.type!=='range'){
     if(e.key==='Enter'&&e.target.tagName==='INPUT')e.target.blur();return
   }
+  if(e.key==='Delete')return gbDeleteKey(e);
   if(walkKeys(e))return;
   if(e.key==='Escape'&&drag?.kind==='item'&&!drag.camera){e.preventDefault();cancelItemDrag(true);return}
   if((e.ctrlKey||e.metaKey)&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();if(e.shiftKey||e.key==='y')actions.redo();else actions.undo();return}
   if(e.key==='Escape'&&answerOpen()){leaveAnswer();return}
-  if(e.key==='Escape'){closeMenu();stopMotion();if(S.mod==='plot'&&!isLocus())changeTool('pan');else if(isLocus())actions.tool('pan');else if(gbEnabled()&&!S.board.lesson)gbTool('pan');else{clearFloat();notice('');requestDraw()}return}
+  if(e.key==='Escape'){delete extra.gbNamePick;delete extra.gbPlotPoint;closeMenu();stopMotion();if(S.mod==='plot'&&!isLocus())changeTool('pan');else if(isLocus())actions.tool('pan');else if(gbEnabled()&&!S.board.lesson)gbTool('pan');else{clearFloat();notice('');requestDraw()}return}
   if(e.key==='?')help();
   if(e.key==='0')resetView();
   if(e.key==='+'||e.key==='=')fitView(1.25);
@@ -342,7 +343,7 @@ canvas.addEventListener('pointerdown',e=>{
   if(touches.size===2){cancelItemDrag();pinch=dist2();return}
   if(touches.size>2)return;
   const what=drawingOverlay()?{key:'answerPan',camera:true}:pages[S.mod].down?.(p);
-  if(what||S.spin)stopMotion();motionStart(what,p);
+  if(what||S.spin)stopMotion();if(what?.key!=='gbNote')motionStart(what,p);
   drag={start:p,prev:p,moved:false,kind:what?'item':'pan',...what};
 });
 function pointerMove(e){
@@ -387,7 +388,9 @@ function endPointer(ev){
 canvas.onpointerup=endPointer;canvas.onpointercancel=endPointer;
 canvas.onpointerleave=()=>{if(!drag){hover=null;if(S.mod!=='space'&&S.mod!=='signal')requestDraw()}};
 canvas.addEventListener('wheel',e=>{e.preventDefault();closeMotionTag();if(S.mod==='complex'){extra.wheeling=true;clearTimeout(extra.timer);extra.timer=setTimeout(()=>{extra.wheeling=false;requestDraw()},140)}fitView(Math.exp(clamp(-e.deltaY*.0015,-.42,.42)),e.offsetX,e.offsetY);persist()},{passive:false});
-canvas.ondblclick=()=>{if(drawingOverlay()||(!S.tool&&S.mod!=='calc')||['pan','rotate'].includes(S.tool))resetView()};
+canvas.ondblclick=e=>{
+ if(!drawingOverlay()&&gbEnabled()&&gbDoubleClick(pointer(e)))return;
+ if(drawingOverlay()||(!S.tool&&S.mod!=='calc')||['pan','rotate'].includes(S.tool))resetView()};
 $('handle').onpointerdown=e=>{extra.handleStart=e.clientY;extra.handleDrag=false;$('handle').setPointerCapture(e.pointerId)};
 $('handle').onpointerup=e=>{let delta=e.clientY-extra.handleStart;if(abs(delta)>16){extra.handleDrag=true;setPanelMode(delta>0?document.body.classList.contains('tall')?'':'folded':document.body.classList.contains('folded')?'':'tall');setTimeout(()=>extra.handleDrag=false,350)}};
 document.onfullscreenchange=paintCorner;

@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "current": {
+    "mod": "geo",
+    "type": "ellipse",
+    "index": 0,
+    "view": {
+      "x": 1,
+      "y": 0,
+      "z": 1.15
+    },
+    "h": 0,
+    "k": 0,
+    "vertical": false,
+    "focus": true,
+    "showLine": true,
+    "tool": "line",
+    "a": 4,
+    "b": 2.5,
+    "m": 0.45,
+    "c": 0.6,
+    "spin": false,
+    "board": {
+      "items": [
+        {
+          "id": 3,
+          "kind": "ellipse",
+          "color": "#2864f6",
+          "width": 3,
+          "dash": "solid",
+          "hidden": false,
+          "locked": false,
+          "a": 3,
+          "b": 2,
+          "h": 0,
+          "k": 0,
+          "angle": 0,
+          "focus": true,
+          "majorB": false,
+          "ecc": 0.7453559924999299
+        },
+        {
+          "id": 4,
+          "kind": "line",
+          "color": "#ff723c",
+          "width": 2.6,
+          "dash": "solid",
+          "hidden": false,
+          "locked": false,
+          "m": 0.5,
+          "c": 0.25,
+          "vertical": false
+        },
+        {
+          "id": 5,
+          "kind": "point",
+          "color": "#10a381",
+          "width": 3,
+          "dash": "solid",
+          "hidden": false,
+          "locked": false,
+          "x": 5,
+          "y": 1
+        },
+        {
+          "id": 6,
+          "kind": "join",
+          "color": "#9956ea",
+          "width": 2.35,
+          "dash": "solid",
+          "hidden": false,
+          "locked": false,
+          "curveId": 3,
+          "lineId": 4,
+          "pointId": 5,
+          "segments": false
+        }
+      ],
+      "next": 7,
+      "selected": 4,
+      "curve": 3,
+      "line": 4,
+      "coords": false,
+      "names": true,
+      "special": false,
+      "vertices": false,
+      "centers": true,
+      "foci": true,
+      "angleLabels": false,
+      "equations": false,
+      "weak": true,
+      "chordLabels": false,
+      "tags": {
+        "p_5_fixed": {
+          "name": "P"
+        },
+        "p_3_4_cross0": {
+          "name": "A",
+          "dx": -24,
+          "dy": 38
+        },
+        "p_3_4_cross1": {
+          "name": "B",
+          "dx": 22,
+          "dy": -35
+        }
+      }
+    },
+    "angle": 0,
+    "majorB": false,
+    "ecc": 0.7806247497997998,
+    "custom": true
+  }
+}

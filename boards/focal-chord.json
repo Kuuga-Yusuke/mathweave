@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "current": {
+    "mod": "geo",
+    "type": "ellipse",
+    "index": 0,
+    "view": {
+      "x": 0.29,
+      "y": 0,
+      "z": 2.95
+    },
+    "h": 0,
+    "k": 0,
+    "vertical": false,
+    "focus": true,
+    "showLine": true,
+    "tool": "line",
+    "a": 4,
+    "b": 2.5,
+    "m": 0.45,
+    "c": 0.6,
+    "spin": false,
+    "board": {
+      "items": [
+        {
+          "id": 3,
+          "kind": "ellipse",
+          "color": "#285cdd",
+          "width": 3,
+          "dash": "solid",
+          "hidden": false,
+          "locked": true,
+          "h": 0,
+          "k": 0,
+          "a": 1.4142135623730951,
+          "b": 1,
+          "angle": 0,
+          "focus": false,
+          "majorB": false,
+          "ecc": 0.7071067811865476
+        },
+        {
+          "id": 4,
+          "kind": "line",
+          "color": "#8b43c7",
+          "width": 2.7,
+          "dash": "solid",
+          "hidden": false,
+          "locked": false,
+          "m": 1.9999999999997764,
+          "c": -1.9999999999997764,
+          "vertical": false,
+          "form": "normal",
+          "args": {
+            "x1": 1,
+            "y1": 0,
+            "angle": 63.43494882292201
+          },
+          "basis": "line"
+        },
+        {
+          "id": 5,
+          "kind": "point",
+          "color": "#cc4c1b",
+          "width": 3,
+          "dash": "solid",
+          "hidden": false,
+          "locked": true,
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 6,
+          "kind": "join",
+          "color": "#e26323",
+          "width": 2.4,
+          "dash": "solid",
+          "hidden": false,
+          "locked": false,
+          "curveId": 3,
+          "lineId": 4,
+          "pointId": 5,
+          "segments": false,
+          "case18": true
+        }
+      ],
+      "next": 7,
+      "selected": 4,
+      "curve": 3,
+      "line": 4,
+      "coords": false,
+      "names": true,
+      "special": false,
+      "vertices": false,
+      "centers": true,
+      "foci": true,
+      "angleLabels": true,
+      "equations": false,
+      "weak": true,
+      "chordLabels": false,
+      "tags": {
+        "p_5_fixed": {
+          "name": "M"
+        },
+        "p_3_focus1": {
+          "name": "F"
+        },
+        "p_3_center": {
+          "name": "O"
+        },
+        "p_3_4_cross0": {
+          "name": "A"
+        },
+        "p_3_4_cross1": {
+          "name": "B"
+        }
+      }
+    },
+    "angle": 0,
+    "majorB": false,
+    "ecc": 0.7806247497997998,
+    "custom": true
+  }
+}

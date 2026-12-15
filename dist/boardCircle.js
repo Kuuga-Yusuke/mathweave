@@ -55,13 +55,13 @@ function gbLessonPanel(){
   outside:['在圆外拖动 P。两条切线分别与圆相切于 A、B。','Move P outside the circle. The two tangents touch at A and B.']
  };
  const controls=Object.keys(gbLessonTitles).map(key=>button('gbMode:'+key,'',L(...gbLessonTitles[key]),key===m?'active':'')).join('');
- const slide=(key,label)=>slider('board.lesson.'+key,label,-180,180,1,L('位置角 °','Position °'));
- const angles=(m==='outside'?slider('board.lesson.distance','d',1.05,2.2,.01,L('OP 与半径之比','OP / radius')):slide('a',m==='tangent'?'T':'A'))+
+ const slide=(key,label)=>slider('board.lesson.'+key,gbLabName(label),-180,180,1,L('位置角 °','Position °'));
+ const angles=(m==='outside'?slider('board.lesson.distance','d',1.05,2.2,.01,gbLabText(L('OP 与半径之比','OP / radius'))):slide('a',m==='tangent'?'T':'A'))+
   (['angle','bisect','equal'].includes(m)?slide('b','B'):'')+
   (['angle','diameter','outside','equal'].includes(m)?slide('p',m==='equal'?'C':'P'):'');
  return '<div class="gb-lesson">'+button('gbEnd','arrow-left',L('返回画板','Return to board'),'outline full')+
-  section(L('圆的定理','Circle lab'),'<small>'+ (n?gbName(n):L('演示圆','Demo circle'))+'</small>')+
-  '<div class="gb-lessons">'+controls+'</div><p class="small">'+L(...tips[m])+'</p><div id="gbProof"></div>'+
+  section(L('圆的定理','Circle lab'),button('gbNames','tag',L('点名','Labels'),'tiny-action'))+
+  '<div class="gb-lessons">'+controls+'</div><p class="small">'+gbLabText(L(...tips[m]))+'</p><div id="gbProof"></div>'+
   '<div class="sliders smart-sliders">'+angles+'</div></div>'
 }
 function gbLessonData(){
@@ -92,36 +92,37 @@ function gbLessonData(){
 function gbLessonExplain(d){
  const {m,r,O,A,B,P,C,D,small,intercepted,theta,semi,M}=d;
  const title=L(...gbLessonTitles[m]);
- const text=(zh,en)=>'<p>'+L(zh,en)+'</p>';
+ const text=(zh,en)=>'<p>'+gbLabText(L(zh,en))+'</p>';
+ const proofMath=s=>formula(gbLabText(s,true)),proofFact=(s,t)=>fact(gbLabText(s),t);
  const deg=t=>pretty(t*180/PI,3)+'°',length=x=>pretty(x,5);
  let s='';
  if(d.abort)return result(L('两点重合，角或弦没有定义。请拖开重合点。','Coincident points. Separate the points to define the angle or chord.'),true);
  if(m==='bisect'){
   s=text('垂直于弦的直径平分这条弦，也平分弦所对的两条弧。','A diameter perpendicular to a chord bisects the chord and both arcs.')+
-   formula('DE\\perp AB,\\quad AM=MB')+formula('\\widehat{AD}=\\widehat{DB},\\quad\\widehat{AE}=\\widehat{EB}')+
-   fact('AM = MB',length(locDist(A,M)))+fact('∠AOD = ∠DOB',deg(small/2))+
-   fact(L('弧长 AD = DB','Arcs AD = DB'),length(r*small/2))+fact(L('弧长 AE = EB','Arcs AE = EB'),length(r*(TAU-small)/2))+
+   proofMath('DE\\perp AB,\\quad AM=MB')+proofMath('\\widehat{AD}=\\widehat{DB},\\quad\\widehat{AE}=\\widehat{EB}')+
+   proofFact('AM = MB',length(locDist(A,M)))+proofFact('∠AOD = ∠DOB',deg(small/2))+
+   proofFact(L('弧长 AD = DB','Arcs AD = DB'),length(r*small/2))+proofFact(L('弧长 AE = EB','Arcs AE = EB'),length(r*(TAU-small)/2))+
    (semi?text('此时 M 与 O 重合，AB 也是直径。不能仅凭平分直径推出垂直。','Here M coincides with O. Bisecting a diameter alone does not imply perpendicularity.'):
     text('连接 OA、OB。两直角三角形斜边相等、OM 共用，因此全等。','OA and OB are equal hypotenuses. The right triangles share OM, so they are congruent.'))
  }else if(m==='diameter'){
   s=text('直径所对的圆周角是直角。反过来，圆周角是直角时，它所对的弦就是直径。','A diameter subtends a right angle. Conversely, a chord subtending a right angle on the circle is a diameter.')+
-   formula('\\angle APB=\\tfrac12\\times180^\\circ=90^\\circ')+
-   fact('AP² + BP²',length(locDist(A,P)**2+locDist(B,P)**2))+fact('AB²',length(4*r*r))
+   proofMath('\\angle APB=\\tfrac12\\times180^\\circ=90^\\circ')+
+   proofFact('AP² + BP²',length(locDist(A,P)**2+locDist(B,P)**2))+proofFact('AB²',length(4*r*r))
  }else if(m==='angle'){
   s=text('圆周角等于它所对弧的圆心角的一半。所对弧不经过 P。','An inscribed angle is half the central angle of the arc that excludes P.')+
-   formula('\\angle APB=\\tfrac12\\,\\theta')+
-   fact('θ',deg(abs(intercepted)))+fact('∠APB',deg(theta))+
-   fact(L('所对弧长','Intercepted length'),length(r*abs(intercepted)))+
+   proofMath('\\angle APB=\\tfrac12\\,\\theta')+
+   proofFact('θ',deg(abs(intercepted)))+proofFact('∠APB',deg(theta))+
+   proofFact(L('所对弧长','Intercepted length'),length(r*abs(intercepted)))+
    (abs(intercepted)>PI+1e-9?text('P 在劣弧上，此时 θ 是大于 180° 的优角。','P lies on the minor arc. The matching central angle is reflex.'):'')
  }else if(m==='equal'){
   s=text('在同圆或等圆中，等弦所对的劣弧相等，所对的圆心角也相等。','In the same or equal circles, equal chords intercept equal minor arcs and equal central angles.')+
-   formula('AB=CD=2R\\sin(\\theta/2)')+fact('AB = CD',length(locDist(A,B)))+fact('∠AOB = ∠COD',deg(small))+fact(L('弧长 AB = CD','Arcs AB = CD'),length(r*small))
+   proofMath('AB=CD=2R\\sin(\\theta/2)')+proofFact('AB = CD',length(locDist(A,B)))+proofFact('∠AOB = ∠COD',deg(small))+proofFact(L('弧长 AB = CD','Arcs AB = CD'),length(r*small))
  }else if(m==='tangent'){
   s=text('经过半径外端点且与这条半径垂直的直线是圆的切线。切线到圆心的距离等于半径。','The line through T perpendicular to OT is tangent. The distance from O to this line equals the radius.')+
-   formula('OT\\perp\\ell,\\qquad d(O,\\ell)=R')+formula(gbLineTex(gbTangentAt(d)))+fact('OT',length(r))
+   proofMath('OT\\perp\\ell,\\qquad d(O,\\ell)=R')+proofMath(gbLineTex(gbTangentAt(d)))+proofFact('OT',length(r))
  }else{
   s=text('从圆外一点引出的两条切线段相等，圆心与该点的连线平分两条切线的夹角。','Tangent segments from the same external point are equal. OP bisects their angle.')+
-   formula('PA=PB=\\sqrt{OP^2-R^2}')+fact('PA = PB',length(locDist(P,A)))+fact('∠APO = ∠OPB',deg(Math.asin(r/locDist(O,P))))
+   proofMath('PA=PB=\\sqrt{OP^2-R^2}')+proofFact('PA = PB',length(locDist(P,A)))+proofFact('∠APO = ∠OPB',deg(Math.asin(r/locDist(O,P))))
  }
  return '<div class="gb-theorem"><strong>'+title+'</strong>'+s+'</div>'
 }
@@ -140,16 +141,24 @@ function gbPaintArc(o,t,delta,color,width=5,radius=o.a*G.u,fill=false){
 function gbDrawLesson(){
  setToolbar('<div class="toolbar gb-bar gb-lab-bar">'+tool('gbEnd','arrow-left',L('画板','Board'))+rule+
  tool('gbStyle','sliders-horizontal',L('绘图调整','Style'))+snapTool()+'</div>');
- viewport(12,10);grid();gbLabelsBar();
+ viewport(12,10);grid();gbLabelsBar();gbBeginLabels();
  const data=cache.lesson=gbLessonData();
  const {m,o,O,r,a,b,at,A,B,P,C,D,E,M,small,intercepted,theta,semi}=data;
  const hue='#2663dc',hot='#e9692f',teal='#00876c',plum='#8854ca',soft='#8396b2';
  const sub=(p,q)=>({x:p.x-q.x,y:p.y-q.y});
  const seg=(p,q,c=soft,w=2,dash=[])=>segment(p.x,p.y,q.x,q.y,c,w,dash);
- const dot=(p,s,color=hue)=>graphDot(p.x,p.y,color,s,p===O?'sw':p===M?'nw':'ne',true);
- const control=(p,s,k)=>grabDot(p.x,p.y,k==='p'?plum:hue,s,'lesson'+k,p.x>O.x?'ne':'nw');
+ cache.labPoints=[];
+ const dot=(p,s,color=hue)=>{
+  graphDot(p.x,p.y,color,'','ne',true);
+  gbLabPoint(p,s,'#23324b',p===O?'sw':p===M?'nw':'ne',p===O&&semi?'M':'')
+ };
+ const control=(p,s,k)=>{
+  grabDot(p.x,p.y,k==='p'?plum:hue,'','lesson'+k);
+  gbLabPoint(p,s,'#23324b',p.x>O.x?'ne':'nw')
+ };
  const alpha=(p,q)=>Math.atan2(p.y-q.y,p.x-q.x);
- const tag=(p,s,c=teal,loc='n')=>chip(G.x(p.x),G.y(p.y),s,c,loc,true);
+ let angleNo=0,chordNo=0;
+ const tag=(p,s,c=teal,loc='n')=>gbTag(gbLabKey(s.endsWith('°')?'angle'+angleNo++:'length'+chordNo++),G.x(p.x),G.y(p.y),s,c,loc,true);
  const right=(p,x,y)=>{if(S.board.angleLabels)gbRightMark(p,sub(x,p),sub(y,p))};
  const wedge=(t,delta,color,size=43)=>{
   if(S.board.angleLabels)gbPaintArc(o,t,delta,color,2.3,Math.min(size,r*G.u*.4),true)
@@ -179,7 +188,6 @@ function gbDrawLesson(){
    }
    length(A,B);
    dot(D,'D',teal);dot(E,'E',plum);if(!semi)dot(M,'M',hot);
-   if(extra.gbPin&&S.board.special)tag(extra.gbPin,extra.gbPin.label+' '+pointCanvas(extra.gbPin));
    cache.lesson.targets=[M,D,E]
   }else if(m==='diameter'||m==='angle'){
    gbPaintArc(o,a,intercepted,teal,5);
@@ -214,15 +222,15 @@ function gbDrawLesson(){
    }
   }
  }
- dot(O,(semi?'O = M':'O')+(S.board.centers&&S.board.special?' '+pointCanvas(O):''),teal);
+ dot(O,'O',teal);
  if(m!=='outside')control(A,m==='tangent'?'T':'A','a');
  if(['bisect','angle','equal'].includes(m))control(B,'B','b');
  if(m==='diameter')dot(B,'B');
  if(['angle','diameter','outside','equal'].includes(m))control(m==='equal'?C:P,m==='equal'?'C':'P','p');
- if(S.board.equations)chip(G.x(O.x),G.y(O.y-r),gbPlainEquation({conic:o,tree:o.tree}),hue,'s');
+ if(S.board.equations)gbTag(gbLabKey('eq'),G.x(O.x),G.y(O.y-r),gbPlainEquation({conic:o,tree:o.tree}),hue,'s');
  if($('gbProof'))syncHTML($('gbProof'),gbLessonExplain(data));
- setReadout(m==='bisect'&&!data.abort?'<div class="gb-jumps">'+[L('定位中点 M','Midpoint M'),D.label,E.label].map((s,i)=>button('gbLessonLocate:'+i,'locate',s,'tiny-action','',14)).join('')+'</div>':'');
- setCursor(hover&&handleAt(hover.px,hover.py)?'move':'grab')
+ setReadout(m==='bisect'&&!data.abort?'<div class="gb-jumps">'+[L('定位中点 M','Midpoint M'),D.label,E.label].map((s,i)=>button('gbLessonLocate:'+i,'locate',gbLabText(s),'tiny-action','',14)).join('')+'</div>':'');
+ setCursor(hover&&handleAt(hover.px,hover.py)?'move':'grab');gbFinishLabels()
 }
 function gbLessonDown(p){
  delete extra.gbPin;
@@ -252,3 +260,28 @@ function gbLessonDrag(d,p){
 Object.assign(actions,{gbCircle,gbEnd:gbEndLesson,gbMode:gbLessonMode,gbLessonLocate(i){
  const d=cache.lesson,p=d?.targets?.[i];if(p)gbGoto(p,p.label||L('弦中点 M','Chord midpoint M'))
 }})
+
+function gbLabKey(letter){
+ const l=S.board.lesson;
+ return 'lab_'+(l.id||0)+'_'+l.mode+'_'+letter
+}
+function gbLabName(letter){return S.board.tags[gbLabKey(letter)]?.name||letter}
+function gbLabText(value,math=false){
+ return value.replace(/(?<![a-zA-Z\\])([ABCDEOMPT]+)(?![a-zA-Z])/g,(word,i)=>{
+  if(word==='A'&&i===0&&/^A [a-z]/.test(value))return word;
+  return [...word].map(letter=>{
+   const name=gbLabName(letter);
+   if(!math||name===letter)return name;
+   return /^[A-Za-z]$/.test(name)?name:'\\text{'+name.replaceAll('_','\\_')+'}'
+  }).join('')
+ })
+}
+function gbLabPoint(p,s,color,loc,also=''){
+ const b=S.board,key=gbLabKey(s),name=gbLabName(s),center=s==='O';
+ const role=center?L('圆心','Centre'):s==='M'?L('弦中点','Midpoint'):s==='T'?L('切点','Tangency'):L('演示点','Point');
+ const q={x:p.x,y:p.y,key,kind:'lab',kinds:['lab'],pointName:name,custom:b.tags[key]?.name||'',role,label:role+' '+name};
+ cache.labPoints.push(q);
+ const pinned=extra.gbPin&&locDist(extra.gbPin,p)<1e-7;
+ const text=[b.names&&(name+(also?' = '+gbLabName(also):'')),b.special&&(center&&b.centers||pinned)&&pointCanvas(q,4)].filter(Boolean).join(' ');
+ if(text)gbTag(key,G.x(q.x),G.y(q.y),text,color,loc,false,key,b.names?name:'')
+}

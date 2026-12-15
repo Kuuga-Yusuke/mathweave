@@ -4,11 +4,12 @@ function gbPairFor(a,b,scene=cache.gb){
 }
 function gbScene(){
  for(const n of compiled.gb)gbRefresh(n);
- const nodes=compiled.gb.filter(n=>gbVisible(n.item)&&!n.problem&&(!n.line||S.showLine!==false));
+ const visible=compiled.gb.filter(n=>gbVisible(n.item));
+ const nodes=visible.filter(n=>!n.join&&!n.fixed&&!n.problem&&(!n.line||S.showLine!==false));
  const view=[G.u,G.cx,G.cy,W,H,english,!!(drag?.moved||anim||rangeFinger!=null)].join('/');
- const sig=view+'|'+nodes.map(n=>[n.id,n.sig,n.data.focus,n.item.clipTo].join(':')).join(',');
+ const sig=view+'|'+visible.map(n=>[n.id,n.sig,n.data.focus,n.item.clipTo].join(':')).join(',');
  if(cache.gb?.sig===sig)return cache.gb;
- const scene=cache.gb={nodes,sig,pairs:[],points:[],cross:[]};
+ const scene=cache.gb={nodes,sig,pairs:[],points:[],cross:[],records:new Map()};
  const memo=cache.gbPairMemo??=new Map();
  for(const n of nodes){
   n.clip=null;
@@ -22,19 +23,21 @@ function gbScene(){
   if(entry?.token!==token){
    entry={token,pair:gbPair(a,b)};memo.set(key,entry)
   }
-  scene.pairs.push(entry.pair)
+  gbCaseOrder(entry.pair);scene.pairs.push(entry.pair)
  }
  for(const node of nodes)if(node.line&&node.item.clipTo){
   const shape=gbNode(node.item.clipTo);
   node.clip=shape?.conic?.closed?gbPairFor(node,shape,scene)?.hits||[]:[]
  }
- function add(p,kind,label,owners,curve,weight){
+ gbConnectors(scene,visible);
+ function add(p,kind,label,owners,curve,weight,key,name=''){
   if(!locFinite(p)||abs(p.x)+abs(p.y)>1e9)return;
   let q=scene.points.find(a=>locDist(a,p)<1e-7);
   if(!q){
-   q={x:geoNumber(p.x),y:geoNumber(p.y),kinds:[],ids:[],curves:[],weight:0,curve:false,planar:true};
+   q={x:geoNumber(p.x),y:geoNumber(p.y),keys:[],kinds:[],ids:[],curves:[],weight:0,curve:false,planar:true};
    scene.points.push(q)
   }
+  gbRegisterPoint(scene,q,key,kind,label,name,owners.length===1?owners[0]:null,weight);
   if(!q.kinds.includes(kind))q.kinds.push(kind);
   for(const n of owners){
    if(!q.ids.includes(n.id))q.ids.push(n.id);
@@ -49,52 +52,62 @@ function gbScene(){
   for(const hit of p.visible){
    const t=hit.tangent,kind=t?'tangent':'intersection';
    const name=t?L('切点','Tangency'):L('交点','Intersection');
-   const q=add(hit,kind,name,[p.a,p.b],true,t?9:8);
+   const key=gbPairKey(p,'cross'+p.hits.indexOf(hit));
+   const q=add(hit,kind,name,[p.a,p.b],true,t?9:8,key,gbKey(scene.cross.length));
+   if(q&&p.aux&&!q.name)q.secondary=true;
    if(q&&!q.name){
     q.name=gbKey(scene.cross.length);
     scene.cross.push(q)
    }
   }
   delete p.arcs;
-  if(p.cut&&p.visible.length===2){
+  if(!p.aux&&p.cut&&p.visible.length===2){
    const [a,b]=p.visible;
    p.mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};p.length=locDist(a,b);
-   add(p.mid,'midpoint',L('弦中点 M','Chord midpoint M'),[p.a,p.b],false,3);
+   add(p.mid,'midpoint',L('弦中点','Chord midpoint'),[p.a,p.b],false,3,gbPairKey(p,'mid'),'M');
    if(p.a.conic?.circ){
     p.arcs=gbArcMids(p.a.conic,a,b);
-    p.arcs.forEach((q,i)=>add(q,'arcMidpoint',q.label,[p.a],true,6))
+    p.arcs.forEach((q,i)=>add(q,'arcMidpoint',q.label.slice(0,-2),[p.a],true,6,gbPairKey(p,'arc'+i),i?'E':'D'))
    }
   }else{delete p.mid;delete p.length}
  }
- for(const n of compiled.gb)if(gbVisible(n.item)&&n.single)add(n.single,'single',L('退化点','Single point'),[n],false,5);
- for(const p of scene.cross)p.label=(p.kinds.includes('tangent')?L('切点 ','Tangency '):L('交点 ','Intersection '))+p.name;
+ for(const n of visible)if(n.fixed)add(n.fixed,'fixed',L('定点','Fixed point'),[n],false,12,gbPointKey(n,'fixed'),'P');
+ for(const n of compiled.gb)if(gbVisible(n.item)&&n.single)add(n.single,'single',L('退化点','Single point'),[n],false,5,gbPointKey(n,'single'),'P');
  const axes=[{k:0,c:0},{k:0,c:0,vertical:true}];
  for(const n of nodes){
   const o=n.conic;
   if(n.line){
    for(const ax of axes){
     const p=planeMeet(normalLine(n.line),normalLine(ax));
-    if(p&&!gbClipped(n,p))add(p,'lineAxis',locusLabel(ax.vertical?'axisY':'axisX'),[n],false,2)
+    if(p&&!gbClipped(n,p))add(p,'lineAxis',locusLabel(ax.vertical?'axisY':'axisX'),[n],false,2,gbPointKey(n,ax.vertical?'yAxis':'xAxis'))
    }
-   for(const p of n.item.ends||[])if(!gbClipped(n,p))add(p,'anchor',L('直线控制点','Line handle'),[n],false,2);
+   for(const [i,p] of (n.item.ends||[]).entries())if(!n.item.pins?.[i]&&!gbClipped(n,p))add(p,'anchor',L('直线控制点','Line handle'),[n],false,2,gbPointKey(n,'anchor'+i));
    continue
   }
-  const put=(p,kind,name,on=true,w=4)=>add(p,kind,name,[n],on,w);
+  gbDefiningPoints(n).forEach((p,i)=>{
+   const role=p.label.startsWith('F')?L('给定焦点','Given focus'):p.label==='V'?L('给定顶点','Given vertex'):L('给定点','Given point');
+   const key=gbPointKey(n,'given'+(i+1));
+   add(p,'given',role,[n],false,3,key,p.label)
+  });
+  const count={};
+  const put=(p,kind,role,on=true,w=4,base='',slot)=>{
+   const i=count[kind]||0;count[kind]=i+1;
+   return add(p,kind,role,[n],on,w,gbPointKey(n,slot||kind+i),base)
+  };
   if(o){
    if(o.par){
-    put(o.toWorld(0,0),'vertex',L('顶点 V','Vertex V'));
+    put(o.toWorld(0,0),'vertex',L('顶点','Vertex'),true,4,'V','vertex0');
     if(n.data.focus!==false){
      put(o.toWorld(-o.a,0),'directrix',L('准线与轴交点','Axis and directrix'),false);
      for(const s of [-1,1])put(o.toWorld(o.a,2*s*o.a),'latus',locusLabel('latus'))
     }
    }else{
-    put(o.toWorld(0,0),'center',o.circ?L('圆心 O','Centre O'):L('中心 O','Centre O'),false);
-    for(const s of [-1,1]){
-     put(o.toWorld(s*o.a,0),'vertex',o.circ?locusLabel('tip'):locusLabel('vertex'));
-     if(!o.hyp)put(o.toWorld(0,s*o.b),'vertex',o.circ?locusLabel('tip'):locusLabel('vertex'))
-    }
+    put(o.toWorld(0,0),'center',o.circ?L('圆心','Centre'):L('中心','Centre'),false,5,'O','center');
+    const vs=[[-o.a,0],[o.a,0],...(o.hyp?[]:[[0,-o.b],[0,o.b]])];
+    vs.forEach(([x,y],i)=>put(o.toWorld(x,y),'vertex',o.circ?L('圆的轴端点','Cardinal point'):locusLabel('vertex'),
+     true,4,(o.circ?'E':'V')+gbIndex(i+1),'vertex'+i))
    }
-   o.fs.forEach((p,i)=>put(p,'focus',L('焦点 F','Focus F')+(o.fs.length===1?'':i?'₂':'₁'),false,5))
+   o.fs.forEach((p,i)=>put(p,'focus',L('焦点','Focus'),false,5,o.fs.length===1?'F':'F'+gbIndex(i+1),'focus'+i))
   }else{
    const local={pts:[],add(p,k){
     if(!locFinite(p)||this.pts.some(q=>locDist(q,p)<1e-6))return;
@@ -105,9 +118,10 @@ function gbScene(){
   }
   for(const ax of axes){
    const values=o?gbCut(o,ax).hits:gbFieldLine(n,ax);
-   for(const p of values)put(p,'axis',locusLabel(ax.vertical?'axisY':'axisX'),true,2)
+   for(const [i,p] of values.entries())put(p,'axis',locusLabel(ax.vertical?'axisY':'axisX'),true,2,'',(ax.vertical?'yAxis':'xAxis')+i)
   }
  }
+ gbResolveNames(scene);gbJoinNames(scene);
  cache.features=scene.cross;
  return scene
 }
@@ -131,14 +145,14 @@ function gbInspect(p,onlyCurve=false,prior=null){
   const ids=onlyCurve?pick.curves:pick.ids;
   return {...pick,id:ids.includes(S.board.selected)?S.board.selected:ids[0],snapped:true}
  }
- const nodes=onlyCurve?scene.nodes.filter(n=>!n.line):scene.nodes;
+ const nodes=onlyCurve?scene.nodes.filter(n=>!n.line):scene.nodes.concat(scene.aux);
  return gbNear(p,nodes,onlyCurve?Infinity:p.touch||mobile()?18:11,S.board.selected)
 }
 // The weaker edge attraction is evaluated only after point and tangent
 // targets. A constrained grip uses intersections of its rail with the curve.
 function gbTargets(exclude,base=null,axis=null){
- const nodes=cache.gb.nodes.filter(n=>n.id!==exclude);
- const points=cache.gb.points.filter(q=>!q.ids.includes(exclude)||q.weight>=8&&q.ids.some(id=>id!==exclude));
+ const nodes=cache.gb.nodes.filter(n=>n.id!==exclude).concat(cache.gb.aux.filter(n=>!gbJoinKeys(n.item).includes(exclude)));
+ const points=cache.gb.points.filter(q=>!q.ids.some(id=>id<-2&&gbJoinKeys(gbItem(gbPartOwner(id))).includes(exclude))&&(!q.ids.includes(exclude)||q.weight>=8&&q.ids.some(id=>id!==exclude)&&!gbNode(exclude)?.fixed));
  const rail=axis&&planeLine(base,{x:base.x+axis[0],y:base.y+axis[1]});
  const allowed=rail?points.filter(q=>locDist(lineFoot(q,normalLine(rail)),q)*G.u<.01):points;
  let intersections=null;
@@ -157,6 +171,14 @@ function gbPlace(d,p,raw){
  const q=rail?lineFoot(raw,normalLine(rail)):raw;
  if(!snapEnabled()||p.alt){d.read=null;clearSnap();return q}
  const spot=nearestGeoSpot({...q,touch:p.touch},points,d.read);
+ // On a rail, a nearby focus from a second curve can otherwise cover
+ // the complete capture interval of an integer tick.
+ if(spot&&d.axis){
+  const tick=snapPosition(p,d.base,q,d.key,{axis:d.axis,lines:[],quiet:true});
+  if(tick.planar&&locDist(tick,q)<locDist(spot,q)){
+   d.read=null;return snapPosition(p,d.base,q,d.key,{axis:d.axis,lines:[]})
+  }
+ }
  if(spot){d.read={...spot,snapped:true};clearSnap();return spot}
  if(d.tangencies&&locDist(q,d.fixed)*G.u>26){
   let best,score=Infinity;
@@ -169,7 +191,7 @@ function gbPlace(d,p,raw){
   if(best){d.read=best.t;clearSnap();return best.v}
  }
  const grid=snapPosition(p,d.base||q,q,d.key,{axis:d.axis,lines:[]});
- if(grid.kind==='origin'){d.read=null;return grid}
+ if(grid.kind==='origin'||grid.planar&&(d.axis||Number.isInteger(grid.x)&&Number.isInteger(grid.y))){d.read=null;return grid}
  if(S.board.weak){
   const range=geoRadius(p)*.48*(d.read?.edge?1.3:1);
   let hit;

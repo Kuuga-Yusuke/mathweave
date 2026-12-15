@@ -32,7 +32,7 @@ def assemble():
     files = {LAB: (ROOT / LAB).read_bytes(), CARDS: (ROOT / CARDS).read_bytes(),
              GUIDE: guide.encode(), INDEX: index.encode(), 'LICENSE': text('LICENSE').encode(),
              'THIRD_PARTY_NOTICES.md': notices.encode()}
-    for board in ('circle-family', 'chord', 'angles', 'labels'):
+    for board in ('circle-family', 'chord', 'angles', 'labels', 'focal-chord', 'linked-secants'):
         name = f'boards/{board}.json'
         files[name] = (ROOT / name).read_bytes()
     for name in sorted((ROOT / 'dist/vendor').glob('*-LICENSE.txt')):

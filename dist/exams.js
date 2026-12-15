@@ -260,7 +260,7 @@ function promptBox(q){
   if(walkOpen())return walkPrompt(q);
   let marked=progress[q.id]?.flag;
   return `<article class="taskbox"><div class="between"><button class="source-button" data-act="exams" title="选择其他真题">${I('notebook-pen',16)} ${qaMeta(q)}</button>${ib('flag',marked?'bookmark-check':'bookmark',marked?'移出待复习':'加入待复习',marked?'blue':'',17)}</div>
-  <h2>${q.title}</h2>${legacyParts(q)}${walkMainCTA(q)}
+  <h2>${q.title}</h2>${legacyParts(q)}${walkMainCTA(q)}${gbCaseButton(q)}
   ${answerOpen()?solutionBox(q)+figureButtons(q):''}
   <div class="prompt">${rich(q.prompt)}</div>
   ${guideLinks(q)}${questionOptions(q)}

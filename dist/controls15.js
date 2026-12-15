@@ -9,6 +9,9 @@ function restoreButton(mini=false){
 }
 function restoreOrigin(){
   stopMotion();closeMenu();
+  if(gbEnabled()&&gbCaseNode()){
+   gbCase18();toast(L('已还原焦点弦实验，可撤销','Focal chord reset. Undo is available.'));return
+  }
   const q=currentQuestion();
   const next=q?{...structuredClone(q.setup),exam:q.id}:S.card!=null&&formulaCards[S.card]?formulaCardState(S.card):fromExample(S.mod,S.index);
   saveUndo();S=next;render(true);
