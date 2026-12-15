@@ -3,16 +3,23 @@ function gbPairFor(a,b,scene=cache.gb){
  return a&&b&&scene?.pairs.find(p=>p.a===a&&p.b===b||p.a===b&&p.b===a)
 }
 function gbScene(){
- for(const n of compiled.gb){gbRefresh(n);gbDemoSyncType(n)}
+ // Resolve the moving marks before any line that depends on them.
+ for(const n of compiled.gb){
+  gbRefresh(n);gbDemoSyncType(n);
+  const stamp=[n.sig,n.argStamp,n.conic?.type,n.data.focus,n.item.demo?.t,n.item.demo?.branch,n.item.demo?.definition,english].join('|');
+  if(n.markStamp!==stamp){
+   n.markStamp=stamp;n.relation=gbDemoShape(n);
+   n.marks=n.conic||n.item.form&&!n.line?gbConicMarks(n):[]
+  }
+ }
  const view=[G.u,G.cx,G.cy,W,H,english,!!(drag?.moved||anim||rangeFinger!=null)].join('/');
  gbResolveBindings(view);
  const visible=compiled.gb.filter(n=>gbVisible(n.item));
  const nodes=visible.filter(n=>!n.paused&&!n.join&&!n.fixed&&!n.problem&&(!n.line||S.showLine!==false));
  const sig=view+'|'+compiled.gb.map(n=>[n.id,n.sig,n.data.focus,n.item.clipTo,n.item.hidden,n.paused,n.item.demo?.t,n.item.demo?.branch,n.item.binding?JSON.stringify(n.item.ends):''].join(':')).join(',')+S.showLine;
  if(cache.gb?.sig===sig)return cache.gb;
- const scene=cache.gb={nodes,sig,pairs:[],points:[],cross:[],records:new Map()};
+ const scene=cache.gb={nodes,sig,pairs:[],points:[],cross:[],records:new Map(),sources:[]};
  scene.view=view;
- for(const n of compiled.gb)n.relation=gbDemoShape(n);
  for(const n of nodes){
   n.clip=null;
   if(n.conic)n.paths=gbCurveSamples(n.conic);
@@ -26,13 +33,14 @@ function gbScene(){
   node.clip=shape?.conic?.closed?gbCachedPair(node,shape,view).hits:[]
  }
  gbJoinClips(scene);gbConnectors(scene,visible);
- function add(p,kind,label,owners,curve,weight,key,name=''){
+ function add(p,kind,label,owners,curve,weight,key,name='',ref=null){
   if(!locFinite(p)||abs(p.x)+abs(p.y)>1e9)return;
   let q=scene.points.find(a=>locDist(a,p)<1e-7);
   if(!q){
    q={x:geoNumber(p.x),y:geoNumber(p.y),keys:[],kinds:[],ids:[],curves:[],weight:0,curve:false,planar:true};
    scene.points.push(q)
   }
+  if(ref&&!scene.records.has(key))scene.sources.push({p,ref,key,q,weight});
   gbRegisterPoint(scene,q,key,kind,label,name,owners.length===1?owners[0]:null,weight);
   if(!q.kinds.includes(kind))q.kinds.push(kind);
   for(const n of owners){
@@ -49,8 +57,9 @@ function gbScene(){
   for(const hit of p.visible){
    const t=hit.tangent,kind=t?'tangent':'intersection';
    const name=t?L('切点','Tangency'):L('交点','Intersection');
-   const key=gbPairKey(p,'cross'+p.hits.indexOf(hit));
-   const q=add(hit,kind,name,[p.a,p.b],true,t?9:8,key,gbKey(scene.cross.length));
+   const index=p.hits.indexOf(hit),key=gbPairKey(p,'cross'+index);
+   const ref=p.aux||index>=4096?null:{a:p.a.id,b:p.b.id,index};
+   const q=add(hit,kind,name,[p.a,p.b],true,t?9:8,key,gbKey(scene.cross.length),ref);
    if(q&&p.aux&&!q.name)q.secondary=true;
    if(q&&!q.name){
     q.name=gbKey(scene.cross.length);
@@ -61,62 +70,47 @@ function gbScene(){
   if(!p.aux&&p.cut&&p.visible.length===2){
    const [a,b]=p.visible;
    p.mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};p.length=locDist(a,b);
-   add(p.mid,'midpoint',L('弦中点','Chord midpoint'),[p.a,p.b],false,3,gbPairKey(p,'mid'),'M');
+   add(p.mid,'midpoint',L('弦中点','Chord midpoint'),[p.a,p.b],false,3,gbPairKey(p,'mid'),'M',{a:p.a.id,b:p.b.id,slot:'mid'});
    if(p.a.conic?.circ){
     p.arcs=gbArcMids(p.a.conic,a,b);
-    p.arcs.forEach((q,i)=>add(q,'arcMidpoint',q.label.slice(0,-2),[p.a],true,6,gbPairKey(p,'arc'+i),i?'E':'D'))
+    p.arcs.forEach((q,i)=>add(q,'arcMidpoint',q.label.slice(0,-2),[p.a],true,6,gbPairKey(p,'arc'+i),i?'E':'D',{a:p.a.id,b:p.b.id,slot:'arc'+i}))
    }
   }else{delete p.mid;delete p.length}
  }
- for(const n of visible)if(n.fixed)add(n.fixed,'fixed',L('定点','Fixed point'),[n],false,12,gbPointKey(n,'fixed'),'P');
- for(const n of compiled.gb)if(gbVisible(n.item)&&n.single)add(n.single,'single',L('退化点','Single point'),[n],false,5,gbPointKey(n,'single'),'P');
+ for(const n of visible)if(n.fixed)add(n.fixed,'fixed',L('定点','Fixed point'),[n],false,12,gbPointKey(n,'fixed'),'P',{a:n.id,slot:'fixed'});
+ for(const n of compiled.gb)if(gbVisible(n.item)&&n.single)add(n.single,'single',L('退化点','Single point'),[n],false,5,gbPointKey(n,'single'),'P',{a:n.id,slot:'single'});
  const axes=[{k:0,c:0},{k:0,c:0,vertical:true}];
  for(const n of nodes){
   const o=n.conic;
   if(n.line){
    for(const ax of axes){
     const p=planeMeet(normalLine(n.line),normalLine(ax));
-    if(p&&!gbClipped(n,p))add(p,'lineAxis',locusLabel(ax.vertical?'axisY':'axisX'),[n],false,2,gbPointKey(n,ax.vertical?'yAxis':'xAxis'))
+    const slot=ax.vertical?'yAxis':'xAxis';
+    if(p&&!gbClipped(n,p))add(p,'lineAxis',locusLabel(ax.vertical?'axisY':'axisX'),[n],false,2,gbPointKey(n,slot),'',{a:n.id,slot})
    }
    for(const [i,p] of (n.item.ends||[]).entries())if(!n.item.binding&&!n.item.pins?.[i]&&!gbClipped(n,p))add(p,'anchor',L('直线控制点','Line handle'),[n],false,2,gbPointKey(n,'anchor'+i));
    continue
   }
-  gbDefiningPoints(n).forEach((p,i)=>{
-   const role=p.label.startsWith('F')?L('给定焦点','Given focus'):p.label==='V'?L('给定顶点','Given vertex'):L('给定点','Given point');
-   const key=gbPointKey(n,'given'+(i+1));
-   add(p,'given',role,[n],false,3,key,p.label)
-  });
-  const count={};
-  const put=(p,kind,role,on=true,w=4,base='',slot)=>{
-   const i=count[kind]||0;count[kind]=i+1;
-   return add(p,kind,role,[n],on,w,gbPointKey(n,slot||kind+i),base)
-  };
-  if(o){
-   if(n.item.demo?.definition)put(n.relation.P,'probe',L('定义动点','Moving point'),true,7,'P','probe');
-   if(o.par){
-    put(o.toWorld(0,0),'vertex',L('顶点','Vertex'),true,4,'V','vertex0');
-    if(n.data.focus!==false){
-     put(o.toWorld(-o.a,0),'directrix',L('准线与轴交点','Axis and directrix'),false);
-     for(const s of [-1,1])put(o.toWorld(o.a,2*s*o.a),'latus',locusLabel('latus'))
-    }
-   }else{
-    put(o.toWorld(0,0),'center',o.circ?L('圆心','Centre'):L('中心','Centre'),false,5,'O','center');
-    const vs=[[-o.a,0],[o.a,0],...(o.hyp?[]:[[0,-o.b],[0,o.b]])];
-    vs.forEach(([x,y],i)=>put(o.toWorld(x,y),'vertex',o.circ?L('圆的轴端点','Cardinal point'):locusLabel('vertex'),
-     true,4,(o.circ?'E':'V')+gbIndex(i+1),'vertex'+i))
-   }
-   o.fs.forEach((p,i)=>put(p,'focus',L('焦点','Focus'),false,5,o.fs.length===1?'F':'F'+gbIndex(i+1),'focus'+i))
-  }else{
+  for(const m of n.marks)if(!m.hidden){
+   add(m.p,m.kind,m.label,[n],m.on,m.weight,gbPointKey(n,m.slot),m.base,{a:n.id,slot:m.slot})
+  }
+  if(!o){
+   const count={};
    const local={pts:[],add(p,k){
     if(!locFinite(p)||this.pts.some(q=>locDist(q,p)<1e-6))return;
-    this.pts.push({...p,kinds:new Set([k])});put(p,k,locusLabel(k))
+    this.pts.push({...p,kinds:new Set([k])});
+    const i=count[k]||0;count[k]=i+1;
+    add(p,k,locusLabel(k),[n],true,4,gbPointKey(n,k+i))
    }};
    locImplicitLandmarks(local,null,n.field,n.segs);
    implicitBoundaries(local,n.tree,(l,k)=>{for(const p of gbFieldLine(n,l))local.add(p,k)})
   }
   for(const ax of axes){
    const values=o?gbCut(o,ax).hits:gbFieldLine(n,ax);
-   for(const [i,p] of values.entries())put(p,'axis',locusLabel(ax.vertical?'axisY':'axisX'),true,2,'',(ax.vertical?'yAxis':'xAxis')+i)
+   for(const [i,p] of values.entries()){
+    const slot=(ax.vertical?'yAxis':'xAxis')+i;
+    add(p,'axis',locusLabel(ax.vertical?'axisY':'axisX'),[n],true,2,gbPointKey(n,slot),'',o?{a:n.id,slot}:null)
+   }
   }
  }
  gbResolveNames(scene);gbJoinNames(scene);
@@ -150,8 +144,8 @@ function gbInspect(p,onlyCurve=false,prior=null){
 // targets. A constrained grip uses intersections of its rail with the curve.
 function gbTargets(exclude,base=null,axis=null){
  const skip=gbDependentIds(exclude);
- const nodes=cache.gb.nodes.filter(n=>!skip.has(n.id)).concat(cache.gb.aux.filter(n=>!gbJoinKeys(n.item).includes(exclude)));
- const points=cache.gb.points.filter(q=>!q.ids.some(id=>skip.has(id)&&id!==exclude||id<-2&&gbJoinKeys(gbItem(gbPartOwner(id))).includes(exclude))&&(!q.ids.includes(exclude)||q.weight>=8&&q.ids.some(id=>id!==exclude)&&!gbNode(exclude)?.fixed));
+ const nodes=cache.gb.nodes.filter(n=>!skip.has(n.id)).concat(cache.gb.aux.filter(n=>!gbJoinKeys(n.item).some(k=>skip.has(k))));
+ const points=cache.gb.points.filter(q=>!q.ids.some(id=>skip.has(id)&&id!==exclude||id<-2&&gbJoinKeys(gbItem(gbPartOwner(id))).some(k=>skip.has(k)))&&(!q.ids.includes(exclude)||q.weight>=8&&q.ids.some(id=>id!==exclude)&&!gbNode(exclude)?.fixed));
  const rail=axis&&planeLine(base,{x:base.x+axis[0],y:base.y+axis[1]});
  const allowed=rail?points.filter(q=>locDist(lineFoot(q,normalLine(rail)),q)*G.u<.01):points;
  let intersections=null;

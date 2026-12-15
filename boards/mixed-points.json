@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "current": {
+    "mod": "geo",
+    "type": "ellipse",
+    "index": 0,
+    "view": {
+      "x": 0,
+      "y": 0,
+      "z": 1.08
+    },
+    "h": 0,
+    "k": 0,
+    "vertical": false,
+    "focus": true,
+    "showLine": true,
+    "tool": "line",
+    "a": 4,
+    "b": 2.5,
+    "m": 0.45,
+    "c": 0.6,
+    "spin": false,
+    "board": {
+      "items": [
+        {
+          "id": 3,
+          "kind": "circle",
+          "color": "#2864f6",
+          "width": 3,
+          "dash": "solid",
+          "hidden": false,
+          "locked": false,
+          "h": 0,
+          "k": 0,
+          "a": 3,
+          "b": 3,
+          "angle": 0,
+          "focus": true
+        },
+        {
+          "id": 4,
+          "kind": "line",
+          "color": "#ff723c",
+          "width": 2.6,
+          "dash": "solid",
+          "hidden": false,
+          "locked": false,
+          "m": 0.5,
+          "c": 1.5,
+          "vertical": false
+        },
+        {
+          "id": 5,
+          "kind": "point",
+          "color": "#10a381",
+          "width": 3,
+          "dash": "solid",
+          "hidden": false,
+          "locked": false,
+          "x": 0,
+          "y": -3
+        },
+        {
+          "id": 6,
+          "kind": "line",
+          "color": "#9956ea",
+          "width": 2.6,
+          "dash": "solid",
+          "hidden": false,
+          "locked": false,
+          "m": -1,
+          "c": -3,
+          "vertical": false,
+          "ends": [
+            {
+              "x": 0,
+              "y": -3
+            },
+            {
+              "x": -3,
+              "y": 0
+            }
+          ],
+          "binding": [
+            {
+              "a": 5,
+              "slot": "fixed"
+            },
+            {
+              "a": 3,
+              "b": 4,
+              "index": 0,
+              "roots": [
+                {
+                  "x": -3,
+                  "y": 0
+                },
+                {
+                  "x": 1.7999999999999998,
+                  "y": 2.4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "kind": "line",
+          "color": "#e3447d",
+          "width": 2.6,
+          "dash": "dashed",
+          "hidden": false,
+          "locked": false,
+          "m": -1.9999999999999996,
+          "c": 0,
+          "vertical": false,
+          "ends": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -0.6000000000000001,
+              "y": 1.2
+            }
+          ],
+          "binding": [
+            {
+              "a": 3,
+              "slot": "center"
+            },
+            {
+              "a": 3,
+              "b": 4,
+              "slot": "mid"
+            }
+          ],
+          "clipTo": 3
+        }
+      ],
+      "next": 8,
+      "selected": 4,
+      "curve": 3,
+      "line": 4,
+      "coords": false,
+      "names": true,
+      "special": false,
+      "vertices": false,
+      "centers": true,
+      "foci": true,
+      "angleLabels": true,
+      "equations": false,
+      "weak": true,
+      "chordLabels": false,
+      "tags": {
+        "p_5_fixed": {
+          "name": "P"
+        },
+        "p_3_4_cross0": {
+          "name": "A"
+        },
+        "p_3_4_cross1": {
+          "name": "B"
+        },
+        "p_3_4_mid": {
+          "name": "M"
+        }
+      },
+      "measure": {
+        "ids": [
+          4,
+          7
+        ],
+        "other": false
+      }
+    },
+    "angle": 0,
+    "majorB": false,
+    "ecc": 0.7806247497997998,
+    "custom": true,
+    "geometryPart": "line"
+  }
+}

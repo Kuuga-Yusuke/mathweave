@@ -17,6 +17,7 @@ function updateEcc(){
   S.ecc=ellipseE(a,b,o.hyp)
 }
 function validateControls(key,v){
+  if(key==='lhX'&&inLH()&&!lhValidX(S.lh,v))throw Error(S.lh==='loop'?L('请输入 0.2 到 8 之间的数','Use a value from 0.2 to 8'):L('请输入 −3 到 3 之间的数','Use a value from −3 to 3'));
   if(gbEnabled())gbValidateControl(key,v);
   const o=axisControl();
   if(key==='ecc'&&o){
@@ -39,6 +40,7 @@ function changeControl(key,v){
     set(key,v);
     if(o&&(key===o.a||key===o.b))updateEcc()
   }
+  if(key==='lhX'&&inLH())lhKeepInView();
   if(gbEnabled())gbControlChange(key);
   if(S.type==='implicit')delete S.pick;
   if(isLocus()){delete S.locPin;if(key==='t')delete S.onMirror}

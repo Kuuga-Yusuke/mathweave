@@ -9,7 +9,7 @@ function gbTool(t){
   const n=t==='line'?gbRuler():gbShape();
   if(!n)return t==='line'?gbTool('draw'):gbQuick();
   if(gbLocked(n.item))return toast(L('请先解锁图形','Unlock this object first'));
-  if(n.item.binding){gbSelect(n.id,'pan',true);return toast(L('请调整原图形，或先解除交点绑定。','Adjust a source or detach the line first.'))}
+  if(n.item.binding){gbSelect(n.id,'pan',true);return toast(L('请移动绑定的点或原图形，也可先解除绑定。','Adjust a source or detach the line first.'))}
   if(n.model&&n.line)return toast(L('请用原式参数调整直线，或先切换到两点式','Adjust the original parameters or switch to two points'));
   if(n.line)S.showLine=true;n.item.hidden=false;
   gbSelect(n.id,t,true);
@@ -21,7 +21,7 @@ function gbTool(t){
   S.showLine=true;
   notice(L('点选曲线作切线，可拖动切点。','Pick a curve for its tangent. Drag to move the contact point.'),3300)
  }
- if(t==='draw')notice(L('点两处或拖动绘制直线，按 Esc 取消','Tap twice or drag for a line. Esc cancels.'));
+ if(t==='draw')notice(gbDrawHint());
  S.tool=t;paintPanel();requestDraw();persist()
 }
 Object.assign(actions,{
@@ -88,7 +88,9 @@ function gbDown(p){
  delete extra.gbPin;
  if(S.tool==='draw'){
   const d={key:'gbDraft',targets:gbTargets(null)},point=extra.gbStart?.fixed||gbPlace(d,p,p);
-  return {...gbSnapLine({x:point.x,y:point.y},null),key:'gbDraft',loose:extra.gbStart?.loose||p.alt||!snapEnabled(),pinned:extra.gbStart?.pinned??gbPinAt(point)}
+  return {...gbSnapLine({x:point.x,y:point.y},null),key:'gbDraft',loose:extra.gbStart?.loose||p.alt||!snapEnabled(),
+   firstSnap:extra.gbStart?.firstSnap||point.key||extra.gbStart?.pinned,
+   pinned:extra.gbStart?.pinned??(point.key?gbPinAt(point):null)}
  }
  if(S.tool==='measure')return;
  if(S.tool==='tangent')return gbStartTangent(p);
@@ -248,15 +250,23 @@ function gbDrawDraft(){
  if(!a)return;
  if(d.line)straight(d.line.vertical?Infinity:d.line.k,d.line.c,'#4466a0',1.6,[6,4]);
  if(b){segment(a.x,a.y,b.x,b.y,'#305fca',2.8);graphDot(b.x,b.y,'#305fca')}
- graphDot(a.x,a.y,'#305fca',d.pinned||!S.board.names?'':'P','nw',true)
+ graphDot(a.x,a.y,'#305fca','',null,true);
+ const pair=gbDraftPair(d);
+ if(pair){
+  const labels=pair.map(t=>gbSourceLabel(t.ref,t.key));
+  chip(G.x(b.x),G.y(b.y),labels.join(' · ')+L('  自动绑定','  • Bind'),'#067966','ne',true)
+ }
 }
 function gbCommitLine(d,save){
  if(!d.line)return;
  if(S.board.items.length>=48)return toast(L('画板已满','Board full'));
  if(save)saveUndo();
  const b=S.board,m=b.measure;
- const pins=[d.pinned||gbPinAt(d.fixed),gbPinAt(d.last)];
- const pair=!d.loose&&!d.unbound&&!pins.some(Boolean)&&gbMatchEndpoints(gbBindingChoices(null),[d.fixed,d.last]);
+ // Bind only actual point snaps. A grid tick, a nearby curve or a
+ // tangent direction cannot silently turn a free line into a dependency.
+ const pins=[d.pinned||null,d.read?.key?gbPinAt(d.last):null];
+ // Two fixed pins retain their original point-editing and deletion behaviour.
+ const pair=!pins.every(Boolean)&&gbDraftPair(d);
  const it=gbInsert(pair?gbBindData(pair):gbLineData(d.line,[d.fixed,d.last]));
  if(pair)S.tool='pan';else gbSetPins(it,pins);
  if(m&&m.ids.length<2){
@@ -264,7 +274,7 @@ function gbCommitLine(d,save){
   if(m.ids.length<2)S.tool='draw'
  }
  render(true);extra.gbPicked=it.id;flashMath('geoLine',d.last);
- if(pair)notice(L('已绑定两个交点。选中直线可解除。','Bound to both intersections. Select the line to detach.'),3200)
+ if(pair)notice(L('已绑定两点。选中直线可切换重合点的来源或解除绑定。','Bound to both points. Select the line to change a source or detach.'),3200)
 }
 function gbUp(d){
  if(d.key==='gbNote'){requestDraw();return}
@@ -300,8 +310,8 @@ function gbClick(p){
    else toast(L('请选择另一个点','Choose a different point'))
   }else{
    const d={key:'gbDraft',targets:gbTargets(null)},q=gbPlace(d,p,p);
-   extra.gbStart={...gbSnapLine({x:q.x,y:q.y},null),key:'gbDraft',loose:p.alt||!snapEnabled(),pinned:gbPinAt(q)};
-   notice(L('再点一处确定直线','Pick a second point'))
+   extra.gbStart={...gbSnapLine({x:q.x,y:q.y},null),key:'gbDraft',firstSnap:q.key,loose:p.alt||!snapEnabled(),pinned:q.key?gbPinAt(q):null};
+   notice(q.key?L('再吸附到一个特殊点即可绑定。按住 Alt 可跳过吸附。','Snap to a second point to bind. Hold Alt to bypass snapping.'):L('再点一处确定直线','Pick a second point'))
   }
   return
  }

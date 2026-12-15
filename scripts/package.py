@@ -33,7 +33,7 @@ def assemble():
              GUIDE: guide.encode(), INDEX: index.encode(), 'LICENSE': text('LICENSE').encode(),
              'THIRD_PARTY_NOTICES.md': notices.encode()}
     for board in ('circle-family', 'chord', 'angles', 'labels', 'focal-chord', 'linked-secants',
-                  'bound-intersections', 'ellipse-definition', 'hyperbola-triangle'):
+                  'bound-intersections', 'ellipse-definition', 'hyperbola-triangle', 'mixed-points'):
         name = f'boards/{board}.json'
         files[name] = (ROOT / name).read_bytes()
     for name in sorted((ROOT / 'dist/vendor').glob('*-LICENSE.txt'), key=lambda path: path.name):

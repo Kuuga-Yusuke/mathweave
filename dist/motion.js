@@ -13,7 +13,7 @@ function endMotionTag(delay=1220){
   requestDraw()
 }
 function beginTag(key,p,selection,control=''){
-  if(modal.open||pinch!==null||inNewton()||answerOpen())return;
+  if(modal.open||pinch!==null||inLH()||inNewton()||answerOpen())return;
   const preview=!control&&S.type==='plot'&&S.tool==='adjust'&&!key.startsWith('tan:')&&!S.curves[S.selected]?.ghost&&prefs.dragPreview!==false;
   if(!dragDisplay()&&!preview)return;
   let before=null;

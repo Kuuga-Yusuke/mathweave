@@ -1,6 +1,15 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),vm=require('node:vm');
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8').replace(/\r\n/g,'\n');
+// Keep both opening dedications verbatim, including the attribution and its spacing.
+for(const [file,expected] of [
+ ['README.md','332cda75c9be3fa848d43351d1f2ffa4737d4e252f4b02f176b6cf80383ea9ef'],
+ ['README.en.md','37fe1762e249ea1ac5eb1e662bfb4331baacfc2916b793e94ec215ad66578f4a']
+]){
+ const dedication=read(file).match(/^> [\s\S]*?(?=\n\n[^>])/m)?.[0];
+ assert.ok(dedication,file+' opening dedication missing');
+ assert.equal(require('node:crypto').createHash('sha256').update(dedication).digest('hex'),expected,file+' opening dedication changed')
+}
 const app=read('数境-数学实验室.html'),sheet=read('数境-LaTeX试绘卡.html'),index=read('dist/index.html');
 const scripts=Array.from(index.matchAll(/<script src="([^"]+)"><\/script>/g),m=>m[1]);
 assert.equal(scripts.length,new Set(scripts).size);
