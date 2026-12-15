@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="application-name" content="数境 · MathWeave 1.6">
+<meta name="theme-color" content="#ffffff">
+<title>数境 · 数学可视化实验室</title>
+<meta name="description" content="从正弦曲线到傅里叶变换，用手上的图像探索数学。支持 LaTeX、点选调参、极坐标、参数方程、动态几何、三维曲面与复变函数。">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/katex.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <button id="brand" data-act="modules" title="学习地图" aria-label="数境 · 学习地图"><img src="logo.svg" width="41" height="41" alt=""><strong>数境</strong></button>
+  <button id="switcher" data-act="modules"></button>
+  <nav aria-label="数学模块" id="nav"></nav>
+  <div class="endnav">
+    <button class="lang-switch" data-no-i18n data-act="language" title="Switch to English">EN</button>
+    <button data-act="examples" class="examples-button" title="按学习阶段浏览示例"><i data-icon="book-open"></i><span>示例库</span></button>
+    <button data-act="exams" class="exams-button" title="历年真题与分步推导" aria-label="历年真题"><i data-icon="notebook-pen"></i><span>真题</span></button>
+    <button data-act="export" class="primary export-button"><i data-icon="download"></i><span>导出</span><i data-icon="chevron-down" data-size="15"></i></button>
+  </div>
+</header>
+<main>
+  <aside id="side">
+    <div id="handle" data-act="fold" role="button" tabindex="0" aria-label="调整面板高度"><span></span></div>
+    <div class="panel-head"><h1 id="panel-title"></h1>
+      <div class="row"><span id="quickOrigin"></span><button class="icon-only" data-act="undo" title="撤销  Ctrl+Z" aria-label="撤销"><i data-icon="undo-2"></i></button><button class="icon-only" data-act="redo" title="重做  Ctrl+Y" aria-label="重做"><i data-icon="redo-2"></i></button><span class="rule"></span><button class="icon-only" data-act="fold" title="收起或展开面板" aria-label="收起或展开面板"><i data-icon="panel-left-close"></i></button></div>
+    </div>
+    <div id="scroll"><div id="controls"></div><div id="readout"></div><div id="guide"></div></div>
+  </aside>
+  <section id="stage" aria-label="可交互的绘图区域">
+    <canvas id="graph" tabindex="0" aria-label="绘图画布。滚轮缩放，方向键平移，按 0 复位。"></canvas>
+    <div id="tools"></div><div id="topright"></div>
+    <div id="hud"></div><div id="corner"></div><div id="coord"></div>
+    <div id="snapBadge" role="status" hidden></div>
+    <div id="dragMath" role="status" aria-live="off"></div><div id="float"></div><div id="bottom"></div>
+    <div id="walkDock"></div>
+    <div id="notice" role="status" aria-live="polite"></div>
+  </section>
+</main>
+<div id="popup" hidden></div>
+<dialog id="modal"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="openFile" hidden accept=".json,application/json">
+<script src="vendor/lucide.min.js"></script>
+<script src="vendor/katex.min.js"></script>
+<script src="vendor/complex.min.js"></script>
+<script src="language.js"></script>
+<script src="pieces.js"></script>
+<script src="math.js"></script>
+<script src="examples.js"></script>
+<script src="ui.js"></script>
+<script src="graph.js"></script>
+<script src="smart.js"></script>
+<script src="landmarks.js"></script>
+<script src="snap.js"></script>
+<script src="plot.js"></script>
+<script src="conics.js"></script>
+<script src="series.js"></script>
+<script src="geoProbe.js"></script>
+<script src="calculus.js"></script>
+<script src="contours.js"></script>
+<script src="surface16.js"></script>
+<script src="space.js"></script>
+<script src="other.js"></script>
+<script src="kit.js"></script>
+<script src="coordinates.js"></script>
+<script src="locus.js"></script>
+<script src="exams.js"></script>
+<script src="reason.js"></script>
+<script src="year2026.js"></script>
+<script src="coordinateLessons.js"></script>
+<script src="cards.js"></script>
+<script src="accumulation.js"></script>
+<script src="domains.js"></script>
+<script src="fieldIntegrals.js"></script>
+<script src="fieldView.js"></script>
+<script src="integralMap.js"></script>
+<script src="solutions.js"></script>
+<script src="figures.js"></script>
+<script src="motion.js"></script>
+<script src="lessons.en.js"></script>
+<script src="interface.en.js"></script>
+<script src="moreCards.js"></script>
+<script src="checkmark.js"></script>
+<script src="demo15.js"></script>
+<script src="locales.js"></script>
+<script src="atlas.js"></script>
+<script src="chalk.js"></script>
+<script src="walk.js"></script>
+<script src="board.js"></script>
+<script src="board26.js"></script>
+<script src="classic26.js"></script>
+<script src="classic.js"></script>
+<script src="book18.js"></script>
+<script src="book19.js"></script>
+<script src="book20.js"></script>
+<script src="book21.js"></script>
+<script src="book22.js"></script>
+<script src="book23.js"></script>
+<script src="book24.js"></script>
+<script src="book25.js"></script>
+<script src="book26.js"></script>
+<script src="walkGradA.js"></script>
+<script src="walkGradB.js"></script>
+<script src="explore.js"></script>
+<script src="shelf.js"></script>
+<script src="guide.js"></script>
+<script src="hintsChoice.js"></script>
+<script src="hintsLong.js"></script>
+<script src="pieceEditor.js"></script>
+<script src="history.js"></script>
+<script src="controls15.js"></script>
+<script src="app.js"></script>
+</body></html>

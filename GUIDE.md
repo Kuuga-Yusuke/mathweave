@@ -1,0 +1,288 @@
+# 数境 · 数学可视化实验室
+
+**MathWeave 1.6**　[English guide](#mathweave-in-english)
+
+离线包解压后双击 **数境-数学实验室.html**。使用源码时，用浏览器打开 **dist/index.html**。公式解析、绘图、中英切换和作答均在本机完成，无需注册、安装或联网。只有主动点击「核对原题」等来源链接时才会浏览外部网站。
+
+- 右上方点 **EN** 进入英文版，点 **中文** 切回。语言偏好会保存在当前浏览器。切换时保留画布、参数、当前题目和公式输入。
+- 进入 **示例库 → LaTeX 试绘卡** 即可整组载入。也可把 **数境-LaTeX试绘卡.html** 和主网页放在同一个文件夹，保留两个文件名。独立卡片页可以搜索中英文标题、复制公式、查看参考图、记录进度，再点「载入绘图」打开主网页。
+- 练习和作品保存在当前浏览器。换设备、移动文件或清除缓存前，可先从「导出」保存 JSON 作品，再在另一台设备载入。作品文件只保存当前实验，答题历史和试绘卡进度各自独立。离线文件的存储权限和隔离方式取决于浏览器。
+- 英文题目、推导、图注和提示按同一数学条件编写，保留试卷和题号。英文为教学译文。查看原题的链接指向中文来源。
+
+## 1.6 看图与读数
+
+- **从割线到切线**　在「微积分 → 导数」中拖动橙色 Q、割线或 h 滑块，靠近 P 时会自动吸附，h 精确变为 0。两点重合时差商无定义。将它们重新拉开，比较左右两边的斜率。点画布上的「隐藏割线」可单独观察切线，再次显示会沿用上一个 h。切线是否存在要结合可导性判断。
+- **解析几何**　鼠标沿曲线或直线移动可读坐标，触屏可轻点。开启吸附后，靠近焦点、中心、顶点、圆心、交点、切点或弦中点会出现绿色提示。拖动橙色直线控制点时，可以让直线经过特殊点，也可以靠近可达的切线方向。按住 Alt 暂时解除吸附。隐藏直线会一并隐藏相应的交点提示。
+- **曲面与等高线**　「颜色＋等高线」用从靛蓝、青绿到浅金的渐变表示相对高度，各层等高线都用白色。「纯等高线」用深色线配白底。选中同一高度时线条加粗，颜色保持不变。切换到俯视，比较相同高度差下的水平间距。
+
+## 常用操作
+
+- **重复输入函数**　确认绘制过的公式会进入「历史输入」。编辑任一公式时，点右上角的「历史输入」，搜索公式内容或模块名称，然后点一条回填。在函数绘图中也可以点添加按钮旁的时钟图标。支持跨模块调用，变量不适用时可先修改。确认后才改变画布。想退出回填可点「撤回填入」。
+- **键盘回填**　在公式输入框按 Alt + ↑ 找上一条可用公式，Alt + ↓ 向最近一条移动，再按一次回到原草稿。历史搜索中用 ↑ ↓ 选择条目，按 Enter 回填，未选时默认填入第一条。Esc 返回编辑。分段公式回填后仍可逐行编辑条件。
+- **本机记录**　最近 30 条确认过的输入按时间排列，重复项移到首位。取消和未通过检查的公式不保存。点条目旁的 × 单独删除，或点「清空历史」后确认。清空不影响图上曲线、作答或已导出的作品。历史只保存输入文本和来源模块，调参后的完整状态可用导出作品保存。浏览器禁止本地存储时，仅本次打开期间可用。
+- **只恢复视角**　点画布右侧小房子「仅视角」或在画布上按 0，恢复缩放与平移，三维还会恢复朝向。公式、作图、参数和真题步数保持原样。点面板顶端「还原」会回到本例、本卡或本题的起始状态，保留答题记录。误操作可按 Ctrl+Z。
+- **特殊点吸附**　打开磁铁，选点或拖动积分边界、切点、割线点、展开点时，绿色标签会提示附近的零点、极值、视窗最值、不可导点、分段交界或断点。触屏的命中范围略宽。按住 Alt 可暂时略过，直接输入的数字保持原值。没有定义的横坐标可以用作边界，空心点不能当作函数值。
+- **分段函数**　编辑一元实函数时选「分段」，逐行输入表达式和条件，或粘贴 `-x, x<0; x^2+1, x>=0`。也可输入 `0<=x<2`、`x∈[0,2)`、`x=1`、`x!=1` 以及 LaTeX 的 `\begin{cases}...\end{cases}`。最多 12 段，按从上到下第一条符合的条件取值。可用「否则」兜底，缺少覆盖的区间留空。在「分段函数与开闭端点」拖动 a，辨别实心点和空心点。
+- **微积分**　关闭「显示割线与点 Q」保留切线，重新打开时沿用上次的 h。泰勒展开阶数可点上下箭头、按 ↑ ↓ 或直接输入 0 至 10 的整数。尝试在「分段点的左右斜率」比较两侧斜率，再用「在间断点拆分积分」把上限拖到 0。
+- **三维图像**　在「山峰的等高线」点俯视，比较「颜色」「纯等高线」「颜色＋等高线」。后两种可选疏、中、密三档，点线可读出 z 并高亮等高的各段。水平截面和网格独立控制。纯线模式收起网格，切回颜色视图时保留网格选择。常值曲面的每一点都等高，纯线模式以外框标记范围。
+
+## 最快上手
+
+| 想做的事 | 在哪里操作 | 观察什么 |
+| --- | --- | --- |
+| 一边拖一边读公式 | 点曲线或左侧彩色图标，选「调形」后拖曲线或彩点 | 公式浮签实时更新，松手约 1.2 秒后淡出。灰色虚线保留拖动前的形状，虚线连接平移前后的对应点。两项可在画布设置中分别关闭。 |
+| 看懂左加右减 | 「调形 → 仅水平」，把曲线向右拖 2 | 横坐标变大 2，对应的原横坐标要减 2，得到 `g(x)=f(x−2)`。选「仅竖直」观察整体加减。按住 Shift 可在自由拖动时临时锁定方向。 |
+| 避免误改 | 「移动」模式拖动，或点曲线旁的锁 | 拖空白处平移视图。拖动形状时，松手前按 Esc 可取消这次修改。触屏改用双指缩放也会撤回正在进行的调整。松手后可用 Ctrl+Z 撤销。 |
+| 快速作切线 | 点曲线后选「作切线」，或用「切线」工具 | 浮签给出方程、斜率与切点 T。拖 T 改变位置，点切线公式精确输入。作普通直线可用「直线」点两次，包括竖直线。 |
+| 只看圆锥曲线 | 「解析几何」顶部的眼睛按钮，或侧栏「显示直线」 | 隐藏直线时同时收起与它相关的交点、弦和控制点。重新显示后沿用之前的参数。 |
+| 观察三维物体 | 打开「三维空间」拖动空白处，再切到俯视 | 拖动旋转，Shift 或鼠标右键拖动平移，滚轮或双指缩放。点复位或按 0 恢复初始视角。 |
+| 查快捷键 | 按 ? | 在帮助窗口查看作图、参数、坐标变换和积分说明。 |
+
+### 读懂操作时的浮签
+
+- **微积分**　拖动割线上的 Q，比较割线斜率与切线斜率。拖动定积分边界可读上下限和有向积分的近似值。
+- **复变函数**　拖动 z 观察 w 的变化，同时比较色相和亮度。当输出无定义时，另选附近的点检查。
+- **工程变换**　点时域图看输入式，拖下图读谐波幅值、指定频率的有限窗傅里叶变换，或给定复频率下的有限窗拉普拉斯变换。复数值按当前的幅值、相位、实部或虚部模式显示。
+- **三维空间**　点曲面看公式。点细线或曲面小格，读当地密度、切向分量或法向分量。图中的箭头只表示方向和相对大小。
+
+## 从定积分到曲线与曲面积分
+
+在「微积分」或「三维空间」点 **积分地图**。先把圆的半径从 1 改到 2，沿圆周走的长度变成 2 倍，铺满圆盘的面积变成 4 倍。选择一种积分时，先回答两个问题。在哪儿取小块？每一小块贡献多少？
+
+| 对象 | 加起来的量 | 改变方向会怎样 | 试绘卡 |
+| --- | --- | --- | --- |
+| 区间 | 函数高度 × 有向宽度 `f(x)dx` | 对调上下限，积分变号 | 67–69 |
+| 平面区域 | 高度或面密度 × 底面小格 `f(x,y)dA` | 满足换序条件且区域相同，换序后积分不变 | 70 |
+| 曲线上的细线 | 线密度 × 弧长 `ρ ds` | 反向不变 | 71、73 |
+| 有方向的路径 | 力的切向分量 × 弧长 `F·T ds` | 反向变号 | 72、73 |
+| 薄膜 | 面密度 × 真实面元 `ρ dS` | 翻转法向不变 | 74 |
+| 有方向的曲面 | 速度的法向分量 × 真实面元 `F·n dS` | 翻转法向变号 | 75、76 |
+
+### 看懂牛顿–莱布尼茨公式
+
+1. 打开 **微积分 → 定积分 → 牛莱定理**，或试绘卡 **67**。沿上图移动 t，下图的竖线会同步移动。上图阴影是从 a 到 t 的有向面积，下图绿色箭头是原函数的高度差。两图横轴对齐，纵轴分别缩放。
+2. 让 `f(x)=2x−2`，从 0 走到 2。先在 1 停下，积分为 −1，原函数最低。走到 2 时，正负面积相消，两端高度相等，积分为 0。
+3. 拖动常数 C，上下平移原函数，比较 `F(t)−F(a)`。缩小紫色窄带，比较带内平均高度与下图割线斜率。当 f 连续，宽度趋于零时，两者都趋向 `f(t)`。
+4. 因此累计函数 `A(t)=∫ₐᵗ f(x)dx` 满足 `A′(t)=f(t)`。任意原函数 F 与 A 只差一个常数，利用 `A(a)=0` 得到 `∫ₐᵇ f(x)dx=F(b)−F(a)`。试绘卡 69 可以检验反向积分。
+
+### 同一块三角形怎样换序
+
+载入试绘卡 **70**。底面在第一象限，边界是 `2x+y=2` 和两条坐标轴，高度是 `x+y`。点击「看底面」「看切片」「堆小柱」，再拖动小图中的游标。橙线从空心端到实心端表示内层积分区间。
+
+- **X 型**固定 x，沿竖线先积 y。外层 `0≤x≤1`，内层 `0≤y≤2−2x`。
+- **Y 型**固定 y，沿横线先积 x。外层 `0≤y≤2`，内层 `0≤x≤1−y/2`。
+- **极坐标**固定 θ，沿射线先积 r。外层 `0≤θ≤π/2`，内层 `0≤r≤2/(2cosθ+sinθ)`。面积元是 `r dr dθ`，软件自动乘入 r，输入高度仍写 `x+y`。
+
+三种写法的积分都是 1。工具内置 10 个区域，已知边界支持相应换序，普通矩形可交换次序。遇到同一切片分成两段，或自定义区域未匹配到已知边界时，会保留原图并提示如何处理。自定义换序请自行核对上下限。
+
+### 同一条路，什么会变号
+
+载入卡 **73**。螺线转一圈上升 2，第一类取密度 1，路程为 `√(4π²+4)`。切换到第二类，在单位向下的恒力中，功是 −2。按「反向走」后，功变成 2，路程不变。再去「真题 → 考研数学 → 曲线积分」尝试 2025 年数学一第 14 题。点「沿抛物线看力做功」可以在有向路径与一元函数图之间往返。
+
+## 推荐的探索顺序
+
+1. 点蓝色正弦曲线，参数区显示振幅、频率系数和初相位。点相位旁的 π，选 π/2。再点橙色直线，改斜率和截距，观察两条曲线的交点。
+2. 点「调形」。上下拖振幅点，左右拖频率系数点或紫色相位点。拖动曲线本身会整体平移，拖空白处只移动视图。切回「移动」或按 Esc 结束调形。点锁图标可固定当前形状。
+3. 进入「示例库 → LaTeX 试绘卡」。试绘卡 54 至 66 专门演示调参和坐标变换。选一张卡就能载入公式与初值，用撤销返回。独立卡片页也能复制公式、勾选进度、放大参考图。将两个 HTML 放在同一个文件夹，保留原文件名，即可使用卡片的「载入绘图」链接。
+4. 在「真题 → 高考数学」里按「极坐标与参数方程」筛选，试 2020 年全国Ⅰ卷第 22 题。将角参数调到 π/4，检查四次幂轨迹与直线的交点。
+5. 大学阶段可试 2024 考研数学一第 17 题。俯视积分域、旋转观察体积、比较中点柱和与数值积分。进入工程变换后，点时域图调整原信号，点频谱图选择频率。
+
+## 怎样调节公式
+
+- 点击**图上的曲线**或左侧彩色图标切换参数。点公式编辑，点省略号复制当前数值式或含参 LaTeX。任意数值框可精确填写 `pi/2`、`-1/3` 或 `sqrt(2)` 等，按 Enter 确认。
+- 点播放键连续调节。点叠层图标显示原图的灰色虚线。点参数标题旁的回转箭头重置选中曲线。直线、抛物线、指数、对数等有各自的控制点和滑块。调整对数底数时，底数须大于零且不能为 1。
+- 展开「平移图像」。把 h 设为 2、v 设为 −1，得到 `g(x)=f(x−2)−1`。正的 h 表示向右，正的 v 表示向上。对正弦 `A sin(ωx+φ)+D`，当 ω ≠ 0 时，相位本身还产生 −φ/ω 的水平位移。φ 的单位是弧度。
+- 数字参数属于各自的曲线。新输入的显式函数与已有函数重用同名参数时，默认独立，可在面板中选择同名联动。内置示例和真题会保留教学所需的共享字母。锁定显式曲线后，字母值会冻结在当时的状态，解锁后恢复跟随。
+- 手写标准式 `(x-h)^2/a^2+(y-k)^2/b^2=1`、`(x-h)^2+(y-k)^2=r^2` 也能得到几何参数。未赋值的命名椭圆示例采用 a=4、b=2.5、中心在原点，命名圆的半径取 3。椭圆调离心率时固定当前长半轴，双曲线固定实半轴。圆和抛物线的离心率分别恒为 0、1。
+- 微积分、三维空间、复变函数、工程变换和科学计算在公式下有「参数控制」。多分量曲面与二重积分可分别选择高度函数、坐标分量或边界。勾选保留字母，可对照原来的符号结构。更改拉普拉斯信号后，原信号专属的理论值不再显示。
+
+## 试试不同坐标
+
+| 复制到绘图输入框 | 观察要点 |
+| --- | --- |
+| `2\sin(3x+\frac{\pi}{2})` | 点「调形」移动紫点。振幅为 2，周期为 2π/3，初始向左移 π/6。 |
+| `\log_{\frac{1}{2}}(x+2)` | 定义域为 x > −2。改变底数，可以观察递增与递减。 |
+| `\rho=4\cos\theta` | 乘以 r 后得到 x²+y²=4x。与半径 2、圆心 (2,0) 的圆对照。 |
+| `4\rho\cos\theta-16\rho\sin\theta+3=0` | 将极径在 x、y 轴的投影代入，得到直线。 |
+| `r=2/(1+0.6cos(q))` | 调节 e，比较椭圆、抛物线、双曲线。符号 q 代表极角。 |
+| `x=4cos(t); y=2sin(t)` | 联合调半轴，也可分别选择 x(t)、y(t) 改初相位。 |
+| `\begin{cases}x=t+1/t\\ y=t-1/t\end{cases}` | 展开范围并设为 −5 到 5。参数不得为 0，两段分别描出双曲线的两支。 |
+| `x^2+xy+2y^2=8` | 识别主轴方向，拖动「调形」中的轴端点。 |
+
+- 角度默认使用弧度。极坐标支持 θ、`\theta` 和 q。极径允许为负，此时点在极角射线的反方向。标准距离为非负数 ρ。图中方位角按象限换算到 [0, 2π)，原点的方位角不唯一。
+- 拖动 P、播放 t 或 θ，也可以拖动左下角的「对照图」。自交点可能对应多个 t，在对照图中选 t 可以准确指定经过顺序。手机默认收起对照图，可在画布工具栏打开。
+- 切换直角、极坐标和双网格只改变参照线。「看转换推导」或「消去参数」会说明使用的公式。常见直线、圆、椭圆等可以自动消元。一般形式保留参数表示。消元后的完整曲线有时比原轨迹长，须检查参数范围、分母、正负号和极点。
+- 四个坐标标签分别记忆最近的画布。坐标转换会生成一幅新图，采用转换时的参数值。之后各图可独立修改。按撤销可以返回转换前的图。
+
+## 用真题练习
+
+选择 **真题 → 高考数学 → 逐卷索引**。点年份所在的卷名可以只看这份卷，点题号直接进入题目。也可查看[逐题目录及来源](真题目录.md)。示例库展示 125 个示例，保留原来的编号以兼容旧作品。样本统计不再列入示例库的推荐列表。独立试绘卡页仍可查到全部 76 张卡。
+
+默认展示 179 道适合看图推导的全国Ⅰ卷真题，共 702 步。点「完整题库」或进入「逐卷索引」可查看基础集合、统计与概率等另外 45 道题。原来的复习记录仍可使用。
+
+### 收录范围
+
+- 2018–2025 年共 207 道独立题，765 步推导。2026 年 17 道，81 步。9 年合计 **224 道独立题，846 步推导**，每步都有对应的图形变化。48 道题还提供可以改变参数并读数的实验。
+- 2018–2020 年全国Ⅰ卷分别列出理科和文科，另列 2020 年山东新高考Ⅰ卷。2021–2026 年按当年统一Ⅰ卷收录。13 份卷共 283 个题号，略去 37 个立体几何题号，收录 246 个。文理同题合并 22 个题号，两个入口共用推导和复习进度。
+- 老全国卷取第 21 题为必考压轴，第 22、23 题均为选考。2018–2020 年文理卷的极坐标与参数方程各年同题，六个题号对应三组演示。新高考按最后一道题标记压轴。共 13 道压轴题、35 道圆锥曲线题，专题之间有交叉。
+- 题干按原条件重述，配图重绘，解析、提示与英文译文按教学需要编写。每题可点「核对原题」。公开整理版本有差异，特别是 2026 年第 9、11、12、13、18 题，本版采用[学道真题收录的全国Ⅰ卷](https://www.xuedaozhenti.com/papers/5)的条件及选项顺序。第 18 题中 Q 在第三象限，比较的是三角形 PQR 与 PFO。遇有出入请以原卷为准。
+- 保留原有分问实验和 22 个考研练习。旧的 2020 年全国Ⅱ卷第 22 题在筛选区底部「保留旧例」中，未计入全国Ⅰ卷。主库、旧分问以及考研共 256 个练习入口，989 步演示。
+
+### 怎样分步看图
+
+1. 按年份、科类、试卷、考点和题型选择，也可以搜题号或标题。上方快捷键可单独筛出压轴题、圆锥曲线、圆锥曲线大题、极坐标与参数方程、函数大题或全部选考题。按一次已亮起的标签可取消该条件。
+   在选择题点「选项思路」中的字母，使用同一判断方法的选项合并讲解。多问解答题点「分问思路」选择对应小问。可以只看提示、展开对应推导，也可直接跳到演示起点。查看提示不会提交作答。
+2. 先看题设图，试着预判要补哪条线、应选哪个点。点「下一步」对照图形和公式，点「上一步」回看。旧版的自由探索题先点「分步看推导」。点时间条或「全部步骤」中的任一步可以直接跳转。
+3. 点「播放」让推导自动前进，点「暂停」停下来讨论。速度有 0.7、1、1.5、2 倍。末步点「重播」从头看。操作滑块时暂停，转到另一张图后使用对应的初值。
+4. 键盘焦点在画布时，左右方向键翻步，空格播放或暂停，Home 回到题设，End 到结论。有滑块时先点击画布再用翻步快捷键。缩放或平移后点「仅视角」恢复视野。
+5. 单选、多选和可计算的填空可直接核对。多选题需选齐，数值可输入 `ln(2)`、`sqrt(3)` 等写法。证明题、复杂表达式等用「写思路」记录草稿，对照参考解答自评。系统不自动批改证明过程。复习进度和作品分别保存在本机浏览器。
+6. 点「退出真题」回到先前的作品。原有的思路自测、答案图和自由作图仍可使用，2025 年考研数学一第 14 题可在答案图与力场实验间往返。
+
+### 从对勾函数到压轴题
+
+在 **示例库 → 函数绘图** 选[对勾函数与水平线](dist/index.html#checkmark)。取 `a=1`，让 `k` 从 2.5 降到 2，再降到 1.5。两个交点先合并到 (1, 2)，随后消失。改点「左支相切」看负半轴，或增大 a 观察两支的极值如何改变。
+
+点「试一试 · 2018 理科第 21 题」。这道题的字母 a 表示水平线高度，相当于刚才示例中的 k。把导数乘以正数 x 后，符号取决于 `a−(x+1/x)`。在最后一步把水平线移过 2，检查相切时原函数是否真的改变了单调性。
+
+### 推荐路线
+
+| 先观察什么 | 去哪里试 | 怎样将图形转成推导 |
+| --- | --- | --- |
+| 对勾函数与单调性 | [2018 理科第 21 题](dist/index.html#exam/h18l-21) | 对比临界值两侧，观察导数正区间何时出现。 |
+| 余弦窗口 | [2025 年第 19 题](dist/index.html#exam/h25-19) | 先看闭区间和开区间的端点，再拖动相位确认下界。 |
+| 焦点弦 | [2026 年第 18 题](dist/index.html#exam/h26-18) | 第 8 步检验面积比，第 11 步寻找夹角正切的最小值。 |
+| 上升位移 | [2026 年第 19 题](dist/index.html#exam/h26-19) | 改变起点后，在数轴上比较对应的位移集合。 |
+| 四次幂轨迹 | [2020 高考全国Ⅰ卷第 22 题](https://5135665.s21i.faiusr.com/61/ABUIABA9GAAgy8PlgAYoq_WcgwQ.pdf#page=5) | 比较一次、二次、四次幂，找出与极坐标直线的公共点。 |
+| 交点与极坐标圆 | [2020 高考全国Ⅱ卷第 22 题](https://zsb.sxfu.cn/__local/2/E7/39/95C74546E71FF43C8B67BA6ABC4_5D516178_1FECFE5.pdf?e=.pdf#page=15) | 一个参数方程对应线段，另一个对应双曲线。利用交点和极点求圆心。 |
+| 过定点的动弦 | [2024 高考新课标Ⅰ卷第 16 题](https://gaokaohub.com/q/item/255240416782221.html) | 保持 AP 不动，比较两个 B 的位置。显示垂线看三角形的高，再写出两条等距平行线。也可以勾选竖直线检验特殊情况。 |
+| 直线和三个圆 | [2026 高考全国Ⅰ卷第 11 题](dist/index.html#exam/h26-11) | 拖动橙点。连圆心到弦的中点，用勾股定理表达半弦长。检查三个圆是不是都存在两交点。 |
+| 二重积分上下界 | [2024 考研数学一第 17 题](https://www.shuatigo.com/exams/math1/years/2024/preview) | 选择「俯视积分域」，播放切片。空心点到实心点表示内层积分区间。转动图像可看截面，再把内层积分沿外层变量累加。 |
+| 极坐标下的面积元 | [2023 考研数学二第 20 题](https://www.guojiya.cn/exam/neem_math2_2023) | 切换到俯视，观察每一条射线上的内外半径。内层积分显示的数值已经计入面积元的 r。 |
+| 驻点与极值 | [2026 考研数学三第 19 题](https://www.shuatigo.com/exams/math3/years/2026/preview) | 比较两张水平切平面。考察附近的点在平面一侧还是两侧，然后用偏导数求证。 |
+
+## 交互与输入
+
+- 在顶栏点击「数境」打开学习地图。窄屏通过当前模块名称切换模块，滑动下方把手调整面板高度。
+- 用绘图面板顶部的四个标签切换直角坐标、极坐标、参数方程和隐式曲线。点公式编辑，支持常用 LaTeX 和普通输入。可以选择表达式的一部分，再用根号、分式键包裹。
+- 常用写法包括 `a sin(bx)`、`\frac{1}{2}x^2`、`\sqrt{1+x^2}`、`if(x<0,-x,x)`、`log(x,2)`、`x^2+y^2=9`。角度默认弧度制。极坐标的 θ 可写成 q。`log` 单参数与 `ln` 都表示自然对数。`sinc(t)` 按 sin(πt)/(πt) 定义，在 0 处取 1。
+- 直角坐标支持多条实函数叠加。工具「直线」点两次，「切线」点曲线，或用表达式右侧菜单精确指定横坐标。滚轮与双指捏合缩放，0 复位。三维图按住 Shift 或右键拖动可平移。
+- 「导出」可保存 PNG 或 JSON。PNG 保存当前画布，工具箱只提供作品文件。JSON 保存当前模块的作品。浏览器本地记录与复习状态不会被上传，换设备或清理缓存前请导出。
+- 真题区保留试卷年份、题号、数学条件和出处，采用题意简述及独立配套讲解。部分大题分小问练习，配套自测的选项用于辅助理解。作答核对数值或选项，证明步骤请自行对照。全国Ⅰ卷各卷的收录情况可查阅逐卷索引。
+
+## 数学与数值边界
+
+几何参数识别优先匹配标准式和常系数二次型。一般复合式提供字母、若干常数、整体缩放和平移。未自动识别的系数可在公式中改用 a、b、k 等字母。解析器用 e 表示欧拉常数，对极坐标焦点式可先输入数值离心率，再调节 e 滑块。2020 年老全国Ⅰ卷第 22 题为选考题。
+
+表达式解析采用白名单语法和语法树。支持常见初等函数、条件、比较符、阶乘及部分复函数。LaTeX 只解析数学表达式的常用子集，不执行任意宏，也没有完整计算机代数系统。
+
+- 显式图的交点、零点和极值在当前显示区间内数值查找。数值读数经过舍入，高频、重根、断点、很接近的根和超出视窗的点需放大或用代数复核。隐式曲线根据采样网格追踪，奇异点或孤立点可能遗漏。
+- 解析几何模块使用标准圆锥曲线与直线联立，另行判断退化成一次方程的情况。斜率、判别式和微积分值受浮点精度影响。
+- 导数优先用常用求导规则，必要时用差分。泰勒展开通过截断幂级数递推常见初等函数的系数，在分段点还会比较两侧系数。特殊复合形式可能无法展开。图中极限属于有限取样，不等同于证明。
+- 一重和二重积分采用复合辛普森公式。二重积分支持直角坐标的两种积分次序和极坐标的 r 因子。小柱体使用中点求和。积分图主要面向有界、分段光滑的函数，对奇异或反常积分需单独分析。
+- 牛莱定理展示连续函数的情形。能识别且通过数值检查的常见原函数会给出表达式，其余使用从 a 到 x 的累计积分作为一个原函数。动画和局部斜率用于直观解释，严谨论证需要连续性等条件。
+- 曲线积分使用一条可编辑的参数路径。曲面积分实验采用 `z=g(x,y)`，投影可选圆盘、正方形或三角形。更一般的参数曲面可在参数曲面模块单独绘制。局部箭头用于表示方向和相对大小。计算用复合辛普森求积并检查不同细分的差异。收敛性需要另行论证。
+- 三维采用正交投影和离散网格。曲面超出设置半宽 5 倍的高度会被裁去。等高线按网格边线性插值，鞍点按双线性插值分支。网格过稀时可能遗漏小范围变化。切平面使用数值偏导数，需先确认可微。复变图以色相表示主辐角、亮度表示模，复对数和平方根采用主值。
+- 傅里叶变换采用带负号的 2πνt 核和有限对称时间窗。拉普拉斯变换从 0 开始，在可调上限处截断。内置的已知信号提供理论公式和收敛域，任意输入只作有限窗数值演示。频谱、级数采用 2048 个中点样本，需注意有限窗效应和混叠。
+- 矩阵工具支持 1 至 5 阶，浮点消元用绝对主元容差。病态矩阵请额外核验。
+
+## 源码
+
+dist 下是可独立运行的完整网页。入口文件按顺序加载脚本，不依赖构建工具。
+
+| 文件 | 分工 |
+| --- | --- |
+| index.html、style.css、logo.svg | 布局、样式与标志 |
+| math.js | 表达式、公式排版转换、求根、求导、积分 |
+| pieces.js、pieceEditor.js、series.js | 分段解析、逐行输入、局部泰勒系数 |
+| landmarks.js、snap.js | 特殊点、间断分类、吸附与提示 |
+| history.js、controls15.js | 最近输入、本例还原、视角快捷操作与阶数控制 |
+| surface16.js、contours.js、demo15.js | 曲面光照、可见性、等高线与配套示例 |
+| guide.js、hintsChoice.js、hintsLong.js | 选项与分问思路、对应推导和跳转 |
+| smart.js、conics.js | 参数识别、滑块、半轴、离心率与调形 |
+| coordinates.js、coordinateLessons.js、cards.js | 转换推导、坐标真题与试绘卡 |
+| examples.js、exams.js、reason.js、year2026.js | 示例数据、真题、思路自测、解析及图形对照 |
+| checkmark.js | 对勾函数、判别式、相切预设及真题入口 |
+| atlas.js、shelf.js | 题目解析、逐卷索引、原题来源、同题合并与筛选 |
+| book18.js 至 book26.js | 按年份保存的题意、选项、步骤、公式与图层 |
+| walk.js、chalk.js | 翻步、播放、公式注解、画布图层 |
+| board.js、board26.js、explore.js | 专用作图与参数实验 |
+| classic.js、classic26.js、walkGradA.js、walkGradB.js | 原有真题与分问的分步演示 |
+| graph.js、plot.js、locus.js | 通用画布和二维交互 |
+| conics.js、geoProbe.js | 圆锥曲线、坐标读数、特殊点与切线吸附 |
+| calculus.js、space.js | 微积分与三维渲染 |
+| motion.js | 临时公式浮签与拖动对照 |
+| accumulation.js、domains.js、integralMap.js | 定积分、牛莱定理、积分域和积分地图 |
+| fieldIntegrals.js、fieldView.js、moreCards.js | 两类曲线和曲面积分、三维显示和新增卡片 |
+| solutions.js、figures.js | 原卷选项、答案、答案图和力场往返 |
+| language.js、locales.js、interface.en.js、lessons.en.js | 中英切换、界面词汇与双语教学内容 |
+| other.js、kit.js | 复变、信号和计算工具 |
+| ui.js、app.js | 输入、工具栏、历史、手势、存储和导出 |
+| vendor/ | KaTeX 0.16.22、Lucide 0.468.0、Complex.js 2.4.2 及许可证 |
+
+### 离线构建与测试
+
+1. 解压源码包，使用浏览器打开 `dist/index.html` 即可使用。所有页面脚本、字体、词库、数据和许可证均在包内。使用网页版无需安装 Node.js。
+2. 可在解压后的根目录执行 `node bundle.cjs` 和 `node makeSheet.cjs`。两个命令只用 Node.js 内置模块和随包数据，在根目录重建两个单文件网页。`new-cards.json` 含两种语言的卡片数据与预览图。
+3. 开发测试使用 Node.js 22 或更高版本、本机 Chrome 和 `playwright-core` 1.66.0。在源码根目录运行 `npm ci --ignore-scripts` 安装开发依赖。`npm test` 运行全部检查，也可按[贡献指南](CONTRIBUTING.md)分别运行四组检查。单项可用 `node tests/integrals.cjs` 等。部分测试会在 tests 下写入检查记录和截图。
+4. 修改绘图代码或卡片数据后，可执行 `npm run cards` 从离线画布刷新预览，再构建两份网页。不同浏览器版本的字体和抗锯齿可能造成参考图像的细微差异。
+
+## MathWeave in English
+
+Open **dist/index.html** in a recent browser or double-click **数境-数学实验室.html**. Click **EN** in the header. The switch then reads **中文**. Language changes preserve the graph, parameters, camera, current question and unfinished formula input. The site, its maths engine, fonts, translations and sample graphs work offline. Exam source links open external Chinese pages only when clicked.
+
+For the separate card library, keep **数境-LaTeX试绘卡.html** next to the main HTML file with both filenames unchanged. Select **EN**, search in either language, then use **Open graph**. The cards are also available directly inside the lab. Cards 1–66 retain their original numbers and 67–76 introduce the new integral experiments.
+
+### Reading a graph in 1.6
+
+- In **Calculus**, drag Q, the secant or the h slider towards P. At the snap, h is exactly zero and the difference quotient is undefined. Pull the two points apart and compare the slopes on each side. **Hide secant** leaves the tangent visible where it exists. Showing the secant again preserves h.
+- In **Geometry**, hover over a line or curve, or tap on a touch screen. A green marker identifies nearby foci, vertices, centres, points of intersection and tangency, and chord midpoints. Drag an orange line handle towards a special point or an available tangent direction. Hold Alt to bypass snapping. Hiding the line removes its intersection labels.
+- In **3D space**, choose **Both** for white contours on a surface shaded by height. **Contours** uses dark lines against a light background. Choosing a height thickens its lines without changing their colour. Compare the spacing from the top view.
+
+### Everyday controls
+
+- Open **History** in the editor. Search by expression or module, select an input and confirm to draw. **Restore draft** returns to the previous input. In the editor, Alt + ↑ and Alt + ↓ browse compatible expressions. The last 30 confirmed inputs stay in this browser. Removing an entry or clearing the list leaves the graph intact.
+- The house button or **0** resets only the view. **Reset** in the panel restores the exercise, card or example. It keeps your answers and can be undone.
+- The magnet finds nearby zeros, extrema, joins and breaks. Hold Alt to bypass it. For a piecewise function choose **Cases**, or enter `-x, x<0; x^2+1, x>=0`. The first matching branch determines the value.
+- Hide the secant and Q independently of the tangent. Step through Taylor orders 0–10 with arrows. Choose **Colour**, **Contours** or **Both** on a surface, change the density and select a contour to highlight its height.
+- The default exam list shows 179 questions. Select **Full bank** for the other 45. Open **Option hints** or **Hints by part** to preview a method or jump to the relevant step without answering.
+
+### Explore by moving one thing at a time
+
+1. Select the blue sine curve or its coloured icon. Drag a parameter slider or type an exact expression such as `pi/2`. Use the play button to animate a parameter. Click a formula to edit it. The maths keyboard accepts common LaTeX expressions such as `2\sin(3x+\frac{\pi}{2})` and `\log_{\frac{1}{2}}(x+2)`.
+2. Select **Adjust** to move the curve or its handles. A temporary label shows the current formula and a dashed outline shows the previous graph. The label fades about 1.2 seconds after you let go. Both aids can be disabled separately in the graph settings.
+3. Try **Horizontal** and drag right by 2. The point that used to have input x now has input x+2. To recover the old input in the new graph, evaluate `f(x−2)`. In **Free drag**, hold Shift to constrain the direction temporarily. Press Esc before releasing to cancel the adjustment. Starting a two-finger zoom also cancels an unfinished adjustment.
+4. Choose **Pan** to move the view. Lock a curve to preserve its shape. For a tangent, select the curve and use its tangent action, then drag T or edit the tangent point. For a line, click two points. In Geometry, use the eye button to hide or restore the line and its intersections.
+5. In 3D, drag to rotate, Shift-drag or right-drag to pan and use the wheel or pinch to zoom. Press **0** to reset the view. The slice inset in a double integral can be dragged without turning the camera.
+6. For polar and parametric graphs, try `\rho=4\cos\theta` and `x=4cos(t); y=2sin(t)`. Use radians. A negative radius reverses the ray. At the origin the polar angle is undetermined. Eliminating a parameter may extend a curve beyond the range actually traced.
+
+### Read the temporary labels
+
+Drag Q in the derivative experiment to compare the secant and tangent slopes. Move an integration limit to see the signed integral. In the complex plane, the label pairs z with its image w. On the transforms screen, click the time plot for the input formula or drag the spectrum for a harmonic or finite-window transform value. Pick a point on a wire or a patch on a surface to inspect the density or the component that contributes to the integral.
+
+### What does an integral add up?
+
+Start in **Calculus** or **3D space** and open the integral guide. Double the radius of a circle. Its circumference doubles and its area quadruples. This tells you why choosing the object of integration matters.
+
+| Experiment | What to try | What to notice |
+| --- | --- | --- |
+| 67–69. Fundamental theorem | Scrub the same vertical marker in either chart. Change the constant C and narrow the purple strip. | The slope below equals the height above. For continuous f, the change in any antiderivative is the signed integral. The two charts share their horizontal scale and can have different vertical scales. |
+| 70. Double integral | Use vertical slices, horizontal slices and polar rays on the same triangle. | Each strip changes, but the total of `x+y` is 1. The polar area factor r is included automatically. |
+| 71–73. Line integrals | On the helix, compare a density of 1 with a downward unit force. Reverse the path. | Length is `√(4π²+4)` in either direction. Work changes from −2 to 2 because the tangential component reverses. |
+| 74–76. Surface integrals | Compare area and flux, then flip the normal. | An area element has no sign. The normal component of a vector field changes sign. A nonzero field can have zero net flux. |
+
+### Explore an exam problem
+
+Open **Exams → By paper** for 2018–2026 National I. The 13 papers include both streams of the earlier exams and the 2020 Shandong paper. Of 283 numbered questions, 37 on solid geometry are omitted. Merging identical questions across the two streams leaves 224 distinct tasks with 846 illustrated steps. In 48 tasks, sliders also let you test a parameter. The [index](真题目录.md) links to every question and to the source papers. Prompts are paraphrased and the translations, diagrams and solutions are teaching materials. The earlier 2020 II example and 22 postgraduate exercises are kept separately.
+
+Choose **Next**, **Prev** or **Play**. Older interactive exercises offer **Walk through the solution**. Select a marker or open **All steps** to jump. With focus on the canvas, use the arrow keys and space bar. Home returns to the givens and End jumps to the conclusion. Written proofs are self-assessed against the solution. Leaving an exam restores the previous experiment.
+
+Try the [checkmark example](dist/index.html#en/checkmark). Fix a = 1 and move the level k through 2. Follow its link to 2018 Science question 21. In the final step of that problem the horizontal level is called a. Compare the signs of the derivative on both sides of the point of contact.
+
+### Local data and limits
+
+- Use Export to save a graph as PNG or a project as JSON. Quiz records and card progress stay in browser storage. Moving a file or clearing browser data may affect access to local records. Switching languages uses the same records.
+- Formula input supports a subset of LaTeX and elementary functions. Use brackets to specify arguments, radians for angles and `log(x,2)` for base 2. Both `ln(x)` and `log(x)` denote the natural logarithm.
+- Numerical results are approximate. Narrow features, oscillations, multiple roots, singularities and improper integrals need independent checks. An answer graph illustrates the reasoning. A proof or written solution still requires the indicated argument.
+- The double integral tool changes order automatically for supported regions and rectangles. Other regions can require splitting or manual bounds. The surface integral lab accepts graphs `z=g(x,y)` over its listed projections. The separate parametric surface plotter handles more general shapes.
+- Fourier and Laplace transforms use finite windows. Inspect the theoretical convergence conditions when supplied. A finite sample alone cannot establish convergence.
+- The source archive includes all scripts, library licences and sample previews. Run `node bundle.cjs` and `node makeSheet.cjs` for a local rebuild using the included data. Browser tests need Node.js 22 or later, Chrome and `playwright-core` 1.66.0. Run `npm ci --ignore-scripts` and `npm test` for the complete suite. See [Contributing](CONTRIBUTING.md) to run one of the four suites. Use `npm run cards` to refresh the preview data from the live canvas.

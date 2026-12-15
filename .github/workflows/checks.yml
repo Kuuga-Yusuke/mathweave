@@ -1,0 +1,47 @@
+name: MathWeave
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: ${{ matrix.title }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: build
+            title: Offline build and formula cards
+          - suite: math
+            title: Mathematics and rendering
+          - suite: interaction
+            title: Interaction and accessibility
+          - suite: lessons
+            title: Exam walkthroughs and translations
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check Chrome and install Chinese fonts if needed
+        run: |
+          google-chrome --version
+          if [ -z "$(fc-list :lang=zh)" ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          fi
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run test:${{ matrix.suite }}
+      - name: Verify the downloadable ZIP and its local links
+        if: matrix.suite == 'build'
+        run: python3 scripts/package.py

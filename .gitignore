@@ -1,0 +1,17 @@
+# Installed tools and runtime files
+/node_modules/
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+*.tmp
+# Generated offline builds and test output
+/数境-数学实验室.html
+/数境-LaTeX试绘卡.html
+/MathWeave-offline.zip
+/tests/*.json
+/tests/*.png
+/tests/*.txt
+/test-results/
+/playwright-report/

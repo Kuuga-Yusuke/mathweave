@@ -1,0 +1,27 @@
+{
+  "name": "mathweave",
+  "version": "1.6.0",
+  "private": true,
+  "description": "数境 · MathWeave — an offline bilingual mathematics lab for teachers and students",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kuuga-Yusuke/mathweave.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "bundle": "node bundle.cjs",
+    "build": "node bundle.cjs && node makeSheet.cjs",
+    "cards": "node bundle.cjs && node tests/cardflow.cjs dist/index.html new-cards.json && node makeSheet.cjs",
+    "test": "node scripts/check.cjs",
+    "test:build": "node scripts/check.cjs build",
+    "test:math": "node scripts/check.cjs math",
+    "test:interaction": "node scripts/check.cjs interaction",
+    "test:lessons": "node scripts/check.cjs lessons"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  }
+}

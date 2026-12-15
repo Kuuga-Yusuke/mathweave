@@ -1,0 +1,93 @@
+'use strict';
+const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),path=require('node:path'),assert=require('node:assert/strict');
+(async()=>{
+ const b=await chromium.launch({channel:'chrome',headless:true}),errors=[],network=[];
+ const url=pathToFileURL(process.argv[2]?path.resolve(process.argv[2]):__dirname+'/../dist/index.html').href;
+ try{
+ for(const [width,height] of [[1370,842],[320,742]]){
+  const p=await b.newPage({viewport:{width,height},isMobile:width<760,hasTouch:width<760,offline:true});
+  p.on('pageerror',e=>{errors.push(e.stack);console.error(e.stack)});p.on('request',r=>{if(r.url().startsWith('http'))network.push(r.url())});
+  p.setDefaultTimeout(4500);await p.goto(url);await p.evaluate(()=>document.fonts.ready);
+  const E=s=>p.evaluate(s),btn=name=>p.locator('[data-act="'+name+'"]:visible').first(),hit=name=>btn(name).click(),input=p.locator('#formula-entry'),recentBtn=p.locator('#recentToggle');
+  const f=async t=>{await input.fill(t);await hit('commit');await p.waitForTimeout(60)};
+  await E('openModule("plot",pieceIndex);redraw()');
+  await hit('new');await recentBtn.click();assert.equal(await E('recentOpen()&&recentInputs.length===0'),true);
+  await p.keyboard.press('Escape');assert.ok(await E('modal.open&&!recentOpen()'));
+  await input.fill('sqrt(');assert.ok(await btn('commit').isDisabled());
+  await hit('close');await hit('new');await input.fill('x^2 - 1');await hit('close');
+  assert.equal(await E('recentInputs.length'),0);
+  await hit('new');await f('x^2 - 1');
+  assert.deepEqual(await E('recentInputs.map(v=>v.text)'),['x^2 - 1']);
+  await hit('edit:curves.1.raw');await f('x^2-1');
+  assert.deepEqual(await E('recentInputs.map(v=>v.text)'),['x^2-1']);
+  await hit('edit:curves.1.raw');await f('a*sin(2x)');
+  await hit('edit:curves.1.raw');await f('x+1, x<1\nx^2, x>=1');
+  assert.equal(await E('recentInputs.length'),3);
+  await hit('newFromRecent');
+  const search=p.locator('#historySearch');
+  await search.fill('x² - 1');assert.equal(await p.locator('.use-recent').count(),1);
+  await search.fill('x ≥ 1');assert.equal(await p.locator('.use-recent').count(),1);
+  await search.fill('x');
+  await search.press('ArrowUp');assert.equal(await search.getAttribute('aria-activedescendant'),'recall-2');
+  await search.press('ArrowDown');assert.equal(await search.getAttribute('aria-activedescendant'),'recall-0');
+  await search.press('ArrowDown');await search.press('Enter');assert.equal(await input.inputValue(),'a*sin(2x)');
+  await hit('revertRecall');assert.equal(await input.inputValue(),'');
+  await recentBtn.click();
+  await p.locator('#historySearch').fill('sin');assert.equal(await p.locator('.use-recent').count(),1);
+  await p.locator('#historySearch').press('Enter');assert.equal(await input.inputValue(),'a*sin(2x)');
+  assert.equal(await E('S.curves.length'),2);
+  await input.fill('cos(4x)+2');
+  await hit('revertRecall');assert.equal(await input.inputValue(),'');
+  await input.fill('cos(4x)+2');
+  await input.press('Alt+ArrowUp');assert.deepEqual(await E('readPieceInputs()'),[['x+1','x<1'],['x^2','x>=1']]);
+  await p.keyboard.press('Alt+ArrowUp');assert.equal(await input.inputValue(),'a*sin(2x)');
+  await p.keyboard.press('Alt+ArrowDown');assert.ok(await E('editSpec.rows'));
+  await p.keyboard.press('Alt+ArrowDown');assert.equal(await input.inputValue(),'cos(4x)+2');
+  await recentBtn.click();await p.locator('#historySearch').fill('');
+  await hit('recall:0');await p.locator('dialog [data-act=language]').click();
+  assert.deepEqual(await E('readPieceInputs()'),[['x+1','x<1'],['x^2','x>=1']]);
+  await hit('revertRecall');assert.equal(await input.inputValue(),'cos(4x)+2');
+  await hit('close');
+  await hit('edit:curves.0.raw');await hit('pieceAppend');assert.ok(await btn('commit').isDisabled());
+  const draft=await E('readPieceInputs()');await recentBtn.click();await hit('recall:2');
+  assert.equal(await input.inputValue(),'x^2-1');await hit('revertRecall');assert.deepEqual(await E('readPieceInputs()'),draft);
+  await hit('close');await p.reload();await p.evaluate(()=>document.fonts.ready);
+  assert.equal(await E('recentInputs.length'),3);
+  await E('openModule("calc",0)');await hit('edit:raw');await recentBtn.click();await p.locator('#historySearch').fill('x^2');
+  await p.locator('dialog [data-act=language]').click();assert.deepEqual(await E('[recentOpen(),$("historySearch").value,$$(".use-recent").length]'),[true,'x^2',2]);
+  await hit('recall:0');await hit('commit');await p.waitForTimeout(80);
+  assert.deepEqual(await E('[compiled.f(-1),compiled.f(1),compiled.f(3),recentInputs.length]'),[0,1,9,3]);
+  await hit('edit:raw');await recentBtn.click();await hit('forget:1');assert.equal(await E('recentInputs.length'),2);
+  await hit('clearRecent');await hit('keepRecent');assert.equal(await E('recentInputs.length'),2);
+  await hit('clearRecent');await hit('eraseRecents');
+  assert.deepEqual(await E('[recentInputs.length,localStorage.getItem(recentKey),compiled.f(3)]'),[0,null,9]);
+  await hit('close');
+  await E('openModule("plot",pieceIndex);actions.new()');await f('x=3cos(t); y=2sin(t)');
+  assert.equal(await E('S.type'),'param2');await E('openModule("plot",pieceIndex);actions.newFromRecent()');
+  await hit('recall:0');assert.equal(await input.inputValue(),'x=3cos(t); y=2sin(t)');await hit('commit');
+  assert.deepEqual(await E('[S.type,S.X,S.Y,recentInputs.length]'),['param2','3cos(t)','2sin(t)',1]);
+  await E('openModule("space",0);actions.edit("raw")');await f('x^2+y^2');
+  await E('openModule("calc",0);actions.edit("raw");toggleRecents(true)');await hit('recall:0');
+  assert.ok(await btn('commit').isDisabled());await hit('close');
+  assert.deepEqual(await E('(()=>{for(let i=1;i<=38;i++)rememberInput("x+"+i,"plot");return [recentInputs.length,recentInputs.at(-1).text,recentInputs[0].text,JSON.stringify(pack()).includes("x+37")]})()'),[30,'x+9','x+38',false]);
+  await E('localStorage.setItem(recentKey,JSON.stringify([null,{}, {text:"x",mod:"__proto__"}, {text:"x+1",mod:"plot"}]));readRecents()');
+  assert.deepEqual(await E('recentInputs.map(r=>r.text)'),['x+1']);
+  await E('localStorage.setItem(recentKey,"invalid JSON");readRecents();actions.edit("raw");toggleRecents(true)');
+  assert.ok(await E('document.documentElement.scrollWidth<=innerWidth+2&&modal.scrollWidth<=modal.clientWidth+2'));
+  assert.deepEqual(errors,[]);await p.close();
+  console.log('History, draft restoration, search, recall, keyboard, language switch, clearing and offline reload',width,'OK')
+ }
+ const blocked=await b.newPage({offline:true,viewport:{width:1080,height:730}});
+ blocked.on('pageerror',err=>errors.push(err.stack));blocked.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url())});
+ await blocked.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Unavailable','SecurityError')}}));
+ await blocked.goto(url);
+ await blocked.evaluate('openModule("plot",0);actions.new()');
+ await blocked.fill('#formula-entry','cos(x)+3');await blocked.locator('[data-act=commit]').click();await blocked.waitForTimeout(85);
+ assert.ok(await blocked.evaluate('recentInputs.length===1&&!recentLocal'));
+ await blocked.locator('#quickRecent').click();assert.ok(await blocked.evaluate('$("recentNote").innerText.includes("本次")'));
+ await blocked.locator('.use-recent').first().click();assert.equal(await blocked.inputValue('#formula-entry'),'cos(x)+3');
+ await blocked.reload();assert.equal(await blocked.evaluate('recentInputs.length'),0);await blocked.close();
+ console.log('In-memory history with storage blocked OK');
+ assert.deepEqual(network,[]);assert.deepEqual(errors,[])
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})
