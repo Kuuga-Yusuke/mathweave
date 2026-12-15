@@ -13,7 +13,7 @@
 
 ### 从题干开始
 
-离线包的 `boards` 文件夹有三份现成的课堂画板。点 **导出 → 打开作品文件**，可载入[含参圆](boards/circle-family.json)、[弦和弧的中点](boards/chord.json)或[直线夹角与倾角](boards/angles.json)。
+离线包的 `boards` 文件夹有四份现成的课堂画板。点 **导出 → 打开作品文件**，可载入[含参圆](boards/circle-family.json)、[弦和弧的中点](boards/chord.json)、[直线夹角与倾角](boards/angles.json)或[四类标注与精确弦长](boards/labels.json)。
 
 1. 点 **输入方程**。可以粘贴普通数学写法或 LaTeX，写等式两边，也可以只写等于零的左边。**Shift + Enter** 换行，最多一次 12 条。**添加并绘制** 会保留画板上的其他图形，**单独绘制** 会替换当前画板，按撤销可恢复。每张画板最多 48 个对象。
 2. 试着输入 `x²+y²+2ax−4ay−10a=0`。拖动 a，或点播放。配方得到 `(x+a)²+(y−2a)²=5a²+10a`。圆心为 `(−a, 2a)`，半径平方必须大于零。在 −2 和 0 处各退化为一点，两者之间无实点。一个自由字母且半径平方可展开为至多二次多项式时，面板可给出临界值和范围。
@@ -36,6 +36,7 @@
 - **画直线** 可以点两次，也可以按住拖动。按 Esc 放弃第一点。点 **调直线** 后拖动控制点。靠近普通曲线、直线时轻吸附，特殊点和相切方向优先。按住 Alt 临时绕开吸附。磁铁关闭全部吸附。**绘图调整** 中也可单独关掉轻吸附。
 - **量角器** 里选择两条直线或坐标轴，也可点 **点选两线** 再依次点图。垂直时显示 90°，平行或重合时夹角为 0°。点 **看补角** 比较另一个角。倾角从 x 轴正向逆时针量起，在 0° 到 180° 之间，包含 0°，不包含 180°。
 - **只看弦** 适用于直线与圆或椭圆有两个交点的情形。多条线时在侧栏下方选择要研究的曲线与直线。点 **定位中点 M** 可把弦中点移到视野中央，缩放不变。仅圆还可以定位、吸附两段弧的中点 D、E。割线过圆心时，两段都是半圆。点 **恢复直线延长部分** 即可看整条直线。
+- 开启 **优先显示精确坐标** 后，能从方程推出简单根式或分数时，弦长也采用精确值。例如给 `x²+y²=9` 和 `y=1.5` 作图，图上可读到 `3√3`，侧栏的 **位置关系** 同时给出近似值。拖动、播放和一般数值计算时保留小数。
 - **圆的定理** 优先用所选圆和它的弦。没有圆时使用临时演示圆。可切换垂径定理、直径与直角、圆周角定理、等弦与等弧、半径与切线、切线长定理。拖动彩色点或播放位置角，观察对应的弦、弧和角。圆周角所对的弧不经过角的顶点。**返回画板** 会恢复原作图和视角。
 - 图形太远时点画板标题旁的 **适应画板图形**。点小房子恢复示例视角。图上标注会避让其他文字和控制点，密集时请放大或在侧栏读数。
 - 直线和标准圆锥曲线直接求交，普通隐式曲线按当前视窗数值求交。相切、奇点、过细的分支与接近重合的曲线需要放大复核。重合线没有离散交点列表。数值作图提供观察，证明仍需核对代数条件。
@@ -297,7 +298,7 @@ For the separate card library, keep **数境-LaTeX试绘卡.html** next to the m
 
 ### Geometry board in 1.8
 
-The offline ZIP includes three classroom boards. Choose **Export → Open project** and pick [a circle family](boards/circle-family.json), [chord and arc midpoints](boards/chord.json) or [line angles](boards/angles.json) from the `boards` folder.
+The offline ZIP includes four classroom boards. Choose **Export → Open project** and pick [a circle family](boards/circle-family.json), [chord and arc midpoints](boards/chord.json), [line angles](boards/angles.json) or [labels and exact chord length](boards/labels.json) from the `boards` folder.
 
 Choose **Equation** and enter an equality in plain maths or LaTeX. A single expression is set equal to zero. Use **Shift + Enter** for a new line, up to 12 equations per entry. Add them to the existing board, or choose **Draw alone** and use Undo to get the old board back. A board holds up to 48 objects.
 
@@ -320,6 +321,7 @@ Pick an object in the list or on the canvas. Tap again at an overlap to cycle th
 - **Draw line** accepts two taps or a drag. Esc cancels an unfinished line. Choose **Move line** to drag its handles. Key points and tangent directions take priority over the gentler snap to a curve or line. Hold Alt to bypass snapping or use the magnet to turn it off. The gentle snap has a separate switch in **Style**.
 - Choose two lines in **Protractor**, or choose an axis. **Pick lines** lets you select them on the canvas. Compare the smaller angle with its supplement. Inclination runs anticlockwise from the positive x-axis, from 0° inclusive to 180° exclusive.
 - Choose a circle or ellipse and a secant. **Chord only** hides both extensions. Locate the midpoint M without changing the zoom. Circles also have two arc midpoints D and E. When the chord is a diameter, each arc is a semicircle.
+- **Prefer exact coordinates** also applies to chord lengths. For example, plot `x²+y²=9` and `y=1.5` to see `3√3` on the graph and a decimal approximation under **Relative position**. Moving points and lengths without a verified simple form use decimals.
 - **Circle lab** starts from the chosen circle and secant, or a temporary circle. Try a perpendicular diameter, Thales’ theorem, inscribed angles, equal chords, the radius and tangent, or equal tangent lengths. Drag a point or animate a position angle. **Return to board** restores your objects and view.
 - Use **Fit objects** to frame the construction. Crowded labels may move or make way for handles. Zoom in or read the panel. General implicit curves use numerical intersections in the current window. Very small branches, singularities and near tangencies need checking. Coincident lines have no list of isolated crossings.
 

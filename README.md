@@ -26,7 +26,7 @@
 
 ## 输入题干，看看什么时候能画出圆
 
-离线包的 `boards` 文件夹有三份现成的课堂画板。点 **导出 → 打开作品文件**，可载入[含参圆](boards/circle-family.json)、[弦和弧的中点](boards/chord.json)或[直线夹角与倾角](boards/angles.json)。
+离线包的 `boards` 文件夹有四份现成的课堂画板。点 **导出 → 打开作品文件**，可载入[含参圆](boards/circle-family.json)、[弦和弧的中点](boards/chord.json)、[直线夹角与倾角](boards/angles.json)或[四类标注与精确弦长](boards/labels.json)。
 
 在 **解析几何 → 输入方程** 粘贴 `x²+y²+2ax−4ay−10a=0`，点 **单独绘制**。也可以直接点输入框下的 **含参圆**。
 

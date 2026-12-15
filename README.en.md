@@ -28,7 +28,7 @@ Unzip the folder, open **数境-数学实验室.html** in a browser and choose *
 
 ## When does an equation describe a circle?
 
-The offline ZIP includes three classroom boards. Choose **Export → Open project** and pick [a circle family](boards/circle-family.json), [chord and arc midpoints](boards/chord.json) or [line angles](boards/angles.json) from the `boards` folder.
+The offline ZIP includes four classroom boards. Choose **Export → Open project** and pick [a circle family](boards/circle-family.json), [chord and arc midpoints](boards/chord.json), [line angles](boards/angles.json) or [labels and exact chord length](boards/labels.json) from the `boards` folder.
 
 Open **Geometry → Equation**. Paste `x²+y²+2ax−4ay−10a=0` or choose **Circle family**, then select **Draw alone**.
 

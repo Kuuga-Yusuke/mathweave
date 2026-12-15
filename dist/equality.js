@@ -319,7 +319,30 @@ const schoolNumbers=(()=>{
   if(simple(u))return ' = '+text(u);
   return decimalMeasure(q[key]-offset,digits)
  }
- return {pair,text,value,measure}
+ // Solve the secant with exact coefficients. Two rounded coordinates
+ // or a decimal approximation of the length are never used as inputs.
+ const lengths=new WeakMap();
+ function chord(p){
+  if(!p?.length||!p.cut||!p.a.tree||!p.b.line||prefs.exact===false||
+     drag?.moved||anim||rangeFinger!=null||drawingOverlay())return;
+  if(lengths.has(p))return lengths.get(p);
+  let result;
+  try{
+   const points=[];
+   intersect(p.a.tree,p.b.line,(x,y)=>{if(x&&y)points.push({x,y})});
+   if(points.length===2){
+    const [a,b]=points;
+    const check=(u,q)=>matches(u.x,q.x)&&matches(u.y,q.y);
+    const [c,d]=p.hits;
+    if(check(a,c)&&check(b,d)||check(a,d)&&check(b,c)){
+     const len=root(sum(sq(sub(a.x,b.x)),sq(sub(a.y,b.y))));
+     if(simple(len)&&useful(len)&&matches(len,p.length))result=text(len)
+    }
+   }
+  }catch{ /* The decimal is still available outside this number field. */ }
+  lengths.set(p,result);return result
+ }
+ return {pair,text,value,measure,chord}
 })();
 function decimalMeasure(value,digits){
  const rounded=pretty(value,digits);

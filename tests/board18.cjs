@@ -9,12 +9,14 @@ const url=pathToFileURL(process.argv[2]?path.resolve(process.argv[2]):__dirname+
   const bugs=[];
   tab.on('pageerror',e=>bugs.push(e.stack));tab.on('request',r=>{if(/^https?:/.test(r.url()))bugs.push(r.url())});
   await tab.goto(url);
-  const boards=['circle-family','chord','angles'].map(k=>require('../boards/'+k+'.json'));
+  const boards=['circle-family','chord','angles','labels'].map(k=>require('../boards/'+k+'.json'));
   const saved=await tab.evaluate(list=>list.map(v=>{
    S=validateProject(v);render(true);
    return [gbCurrent()?.symbolic?.name||null,gbPairFor(gbShape(),gbRuler())?.length??null,gbAngle()?.angle??null]
   }),boards);
-  assert.deepEqual(saved,[['a',null,null],[null,8,null],[null,null,45]]);
+  assert.deepEqual(saved.slice(0,3),[['a',null,null],[null,8,null],[null,null,45]]);
+  const [parameter,chordLength,angle]=saved[3];
+  assert.ok(parameter===null&&Math.abs(chordLength-3*Math.sqrt(3))<1e-10&&angle===90);
   const total=await tab.evaluate(()=>{
    let count=0;
    function ok(test,message){if(!test)throw Error(message);count++}
@@ -139,6 +141,20 @@ const url=pathToFileURL(process.argv[2]?path.resolve(process.argv[2]):__dirname+
      near(gbPairFor(disc,secant).length,3*Math.sqrt(3));near(gbAngle().angle,90)
     }
    }finally{g.fillText=drawText}
+   const length=(curve,line)=>{
+    const [c,l]=board(curve,line);
+    return schoolNumbers.chord(gbPairFor(c,l))
+   };
+   ok(length('x²+y²=9','y=1.5')==='3√3','exact horizontal chord');
+   ok(document.querySelector('.gb-chord strong')?.textContent.includes('3√3')&&
+      document.getElementById('readout').textContent.includes('3√3 ≈'),'exact reading and approximation');
+   prefs.exact=false;redraw();
+   ok(!schoolNumbers.chord(gbPairFor(gbShape(),gbRuler()))&&!document.querySelector('.gb-chord strong').textContent.includes('√'),'decimal only');
+   prefs.exact=true;redraw();
+   ok(length('x²+y²=9','x=-1.5')==='3√3','exact vertical chord');
+   ok(length('x²+y²=9','y=x+1')==='√34','exact oblique chord');
+   ok(length('x²/25+y²/9=1','y=1')==='20√2/3','exact ellipse chord');
+   ok(!length('x²+y²=9','y=1.50000000002'),'nearby decimal must not acquire a radical');
    const [e,f]=board('x²/25+y²/9=1','y=1');
    ok(!gbPairFor(e,f).arcs,'ellipse has no circle-only mid-arcs');
    const [j,k]=board('y=-x','x=2');

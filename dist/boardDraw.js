@@ -169,7 +169,7 @@ function gbDraw(){
  for(const n of scene.nodes)gbMarks(n);
  if(S.board.chordLabels)for(const p of scene.pairs){
   if(p.length&&(p===pair||p.b.item.clipTo===p.a.id)){
-   const m=p.mid;gbMarkMidpoint(m,p.b.item.color,p.length)
+   gbMarkMidpoint(p)
   }
  }
  if(S.board.equations)for(const n of scene.nodes)gbEquationTag(n);
@@ -178,8 +178,9 @@ function gbDraw(){
  setCursor(target?'move':['draw','tangent','measure'].includes(S.tool)?'crosshair':'grab');
  gbSyncPanel();gbReadout()
 }
-function gbMarkMidpoint(p,color,length){
+function gbMarkMidpoint(pair){
+ const p=pair.mid,color=pair.b.item.color,length=schoolNumbers.chord(pair)||pretty(pair.length,4);
  const X=G.x(p.x),Y=G.y(p.y);
  circ(X,Y,4.3,color,'#fff',1.8);
- chip(X,Y,L('弦长 ','Chord ')+pretty(length,4),color,'s',true)
+ chip(X,Y,L('弦长 ','Chord ')+length,color,'s',true)
 }

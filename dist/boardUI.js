@@ -110,10 +110,10 @@ function gbSyncPanel(){
 }
 function gbPairText(pair){
  if(!pair?.cut)return '';
- const {u,v,w,kind,disc,tangent}=pair.cut;
+ const {u,v,w,kind,disc,tangent}=pair.cut,exact=schoolNumbers.chord(pair);
  const poly=shortExpr(gbPolyTree({A:u,B:0,C:0,D:v,E:0,F:w})).replaceAll('x','t');
  return section(L('位置关系','Relative position'),'<b class="blue">'+tr(kind)+'</b>')+
-  (pair.length?fact(L('弦长','Chord length'),pretty(pair.length,6))+fact(L('弦中点 M','Midpoint M'),pointCanvas(pair.mid,5)):'')+
+  (pair.length?fact(L('弦长','Chord length'),(exact?exact+' ≈ ':'')+pretty(pair.length,6))+fact(L('弦中点 M','Midpoint M'),pointCanvas(pair.mid,5)):'')+
   result(L('以中心或顶点到直线的垂足为起点，沿直线移动有向距离 t，代入曲线方程。','Measure signed distance t along the line from the perpendicular foot of the centre or vertex. Substitute into the conic.')+
   formula(poly+'=0')+(abs(u)<1e-14?L('化为一次或常数方程','Linear or constant equation'):'Δ ≈ '+pretty(tangent?0:disc,6)))
 }
@@ -123,7 +123,7 @@ function gbQuickTools(){
  let s=gbMeasurePanel();
  if(n?.item.clipTo)s+=button('gbClip:0','line',L('恢复直线延长部分','Show extensions'),'tiny-action');
  if(p?.length){
-  s+='<div class="gb-chord"><div class="between"><strong>'+L('弦长 ','Chord ')+pretty(p.length,5)+'</strong>'+
+  s+='<div class="gb-chord"><div class="between"><strong>'+L('弦长 ','Chord ')+(schoolNumbers.chord(p)||pretty(p.length,5))+'</strong>'+
    (o.conic.closed&&!n.item.clipTo?button('gbClip:'+o.id,'line',L('只看弦','Chord only'),'tiny-action','',16):'')+'</div>'+
    '<div class="gb-jumps">'+button('gbLocate:mid','locate',L('定位中点 M','Midpoint M'),'tiny-action','',15)+
    (p.arcs?p.arcs.map((q,i)=>button('gbLocate:'+i,'',q.label,'tiny-action')).join(''):'')+'</div></div>'
