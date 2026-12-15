@@ -71,7 +71,7 @@ function eq(key,prefix='',color=colors[0]){
   return `<div class="equation"><span class="swatch row" style="--color:${color};justify-content:center">${I('wave',17)}</span><button class="math-btn" data-act="edit:${key}" title="编辑公式（支持 LaTeX）">${value}</button>${ib('edit:'+key,'square-pen','编辑公式')}</div>`
 }
 function points(list,type='locate',limit=20){
-  return '<div class="points">'+list.slice(0,limit).map((v,i)=>`<button data-act="${type}:${i}" title="定位到此点"><span class="letter">${v.name||String.fromCharCode(65+i)}</span><span class="grow">${pointReading(v,4)}</span>${I('locate',16)}</button>`).join('')+'</div>'
+  return '<div class="points">'+list.slice(0,limit).map((v,i)=>`<button data-act="${type}:${i}" title="定位到此点"><span class="letter" data-no-i18n>${esc(v.name||String.fromCharCode(65+i))}</span><span class="grow">${pointReading(v,4)}</span>${I('locate',16)}</button>`).join('')+'</div>'
 }
 function tool(act,ic,label,active=false,title){return button(act,ic,label,active?'active':'',title,18)}
 function toolbar(str){return '<div class="toolbar">'+str+'</div>'}
@@ -146,7 +146,9 @@ function help(){
   <p>${L('点「输入方程」，每行写一条，例如 x²+y²=25 和 y=3。「添加并绘制」保留原图，「单独绘制」只画本次输入，可撤销。输入 x²+y²+2ax−4ay−10a=0，拖动 a 可看配方与临界值。','Open Equation and enter x²+y²=25 and y=3 on separate lines. Add keeps existing objects. Draw alone replaces them and can be undone. Try x²+y²+2ax−4ay−10a=0 and vary a to see the completed square and boundary values.')}</p>
   <p>${L('点「按参数作图」，试试三点定圆、两点定直线或五点定圆锥曲线。点选画布中的图形，切换侧栏下拉框里的表达式，拖动相应参数。重合位置可反复点选。','Choose Construct to draw a circle through three points, a line through two or a conic through five. Pick a graph, switch form in its dropdown and adjust the new parameters. Tap repeatedly where graphs meet to cycle between objects.')}</p>
   <p>${L('「画直线」支持点两处或拖动。「量角器」可选两条直线，也可选 x 轴或 y 轴。「只看弦」隐藏圆或椭圆外的延长部分。点「圆的定理」可拖动圆周上的点，返回时保留画板。','Draw line by tapping twice or dragging. For Protractor, choose two lines or select an axis. Chord only hides the extensions beyond a circle or ellipse. Circle lab lets you move points around the circle and return to your board.')}</p>
-  <p>${L('「绘图调整」可改颜色、线型、线宽，在图上显示方程。画布底部可分别开关交点坐标、特殊点坐标、弦长和角度，隐藏后仍可吸附和在侧栏读数。','Style changes colour, stroke, width and on-graph equations. The four buttons below the graph independently toggle intersections, key point coordinates, chord lengths and angle marks. Snapping and panel readings stay available.')}</p>
+  <p>${L('点「定点」填坐标或在图上取点。画割线后点「联动连线」，把定点与两个交点相连。改割线斜率，连线会跟着动。可在 2018 全国Ⅰ卷理科第 19 题里试「转动焦点弦」。','Choose Point and enter coordinates or tap the graph. Draw a secant and choose Link to point. Both lines follow their intersections. Try the rotating focal chord in 2018 Paper I, Science Q19.')}</p>
+  <p>${L('双击圆心、焦点或顶点设置坐标。拖动紫色焦点时保持焦轴方向，靠近整数时自动吸附。按参数作图可输入离心率。选中线条按 Delete 删除，可撤销。','Double-click a centre, focus or vertex to set coordinates. Drag foci along the axis with integer snapping. Construct also accepts eccentricity. Select a line and press Delete to remove it. Undo restores it.')}</p>
+  <p>${L('点击标签能改点名，拖动标签能避开图线。「绘图调整」可改颜色、线型、线宽和方程标注。画布底部可单独开关点名、交点坐标、特殊点坐标、顶点坐标、弦长和角度。','Click a label to rename the point. Drag the label to reposition it. Style changes colour, stroke, width and equations. Use the six buttons to toggle names, intersection coordinates, key points, vertices, chord lengths and angles separately.')}</p>
   <h3>${L('解析几何读点','Reading coordinates in Geometry')}</h3>
   <p>${L('鼠标靠近曲线或直线就能读坐标。绿色圆环表示吸附到特殊点。选择「作切线」时只吸附曲线上的点。拖动橙色控制点可以让直线经过焦点、中心或顶点，也能吸附到相切的位置。按住 Alt 临时取消吸附。','Hover over a line or a conic for a coordinate readout. A green ring marks a snapped point. The tangent tool uses only points on the conic. Drag a line handle through a focus, centre or vertex, or toward a tangent. Hold Alt to bypass snapping.')}</p>
   <h3>${L('找点、调曲线和比较两条曲线','Find a point, adjust a curve and compare')}</h3>

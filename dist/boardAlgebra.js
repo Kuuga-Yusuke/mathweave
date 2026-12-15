@@ -73,6 +73,8 @@ function gbEquationSummary(n){
  if(form==='normal')return '('+sub('y',v.y1)+')\\cos('+num(v.angle)+'^\\circ)=('+sub('x',v.x1)+')\\sin('+num(v.angle)+'^\\circ)';
  if(form==='diameter')return '('+sub('x',v.x1)+')('+sub('x',v.x2)+')+('+sub('y',v.y1)+')('+sub('y',v.y2)+')=0';
  if(form==='foci'||form==='focusPoint')return (kind==='hyperbola'?'|PF_1-PF_2|':'PF_1+PF_2')+'='+num(v.length??2*o.a);
+ if(form==='eccAxes'||form==='eccFoci')return 'e='+num(v.e)+',\\quad a='+num(o.a)+',\\quad b='+num(o.b)+',\\quad c='+num(v.e*o.a);
+ if(form==='eccLine')return 'PF='+num(v.e)+'\\,d(P,\\ell),\\quad\\ell:\\;'+shortExpr(gbPolyTree({A:0,B:0,C:0,D:v.A,E:v.B,F:v.C}))+'=0';
  if(form==='vertexFocus'||form==='directrix')return 'PF=d(P,\\ell)';
  return n.tex
 }
@@ -84,7 +86,17 @@ function gbLiveTex(node){
 }
 function gbMethodArgs(item,kind,form){
  const q=item?.form===form&&item.args;
- return q||gbArgs(gbFromData(gbDefault(kind)),form)
+ if(q)return q;
+ if(form==='eccLine'){
+  if(kind==='ellipse')return {x1:-1,y1:0,A:1,B:0,C:4,e:.5};
+  if(kind==='hyperbola')return {x1:4,y1:0,A:1,B:0,C:-1,e:2}
+ }
+ const v=gbDefault(kind);
+ if(['eccAxes','eccFoci','foci','focusPoint'].includes(form)){
+  if(kind==='ellipse')Object.assign(v,{a:5,b:4});
+  if(kind==='hyperbola')Object.assign(v,{a:4,b:3})
+ }
+ return gbArgs(gbFromData(v),form)
 }
 function gbFormulaPreview(s,target){
  const rows=gbInputRows(s);

@@ -46,7 +46,7 @@ function walkPrompt(q){
   return `<article class="taskbox story-box"><div class="between"><button class="source-button" data-act="exams">${I('notebook-pen',16)} ${qaMeta(q)}</button>${ib('flag',marked?'bookmark-check':'bookmark',marked?'移出待复习':'加入待复习',marked?'blue':'',17)}</div>
     <h2>${esc(q.title)}</h2>
     <div id="stepPanel">${stepPanel(q)}</div>
-    ${legacyParts(q)}
+    ${legacyParts(q)}${gbCaseButton(q)}
     <div class="prompt">${rich(q.prompt)}</div>
     ${guideLinks(q)}<div id="storyChoices">${questionOptions(q)}</div>
     <div class="taskbuttons">${button('hint','lightbulb','提示','outline')+button('answer','pencil-line',q.manual?L('写思路','Write'):'作答','primary')+button('solution','list-checks','解析','outline')}</div>

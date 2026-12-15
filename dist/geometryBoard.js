@@ -4,7 +4,7 @@ const gbOriginal=pages.geo,gbPrevious={...actions};
 function gbTool(t){
  if(!gbEnabled())return gbPrevious.tool(t);
  clearSnap();stopMotion();closeMotionTag();clearFloat();notice('');
- delete extra.gbStart;delete extra.gbPin;hover=null;
+ delete extra.gbStart;delete extra.gbPin;delete extra.gbNamePick;delete extra.gbPlotPoint;hover=null;
  if(t==='line'||t==='shift'){
   const n=t==='line'?gbRuler():gbShape();
   if(!n)return t==='line'?gbTool('draw'):gbQuick();
@@ -35,20 +35,85 @@ function gbSnapLine(fixed,id){
  const tangencies=targets.nodes.flatMap(n=>n.conic?gbTangents(n.conic,fixed):[]);
  return {key:'geoControl',id,fixed,targets,tangencies}
 }
+// Keep the focal axis fixed. For a standard conic the centre and e are
+// invariant, so moving one focus rescales the two axes together.
+function gbFocusSize(o,base,q){
+ const x=base.x-o.h,y=base.y-o.k;
+ const scale=(x*(q.x-o.h)+y*(q.y-o.k))/(x*x+y*y);
+ if(!finite(scale)||Math.min(o.a,o.b)*scale<.01||Math.max(o.a,o.b)*scale>1e7)return;
+ return {a:o.a*scale,b:o.b*scale}
+}
+function gbGivenAxis(n,key){
+ const {form,args}=n.item;
+ if(['foci','eccFoci','focusPoint','vertexFocus'].includes(form)&&key!=='gbGiven3'){
+  const x=args.x2-args.x1,y=args.y2-args.y1;
+  if(x||y)return [x,y]
+ }
+ if(form==='directrix'||form==='eccLine')return [args.A,args.B]
+}
+function gbFocusEditable(n){
+ return n?.conic?.fs.length&&n.data.focus&&!n.model&&(!n.item.form||n.item.form==='eccAxes')&&!gbLocked(n.item)&&gbVisible(n.item)
+}
+function gbFocusDrag(p,handle){
+ let best=handle?Math.hypot(handle.px-p.px,handle.py-p.py)+.001:p.touch?18:11,match;
+ for(const n of cache.gb.nodes){
+  if(!gbFocusEditable(n))continue;
+  const o=n.conic;
+  for(const [i,f] of o.fs.entries()){
+   const distance=locDist(f,p)*G.u-(n.id===S.board.curve?0.2:0);
+   if(distance>=best)continue;
+   best=distance;match={key:'gbFocus'+i,base:f,origin:{x:o.h,y:o.k},initial:o,id:n.id}
+  }
+ }
+ if(!match)return;
+ const {base,origin}=match;
+ match.axis=[base.x-origin.x,base.y-origin.y];
+ match.targets=gbTargets(match.id,base,match.axis);
+ return match
+}
+function gbMoveFocus(n,d,q){
+ const size=gbFocusSize(d.initial,d.base,q);
+ if(!size){clearSnap();d.read=null;return}
+ Object.assign(n.data,size);
+ if(S.board.selected!==n.id||S.tool!=='shift'){
+  S.board.selected=S.board.curve=n.id;S.tool='shift';paintPanel()
+ }
+ extra.gbPicked=n.id;gbRefresh(n);gbSyncArgs(n)
+}
 function gbDown(p){
+ if(extra.gbNamePick||extra.gbPlotPoint)return;
+ const note=gbDraggableTag(p);if(note)return {key:'gbNote',note};
  if(S.board.lesson)return gbLessonDown(p);
  delete extra.gbPin;
  if(S.tool==='draw'){
   const d={key:'gbDraft',targets:gbTargets(null)},point=extra.gbStart?.fixed||gbPlace(d,p,p);
-  return {...gbSnapLine({x:point.x,y:point.y},null),key:'gbDraft'}
+  return {...gbSnapLine({x:point.x,y:point.y},null),key:'gbDraft',pinned:extra.gbStart?.pinned??gbPinAt(point)}
  }
  if(S.tool==='measure')return;
- if(S.tool==='tangent')return {key:'geoTangent'};
+ if(S.tool==='tangent')return gbStartTangent(p);
  const h=handleAt(p.px,p.py);
+ const example=gbCaseNode()?.info;
+ if(example?.hits.length===2&&gbVisible(example.line.item)&&!gbLocked(example.line.item)){
+  const q=example.hits.find(q=>locDist(p,q)*G.u<(p.touch?20:11));
+  if(q)return gbTurningLine(example.line,q)
+ }
  if(S.tool==='line'&&h&&/^geo[01]$/.test(h.key)){
   const i=+h.key.at(-1);
-  return {...gbSnapLine(cache.linePts[1-i],gbRuler().id),moving:cache.linePts[i]}
+  const n=gbRuler(),fixed=cache.linePts[1-i];
+  if(n.item.pins?.[i]){
+   const point=gbNode(n.item.pins[i]);
+   if(gbVisible(point.item)&&!gbLocked(point.item))return gbMovingPoint(point);
+   return
+  }
+  if(n.item.form==='normal'||n.item.form==='pointSlope')return gbTurningLine(n,cache.linePts[i]);
+  const pinned=n.item.ends?.findIndex(q=>locDist(fixed,q)<1e-7);
+  return {...gbSnapLine(fixed,n.id),moving:cache.linePts[i],pinned:n.item.pins?.[pinned]??gbPinAt(fixed)}
  }
+ const fixed=gbFixedAt(p);
+ if(fixed&&!gbLocked(fixed.item)&&(!h||fixed.id===S.board.selected)){
+  return gbMovingPoint(fixed)
+ }
+ const focus=gbFocusDrag(p,h);if(focus)return focus;
  if(S.tool!=='shift')return;
  const n=gbShape();if(!n||gbLocked(n.item)||!gbVisible(n.item))return;
  const o=n.conic,m=n.model,origin=m?.roles.dx?{x:m.val('dx'),y:m.val('dy')}:o?{x:o.h,y:o.k}:null;
@@ -57,6 +122,7 @@ function gbDown(p){
   if(n.symbolic||gbNear(p,cache.gb.nodes,p.touch?14:8,n.id)?.id!==n.id||!origin||n.item.form||n.model&&n.data.level!==0&&!m.roles.dx)return;
   key='center';base=origin
  }
+ if(key.startsWith('gbGiven'))axis=gbGivenAxis(n,key);
  if(key==='geoA')axis=[o.c,o.s];
  if(key==='geoB')axis=[-o.s,o.c];
  if(key==='gbSX')axis=[1,0];
@@ -67,6 +133,7 @@ function gbChangeGeometry(n,d,p){
  const {base,initial:o,origin,key}=d,v=n.data,m=n.model;
  const raw={x:base.x+p.x-d.start.x,y:base.y+p.y-d.start.y};
  const q=gbPlace(d,p,raw);
+ if(key.startsWith('gbFocus'))return gbMoveFocus(n,d,q);
  const number=t=>d.read||q.planar?t:+t.toFixed(6);
  if(key.startsWith('gbGiven')){
   const k=key.at(-1);
@@ -87,25 +154,43 @@ function gbChangeGeometry(n,d,p){
  }
  gbRefresh(n);gbSyncArgs(n)
 }
-function gbSetTangent(p,d){
- const hit=gbInspect(p,true,d?.read);
+// A tangent owns its own line. One gesture updates one object, even if
+// the cursor crosses another contact or a second curve during a drag.
+function gbStartTangent(p){
+ const near=cache.gb.pairs.filter(({a,b,visible})=>b.item.tangentTo===a.id&&!gbLocked(b.item)&&
+  visible.some(t=>t.tangent&&locDist(t,p)*G.u<geoRadius(p)*1.3));
+ const on=near.find(t=>t.b.id===S.board.selected)||near.at(-1);
+ return {key:'geoTangent',id:on?.b.id,source:on?.a.id}
+}
+function gbSetTangent(p,d={}){
+ let hit=gbInspect(p,true,d.read);
+ if(d.source&&hit?.id!==d.source)hit=gbNear(p,[gbNode(d.source)],Infinity);
  if(!hit)return;
  const n=gbNode(hit.id),grad=n.conic?n.conic.grad(hit):locGrad(hit,n.field);
  if(!locFinite(grad)||Math.hypot(grad.x,grad.y)<1e-10)return;
  const g=locUnit(grad);
  const l=abs(g.y)<1e-10?{vertical:true,c:hit.x,k:0}:{k:-g.x/g.y,c:hit.y+g.x*hit.x/g.y};
- if(!finite(l.c+l.k)||abs(l.k)>1e7)return;
+ if(!finite(l.c+l.k)||Math.max(abs(l.c),abs(l.k))>1e7)return;
  const b=S.board;
- let line=gbRuler();
- if(!line||gbLocked(line.item)||line.model||!gbVisible(line.item)){
-  if(b.items.length>=48)return;
-  const item=gbInsert(gbLineData(l),{},false);
+ let line=gbNode(d.id);
+ if(!line){
+  if(b.items.length>=48)return false;
+  // The original example line used to share S.m and S.c. Give it local
+  // parameters before the legacy single-line readout follows the tangent.
+  const original=gbNode(2);
+  if(original&&!original.item.local){
+   Object.assign(original.item,{local:true,...gbLineData(original.line)});
+   original.data=original.item;original.prefix=gbItemPath(original.item)
+  }
+  const item=gbInsert(gbLineData(l),{tangentTo:n.id},false);
   line={item,id:item.id,data:item,prefix:gbPath(item)};
-  compiled.gb.push(line)
+  compiled.gb.push(line);d.id=line.id
  }
- gbAssignLine(line,l);delete line.item.clipTo;gbRefresh(line);gbSyncArgs(line);
- if(d)d.read=hit;
- b.selected=b.line=line.id;b.curve=n.id;S.showLine=true;return true
+ d.source=n.id;d.read=hit;
+ gbAssignLine(line,l);gbRefresh(line);
+ Object.assign(S,{vertical:line.data.vertical,m:line.data.m,c:line.data.c});
+ b.selected=b.line=line.id;b.curve=n.id;S.showLine=true;
+ return true
 }
 function gbSecondPoint(d,p){
  if(locDist(p,d.fixed)*G.u<6)return;
@@ -119,18 +204,24 @@ function gbSecondPoint(d,p){
  return line
 }
 function gbDrag(d,p){
+ if(d.key==='gbNote')return gbMoveTag(d,p);
  if(S.board.lesson)return gbLessonDrag(d,p);
- if(d.key==='geoTangent')gbSetTangent(p,d);
+ if(d.key==='geoTangent'){
+  if(gbSetTangent(p,d)===false&&!d.full){d.full=true;toast(L('画板已满','Board full'))}
+ }
  else if(d.key==='geoControl'||d.key==='gbDraft'){
+  if(d.pivot){gbTurnAround(d,p);updateRanges();return}
   const line=gbSecondPoint(d,p);
   if(line&&d.key==='geoControl'){
    const node=gbNode(d.id);
    if(S.board.selected!==d.id){S.board.selected=d.id;paintPanel()}
-   gbAssignLine(node,line,[d.fixed,d.last]);gbRefresh(node);gbSyncArgs(node)
+   delete node.item.tangentTo;
+   gbAssignLine(node,line,[d.fixed,d.last]);gbRefresh(node);gbSyncArgs(node);
+   if(!node.item.form)gbSetPins(node.item,[d.pinned||null,gbPinAt(d.last)])
   }
  }else{
   const n=gbNode(d.id);if(!n)return;
-  gbChangeGeometry(n,d,p)
+  if(d.key==='gbFixed')gbDragFixed(n,d,p);else gbChangeGeometry(n,d,p)
  }
  updateRanges()
 }
@@ -143,7 +234,7 @@ function gbDrawDraft(){
  if(!a)return;
  if(d.line)straight(d.line.vertical?Infinity:d.line.k,d.line.c,'#4466a0',1.6,[6,4]);
  if(b){segment(a.x,a.y,b.x,b.y,'#305fca',2.8);graphDot(b.x,b.y,'#305fca')}
- graphDot(a.x,a.y,'#305fca','P','nw',true)
+ graphDot(a.x,a.y,'#305fca',d.pinned||!S.board.names?'':'P','nw',true)
 }
 function gbCommitLine(d,save){
  if(!d.line)return;
@@ -151,19 +242,34 @@ function gbCommitLine(d,save){
  if(save)saveUndo();
  const b=S.board,m=b.measure;
  const it=gbInsert(gbLineData(d.line,[d.fixed,d.last]));
+ gbSetPins(it,[d.pinned||gbPinAt(d.fixed),gbPinAt(d.last)]);
  if(m&&m.ids.length<2){
   m.ids.push(it.id);
   if(m.ids.length<2)S.tool='draw'
  }
- render(true);flashMath('geoLine',d.last)
+ render(true);extra.gbPicked=it.id;flashMath('geoLine',d.last)
 }
 function gbUp(d){
+ if(d.key==='gbNote'){requestDraw();return}
  if(S.board.lesson){updateRanges();return}
  if(d.kind!=='item')return;
  if(d.key==='gbDraft'){gbCommitLine(d,false);return}
+ if(d.key==='geoTangent'&&d.read){render();extra.gbPicked=d.id;return}
  paintPanel();requestDraw()
 }
 function gbClick(p){
+ if(extra.gbPlotPoint){
+  const q=gbPlace({key:'gbFixed',targets:gbTargets(null)},p,p);
+  return gbAddPoint(extra.gbPlotPoint.name,q)
+ }
+ if(gbClickNote(p))return;
+ if(p.touch&&!['draw','tangent','measure'].includes(S.tool)){
+  const prev=extra.gbLastTap,now=performance.now();
+  if(prev&&now-prev.time<400&&Math.hypot(p.px-prev.px,p.py-prev.py)<18&&gbDoubleClick(p)){
+   delete extra.gbLastTap;return
+  }
+  extra.gbLastTap={time:now,px:p.px,py:p.py}
+ }
  if(S.board.lesson)return;
  if(S.tool==='measure'){
   const line=gbNear(p,gbMeasureLines(),p.touch?18:12);
@@ -175,18 +281,27 @@ function gbClick(p){
    else toast(L('请选择另一个点','Choose a different point'))
   }else{
    const d={key:'gbDraft',targets:gbTargets(null)},q=gbPlace(d,p,p);
-   extra.gbStart={...gbSnapLine({x:q.x,y:q.y},null),key:'gbDraft'};
+   extra.gbStart={...gbSnapLine({x:q.x,y:q.y},null),key:'gbDraft',pinned:gbPinAt(q)};
    notice(L('再点一处确定直线','Pick a second point'))
   }
   return
  }
  if(S.tool==='tangent'){
-  saveUndo();
-  if(gbSetTangent(p)){render();flashMath('geoLine',p)}
-  else toast(L('此处没有可确定的切线','No unique tangent here'));
+  const q=gbNear(p,cache.gb.nodes,p.touch?14:8);
+  if(q&&!q.curve&&!gbNear(p,cache.gb.nodes.filter(n=>!n.line),p.touch?16:10)){gbSelect(q.id);return}
+  const d=gbStartTangent(p);
+  if(d.id){gbSelect(d.id,'tangent');return}
+  if(S.board.items.length>=48)return toast(L('画板已满','Board full'));
+  const before=structuredClone(S);
+  if(gbSetTangent(p,d)){
+   saveUndo(before);render();extra.gbPicked=d.id;flashMath('geoLine',p)
+  }else toast(L('此处没有可确定的切线','No unique tangent here'));
   return
  }
- const near=gbNear(p,cache.gb.nodes,p.touch?17:11,S.board.selected);
+ delete extra.gbPicked;
+ const fixed=gbFixedAt(p);if(fixed)return gbSelect(fixed.id,'pan',true);
+ const near=gbNear(p,cache.gb.nodes.concat(cache.gb.aux),p.touch?17:11,S.board.selected);
+ if(near?.id<-2)return gbSelect(gbPartOwner(near.id),'pan',true);
  // At a crossing, repeat taps on the same spot cycle through the curves.
  let hit=near||gbInspect(p);
  if(near){
@@ -196,7 +311,7 @@ function gbClick(p){
   if(i>=0&&tied.length>1)hit={...hit,id:tied[(i+1)%tied.length].id}
  }
  if(hit){
-  const node=gbNode(hit.id);
+  const node=gbNode(gbPartOwner(hit.id));
   if(node){
    gbSelect(node.id,node.model&&node.line?'pan':undefined,true);
    beginTag(node.line?'geoLine':'geoShape',p)

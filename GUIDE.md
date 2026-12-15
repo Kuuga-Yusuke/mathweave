@@ -1,6 +1,6 @@
 # 数境 · 数学可视化实验室
 
-**MathWeave 1.8**　[English guide](#mathweave-in-english)
+**MathWeave 1.9**　[English guide](#mathweave-in-english)
 
 离线包解压后双击 **数境-数学实验室.html**。使用源码时，用浏览器打开 **dist/index.html**。公式解析、绘图、中英切换和作答均在本机完成，无需注册、安装或联网。只有主动点击「核对原题」等来源链接时才会浏览外部网站。
 
@@ -9,16 +9,31 @@
 - 练习和作品保存在当前浏览器。换设备、移动文件或清除缓存前，可先从「导出」保存 JSON 作品，再在另一台设备载入。作品文件只保存当前实验，答题历史和试绘卡进度各自独立。离线文件的存储权限和隔离方式取决于浏览器。
 - 英文题目、推导、图注和提示按同一数学条件编写，保留试卷和题号。英文为教学译文。查看原题的链接指向中文来源。
 
-## 1.8 解析几何画板
+## 1.9 解析几何画板
+
+### 让割线和两条连线一起动
+
+1. 在 **真题** 中打开 **2018 年全国Ⅰ卷理科第 19 题**，点 **转动焦点弦**。也可从下面的画板列表直接打开这个例子。已知椭圆 $x^2/2+y^2=1$、右焦点 $F(1,0)$ 和定点 $M(2,0)$。
+2. 拖动交点 A、B 中的任意一个，或直接输入割线斜率。倾角滑块旁有播放键。先把 **角度** 关掉，请学生猜 $\angle OMA$ 与 $\angle OMB$ 的关系，再打开核对。
+3. 选 **竖直**，割线为 $x=1$，两个交点的纵坐标是 $\pm\sqrt{2}/2$。选 **水平**，两条连线重合，两角都为零。其他位置可用 $x=1+ky$ 表示割线，这里的 k 是横坐标对纵坐标的变化率。点 **看原题** 回到证明。
+4. 自己出题时，画一条与圆、椭圆、双曲线或抛物线交于两点的直线，在弦长旁点 **联动连线**。有一个可用定点时直接连接，多个时选择对应的点。没有定点也可以直接填坐标。选中定点后点 **连接两个交点** 也能开始。联动线在列表里只占一行，可调样式、隐藏、删除或切到 **只看线段**。
+5. 试着让割线相切再相离。相切时只画一条连线，无实交点时暂停绘制，重新相交后自动恢复。定点与某个交点重合时，这一条直线无法确定。隐藏定点会保留连线。删除构造所需的对象会同时移除相应的联动线，一次撤销可以全部恢复。
 
 ### 从题干开始
 
-离线包的 `boards` 文件夹有四份现成的课堂画板。点 **导出 → 打开作品文件**，可载入[含参圆](boards/circle-family.json)、[弦和弧的中点](boards/chord.json)、[直线夹角与倾角](boards/angles.json)或[四类标注与精确弦长](boards/labels.json)。
+离线包的 `boards` 文件夹有六份现成的课堂画板。点 **导出 → 打开作品文件**，可载入[含参圆](boards/circle-family.json)、[弦和弧的中点](boards/chord.json)、[直线夹角与倾角](boards/angles.json)、[四类标注与精确弦长](boards/labels.json)、[自由割线联动](boards/linked-secants.json)或[2018 焦点弦](boards/focal-chord.json)。
 
 1. 点 **输入方程**。可以粘贴普通数学写法或 LaTeX，写等式两边，也可以只写等于零的左边。**Shift + Enter** 换行，最多一次 12 条。**添加并绘制** 会保留画板上的其他图形，**单独绘制** 会替换当前画板，按撤销可恢复。每张画板最多 48 个对象。
 2. 试着输入 `x²+y²+2ax−4ay−10a=0`。拖动 a，或点播放。配方得到 `(x+a)²+(y−2a)²=5a²+10a`。圆心为 `(−a, 2a)`，半径平方必须大于零。在 −2 和 0 处各退化为一点，两者之间无实点。一个自由字母且半径平方可展开为至多二次多项式时，面板可给出临界值和范围。
 3. 选择画布中的图形或侧栏条目切换对象。交叠处连续点选可轮换。图形名称旁的下拉框可换表达式，参数滑块随之改变。含参原式切换后可以按当前数值探索另一种形式，再选 **原式与参数** 恢复原来的参数族。画板上不同对象的同名字母分别调整。
 4. 在 **函数绘图 → 隐式曲线** 里点 **加入解析几何画板**，带入当前曲线、等值高度及已有辅助直线。已识别的无字母圆锥曲线会直接转换为几何参数。点选画板对象后也可以送回隐式绘图，或查看参数式、极坐标表示。
+
+### 直接操作点和标签
+
+- 点快捷栏的 **定点**，填入名称和一对坐标，或点 **图上取点**。支持把 `P（√2，3/2）` 粘贴到坐标格中。选中定点后点 **过此点画直线**，再选一点。移动定点，直线随之改变。只经过一个定点时，调整斜率仍会经过它。点眼睛隐藏定点，点 **解除关联** 可独立调整直线。参数框的 **填入定点坐标** 只复制当前数值。
+- 在普通画板上双击圆心、焦点、顶点、定点或给定点，填入新坐标。灰色坐标由轴方向决定。改圆心会平移整个圆。快捷添加的椭圆和双曲线可以选择横向或竖向，沿轴拖动焦点，保持中心和离心率，另一焦点对称移动。接近整数刻度时会短暂停住。按住 Alt 暂停吸附。由给定点构造的曲线会依照原条件重算。
+- 点图上的标签或侧栏 **点名**，把交点或特殊点改成 A、B、P 等。拖动标签可避开图线。点 **还原此标签位置** 或 **全部自动排布** 恢复。改名和位置随作品保存。由其他图形决定的交点应通过调整原图形移动。
+- 点选对象后按 **Delete** 删除，**撤销** 可恢复。输入文字时 Delete 只编辑文字。**作切线** 会保留已画的直线。
 
 ### 已知条件不同，画法也可以不同
 
@@ -28,11 +43,12 @@
 | --- | --- | --- |
 | 直线 | 两点、点斜式、斜截式、一般式、截距式、一点与倾角或竖直线 | 两点的横坐标相等时，为什么斜率不存在？ |
 | 圆 | 圆心与半径、直径端点、三个不共线的点或一般式 | 三点共线时，两条垂直平分线还有交点吗？ |
-| 椭圆和双曲线 | 中心、半轴与旋转角，两焦点与定长，两焦点与一点，或一般二次式 | 距离和要大于焦点间距。距离差的绝对值要大于零且小于焦点间距。 |
+| 椭圆和双曲线 | 中心与半轴、半轴与离心率、两焦点与离心率、焦点和准线与离心率、两焦点与定长、两焦点与一点或一般二次式 | 距离和要大于焦点间距。距离差的绝对值要大于零且小于焦点间距。 |
 | 抛物线 | 顶点与焦距参数、顶点与焦点、焦点与准线或一般二次式 | 此处 p 是顶点到焦点的距离，局部方程为 `v²=4pu`。 |
 | 五点定曲线 | 输入五对坐标。由实际解判定类型 | 重复点、共线点或退化二次式可能无法确定唯一的非退化圆锥曲线。 |
 
-- **绘图调整** 可选对象、颜色、线宽、实线、虚线、点线和点划线。打开图形方程或中心、焦点坐标可直接标在图上。画布下方 **交点坐标、特殊点坐标、弦长、角度** 各管一类。四项都关掉即可隐藏这几类标注。侧栏计算、点和曲线仍保留。
+- **焦点、准线与离心率** 可用同一组条件比较三种曲线。焦点不在准线上时，0 < e < 1 是椭圆，e = 1 是抛物线，e > 1 是双曲线。
+- **绘图调整** 可选对象、颜色、线宽、实线、虚线、点线和点划线。打开图形方程或中心、焦点坐标可直接标在图上。画布下方 **点名、交点坐标、特殊点坐标、顶点坐标、弦长、角度** 各管一类。新画板默认隐藏交点坐标、顶点坐标、弦长和角度。关闭坐标仍可保留点名。侧栏计算、点和曲线仍保留。
 - **画直线** 可以点两次，也可以按住拖动。按 Esc 放弃第一点。点 **调直线** 后拖动控制点。靠近普通曲线、直线时轻吸附，特殊点和相切方向优先。按住 Alt 临时绕开吸附。磁铁关闭全部吸附。**绘图调整** 中也可单独关掉轻吸附。
 - **量角器** 里选择两条直线或坐标轴，也可点 **点选两线** 再依次点图。垂直时显示 90°，平行或重合时夹角为 0°。点 **看补角** 比较另一个角。倾角从 x 轴正向逆时针量起，在 0° 到 180° 之间，包含 0°，不包含 180°。
 - **只看弦** 适用于直线与圆或椭圆有两个交点的情形。多条线时在侧栏下方选择要研究的曲线与直线。点 **定位中点 M** 可把弦中点移到视野中央，缩放不变。仅圆还可以定位、吸附两段弧的中点 D、E。割线过圆心时，两段都是半圆。点 **恢复直线延长部分** 即可看整条直线。
@@ -296,9 +312,18 @@ Open **dist/index.html** in a recent browser or double-click **数境-数学实�
 
 For the separate card library, keep **数境-LaTeX试绘卡.html** next to the main HTML file with both filenames unchanged. Select **EN**, search in either language, then use **Open graph**. The cards are also available directly inside the lab. Cards 1–66 retain their original numbers and 67–76 introduce the new integral experiments.
 
-### Geometry board in 1.8
+### Geometry board in 1.9
 
-The offline ZIP includes four classroom boards. Choose **Export → Open project** and pick [a circle family](boards/circle-family.json), [chord and arc midpoints](boards/chord.json), [line angles](boards/angles.json) or [labels and exact chord length](boards/labels.json) from the `boards` folder.
+**Explore a moving focal chord.** Open 2018 Paper I, Science Q19 in the exam bank and select **Rotate the chord and link MA, MB**. Drag A or B, type the secant slope or play the inclination slider. The line turns around F(1, 0). MA and MB pass through M(2, 0). Switch **Angles** on to compare the two angles at M. On the vertical chord the endpoint heights are ±√2/2. On the horizontal chord both angles vanish. Choose **Question** for the proof.
+
+**Build another example.** Draw a secant of a conic. Choose **Link to point** beside the chord measurement. Use an existing point or enter its coordinates. Both connectors share one row. Select it to adjust the style or choose **Segments**. At tangency there is just one line. When there are no real intersections, the connectors disappear until the secant cuts the curve again. If the fixed point coincides with an endpoint, those two points cannot determine a unique line. Hiding the point keeps both connectors. Deleting an input removes the dependent pair. Undo restores them.
+
+- Choose **Point** and enter a name and coordinates, paste `P(√2, 3/2)` or choose **Pick on graph**. Select **Draw line through point** and pick a second point. Moving the fixed point updates the line. With one fixed point, a slope edit preserves it. Use the eye to hide the point or **Detach** to free the line. **Copy point coordinates** copies the current values into a construction.
+- Double-click a centre, focus, vertex or given point to set its coordinates. The axis determines the grey field. Standard ellipses and hyperbolas keep their orientation, centre and eccentricity while you drag a focus. The other focus moves symmetrically. Hold Alt to bypass snapping.
+- Click a label or choose **Labels** to rename a point. Drag text away from the diagram. **Reset position** and **Reset all positions** restore automatic placement. Project files remember names and placement. Move an intersection by adjusting its parent objects.
+- Click a line and press **Delete**. Undo restores it. Making a tangent preserves your existing lines.
+
+The offline ZIP includes six classroom boards. Choose **Export → Open project** and pick [a circle family](boards/circle-family.json), [chord and arc midpoints](boards/chord.json), [line angles](boards/angles.json), [labels and exact chord length](boards/labels.json), [linked secants](boards/linked-secants.json) or [the 2018 focal chord](boards/focal-chord.json) from the `boards` folder.
 
 Choose **Equation** and enter an equality in plain maths or LaTeX. A single expression is set equal to zero. Use **Shift + Enter** for a new line, up to 12 equations per entry. Add them to the existing board, or choose **Draw alone** and use Undo to get the old board back. A board holds up to 48 objects.
 
@@ -312,12 +337,13 @@ Pick an object in the list or on the canvas. Tap again at an overlap to cycle th
 | --- | --- |
 | Line | Two points, point and slope, slope and intercept, general form, intercepts, point and inclination, or a vertical line |
 | Circle | Centre and radius, diameter endpoints, three noncollinear points, or general form |
-| Ellipse and hyperbola | Centre, axes and rotation, both foci with a distance sum or absolute difference, both foci with a point, or a general quadratic |
+| Ellipse and hyperbola | Centre and axes, axis and eccentricity, foci and eccentricity, focus with directrix and eccentricity, both foci with a distance sum or absolute difference, both foci with a point, or a general quadratic |
 | Parabola | Vertex with focal length, vertex and focus, focus and directrix, or a general quadratic. Here `v²=4pu` uses p for the vertex-to-focus distance. |
 | Five points | The preview identifies the resulting conic. Repeated points, collinearity or a degenerate quadratic can prevent a unique nondegenerate solution. |
 
 - Under **Graphs → Implicit**, use **Add to geometry board** to bring in the current level curve and its guide lines. Numeric conics become editable geometric parameters. An object on the board can also go back to the implicit plot.
-- In **Style**, set colour, stroke, width, equations, centres and foci. The four buttons below the graph toggle intersection coordinates, key point coordinates, chord lengths and angle marks independently. Hide all four for a prediction exercise. Snapping and panel readings stay available.
+- With **Focus, directrix and e**, keep the focus off the directrix. For 0 < e < 1 you get an ellipse, for e = 1 a parabola and for e > 1 a hyperbola.
+- In **Style**, set colour, stroke, width, equations, centres and foci. The six independent controls cover names, intersection coordinates, key point coordinates, vertices, chord lengths and angles. New boards hide intersection and vertex coordinates, chord lengths and angles. Leave names visible for a prediction exercise. Snapping and panel readings stay available.
 - **Draw line** accepts two taps or a drag. Esc cancels an unfinished line. Choose **Move line** to drag its handles. Key points and tangent directions take priority over the gentler snap to a curve or line. Hold Alt to bypass snapping or use the magnet to turn it off. The gentle snap has a separate switch in **Style**.
 - Choose two lines in **Protractor**, or choose an axis. **Pick lines** lets you select them on the canvas. Compare the smaller angle with its supplement. Inclination runs anticlockwise from the positive x-axis, from 0° inclusive to 180° exclusive.
 - Choose a circle or ellipse and a secant. **Chord only** hides both extensions. Locate the midpoint M without changing the zoom. Circles also have two arc midpoints D and E. When the chord is a diameter, each arc is a semicircle.

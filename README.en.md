@@ -10,7 +10,7 @@
 >
 > “We can’t go back. We can never go back to the village as it was.” — *Ultraman Tiga* (translated from Chinese)
 
-MathWeave is an offline maths lab for teachers and students. Move a point and see what changes and what stays fixed. Draw a solution one step at a time in class, then take the same graph home to explore.
+MathWeave is a maths graphing lab for teachers and students. Move a point and see what changes and what stays fixed. Draw a solution one step at a time in class, then take the same graph home to explore.
 
 **[Download the offline lab](https://github.com/Kuuga-Yusuke/mathweave/releases/latest/download/MathWeave-offline.zip)** · [English guide](GUIDE.md#mathweave-in-english) · [Exam index in Chinese](真题目录.md) · [Releases](https://github.com/Kuuga-Yusuke/mathweave/releases)
 
@@ -26,9 +26,19 @@ Unzip the folder, open **数境-数学实验室.html** in a browser and choose *
 2. Ask for a prediction. Set the horizontal step h to 1 and then −1. The secant slopes are 1.5 and 0.5. Drag the orange point Q towards P from both sides.
 3. Q snaps to P. At h = 0 the difference quotient is undefined. Pull Q slightly away and observe the slopes approaching 1 from either side. Choose **Hide secant** to leave the tangent on screen. Ask why the derivative is 1.
 
+## Which angles stay equal as the chord turns?
+
+Open **Exams → 2018 Paper I, Science Q19 → Rotate the chord and link MA, MB** or load [the focal chord board](boards/focal-chord.json).
+
+Drag A or B. The purple line turns around the right focus F, and the orange lines MA and MB keep passing through M. Predict the sum of their slopes. Try **Horizontal** and **Vertical**. Why do MA and MB still have slopes when the secant is vertical? Select **Question** to return to the proof.
+
+![A purple chord through F and two orange lines through M. The slopes of MA and MB add to zero.](docs/focal-en.png)
+
+To build your own experiment, draw a secant of a conic, select **Link to point** and enter the fixed point. Both lines follow their intersections as the secant moves. Select the pair and choose **Segments** to hide their extensions.
+
 ## When does an equation describe a circle?
 
-The offline ZIP includes four classroom boards. Choose **Export → Open project** and pick [a circle family](boards/circle-family.json), [chord and arc midpoints](boards/chord.json), [line angles](boards/angles.json) or [labels and exact chord length](boards/labels.json) from the `boards` folder.
+The offline ZIP includes six classroom boards. Choose **Export → Open project** and pick [a circle family](boards/circle-family.json), [chord and arc midpoints](boards/chord.json), [line angles](boards/angles.json), [labels and exact chord length](boards/labels.json), [linked secants](boards/linked-secants.json) or [the 2018 focal chord](boards/focal-chord.json) from the `boards` folder.
 
 Open **Geometry → Equation**. Paste `x²+y²+2ax−4ay−10a=0` or choose **Circle family**, then select **Draw alone**.
 
@@ -46,7 +56,8 @@ In **Equation**, enter `x²+y²=25` and `y=3` on separate lines. Use **Shift + E
 
 - M, the midpoint of the chord, is `(0, 3)`. The arc midpoints D and E are `(0, 5)` and `(0, −5)`. Use the buttons to locate them, or move a point close enough to snap.
 - Open **Circle lab** and drag A or B. Why are AM and MB equal? What about the angles AOD and DOB? **Return to board** restores the construction.
-- **Intersections**, **Key points**, **Chord** and **Angles** each control one set of labels. Hide all four before asking for predictions, then reveal the readings one at a time.
+- Click a label to rename the point or drag the label out of the way. **Names**, **Intersections**, **Key points**, **Vertices**, **Chord** and **Angles** are independent. Leave just A and B visible while students work out the coordinates.
+- Double-click a centre, focus or vertex to set coordinates directly. Try **Construct → Ellipse → Foci and eccentricity** and compare the curves as you change the eccentricity.
 
 <details>
 <summary>See the perpendicular diameter and try other constructions</summary>

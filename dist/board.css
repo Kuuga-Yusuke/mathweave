@@ -15,7 +15,7 @@
 .gb-item.off .gb-object{opacity:.5}
 .gb-object{display:flex;min-width:0;min-height:48px;flex:1 1 auto;padding:4px 8px;justify-content:flex-start;color:var(--ink);text-align:left}
 .gb-object i{color:var(--series);display:grid;place-items:center;width:26px;flex:none}
-.gb-object>span{min-width:0;display:flex;align-items:center;gap:10px}
+.gb-object>span{min-width:0;flex:1;display:flex;align-items:center;gap:10px}
 .gb-object b{font-size:.8rem;flex:none;line-height:1.2;font-weight:600;color:var(--series)}
 .gb-row-math{overflow:hidden;text-overflow:ellipsis;display:block;white-space:nowrap;min-width:0;font-size:.84rem;padding-block:2px}
 .gb-row-math .katex{font-size:1.04em}
@@ -168,3 +168,95 @@ html[lang=en] .gb-shelf button{flex-direction:column;gap:4px;padding-inline:1px;
 @media(max-width:390px){.gb-shelf button svg{display:none}
  #entryActions:has([data-act="gbSolo"]) button{font-size:.79rem;padding-inline:8px}
 }
+
+/* Known points read as ordered pairs in the same order as the formula. */
+.gb-tuple{grid-column:1/-1;display:grid;grid-template-columns:minmax(68px,18%) 1fr;align-items:center;gap:8px;color:#335485;font-size:.9rem;font-weight:600}
+.gb-tuple>span{text-align:right}
+.gb-tuple>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto;gap:7px;align-items:center}
+.gb-tuple b{font:400 24px/1 Georgia,serif;color:#627696}
+.gb-tuple b:nth-of-type(2){align-self:end;padding-bottom:4px}
+.gb-tuple input{width:100%;min-width:0;min-height:38px;font:500 1rem "Segoe UI","Microsoft YaHei",sans-serif;text-align:center;color:var(--ink);border:1px solid #d3ddeb;border-radius:8px;background:#fbfcff}
+.gb-tuple input:focus{outline:2px solid #336ff51a;border-color:#608af7;background:white}
+.gb-ecc-preview{text-align:center;font-variant-numeric:tabular-nums;font-size:.86rem;padding:4px 0;line-height:1.6}
+.gb-focus-help.small{margin:0;line-height:1.55;font-size:.8rem}
+@media(max-width:470px){
+ .gb-tuple{font-size:.8rem;gap:5px;grid-template-columns:minmax(52px,max-content) minmax(0,1fr)}
+ .gb-tuple>div{gap:4px}
+ .gb-tuple input{padding:7px 2px}
+}
+
+
+/* Geometry board, coordinates and movable labels */
+.gb-shelf{grid-template-columns:.85fr 1fr 1.23fr 1.23fr .94fr .9fr}
+.gb-shelf button{flex-direction:column;gap:4px;padding:7px 0;font-size:.775rem}
+.gb-shelf button svg{display:block;width:17px;height:17px}
+html[lang=en] .gb-shelf{grid-template-columns:.86fr .92fr 1.35fr 1.24fr .68fr .78fr}
+html[lang=en] .gb-shelf button{font-size:.71rem;letter-spacing:-.18px}
+.gb-direction,.gb-note-set,.gb-note-reset,.gb-name-presets{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.gb-direction{justify-content:space-between;flex-direction:row;margin:3px 0 11px}
+.gb-direction select{width:auto;max-width:100%;padding:7px 10px}
+.gb-fields .gb-direction{grid-column:1/-1;justify-content:flex-start;gap:16px}
+.gb-point-dialog,.gb-edit-note,.gb-coord-dialog{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.gb-point-dialog .field,.gb-edit-note .field,.gb-coord-dialog .field{margin:0;min-width:0}
+.gb-point-dialog .field input,.gb-edit-note .field input,.gb-edit-note .field select,.gb-coord-dialog .field select,.gb-direction select,.gb-copy-point{
+ border:1px solid #d4ddec;border-radius:8px;background:#fbfcff;min-width:0;color:var(--ink);font-size:.94rem;padding:9px 11px
+}
+.gb-edit-note .field select,.gb-coord-dialog .field select{max-width:100%;width:100%;text-overflow:ellipsis}
+.gb-point-dialog p,.gb-edit-note p,.gb-coord-dialog p{margin:0;line-height:1.7}
+.gb-note-set>span{color:#39588d;margin-left:auto;max-width:100%;overflow:auto}
+.gb-note-reset{border-top:1px solid #e4e9f3;padding-top:10px}
+.gb-note-reset button:disabled{opacity:.54;cursor:default}
+.gb-name-presets{gap:5px}
+.gb-name-presets button{flex:1;border:1px solid #dce4f1;border-radius:7px;background:#f8faff;color:#274a91;font-size:.93rem;padding:7px;min-width:30px}
+.gb-name-presets button:hover{background:#edf3ff;border-color:#81a1ec}
+.gb-name-presets button:last-of-type{flex:1.5;font-size:.84rem;min-width:50px}
+#gbNameError:empty{display:none}
+.gb-point-preview{background:#f4f7ff;border-radius:11px;padding:12px;color:#284e94;line-height:1.55;overflow:auto;font-variant-numeric:tabular-nums}
+.gb-copy-point{grid-column:2/3;justify-self:end;width:auto;max-width:100%;font-size:.78rem;color:#355abb;padding:4px 6px}
+.gb-tuple input:disabled,.gb-tuple input[readonly]{background:#eef2f8;color:#617492;cursor:default}
+.gb-fixed .gb-small{flex-wrap:wrap;margin:10px 0}
+#gbLinkPoint:empty{display:none}
+#gbLinkPoint:not(:empty){margin-bottom:9px}
+.gb-fixed>.outline{width:100%;margin-bottom:8px}
+#gbFixedNow{font-variant-numeric:tabular-nums;overflow:auto;text-align:right}
+.gb-cross-list .points .letter{width:auto;min-width:25px;padding-inline:5px;border-radius:7px;overflow:hidden;text-overflow:ellipsis;max-width:38%;white-space:nowrap}
+.gb-width[hidden],.gb-dashes[hidden]{display:none}
+@media(max-width:420px){
+ .gb-shelf button{font-size:11px}
+ html[lang=en] .gb-shelf button{font-size:10px;letter-spacing:-.3px}
+ .gb-edit-note,.gb-coord-dialog,.gb-point-dialog{gap:10px}
+}
+
+
+.gb-point-dialog[hidden]{display:none}
+.gb-join-values,.gb-case-angles,.gb-slope{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 12px;font-size:.86rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.gb-join-values{background:#f1f8f7;border-radius:9px;color:#156a5a;padding:9px 10px}
+.gb-join-values sub{font-size:.78em}
+.gb-join-values b{margin-left:auto;color:#116452}
+.gb-join-values small{width:100%;color:#526b77}
+.gb-join{display:grid;gap:9px}
+.gb-case{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;padding:12px;border:1px solid #cbd9f4;background:#f7faff;border-radius:13px;color:#223e73}
+.gb-case strong{font-weight:650;font-size:.93rem}
+.gb-case p{font-size:.84rem;line-height:1.5;margin:0;color:#485e84}
+.gb-case .slider{margin:0}
+.gb-case-choices{display:flex;gap:5px}
+.gb-case-choices button{padding:6px 5px;border:1px solid #dce4f4;background:#fff;border-radius:8px;font-size:.81rem;flex:1}
+.gb-case-choices button.active,.gb-case-choices button:hover{color:#204dc0;border-color:#a5bced;background:#eaf1ff}
+.gb-case .gb-slope{gap:6px;font-size:.83rem}
+.gb-slope input{flex:1;min-width:52px;max-width:92px;padding:5px 4px;border-radius:6px;border:1px solid #d5dff1;background:#fff;text-align:center}
+#gbCaseEquation{color:#7442a3;min-width:0;margin-left:auto}
+#gbCaseReport{display:grid;gap:6px}
+.gb-case-angles{justify-content:space-around;color:#05647d;font-weight:520}
+.gb-case-entry{margin:6px 0 3px;white-space:normal}
+.gb-chord .gb-jumps button[data-act^="gbJoinSetup"]{color:#2259ce;border-color:#c5d5f7;font-weight:600;flex:1.25}
+.gb-chord .gb-jumps button[data-act^="gbJoinSetup"] svg{flex:none}
+html[lang=en] .gb-chord .gb-jumps button{font-size:.74rem;padding:4px}
+
+
+.gb-chord .gb-jumps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.gb-chord .gb-jumps button{min-width:0;overflow-wrap:anywhere}
+.gb-join-dialog .tiny-action{white-space:normal}
+.gb-chord .gb-jumps button[data-act^="gbJoinSetup"]{white-space:normal}
+.gb-head .model-badge{overflow:hidden;text-overflow:ellipsis}
+.gb-object b{max-width:52%;overflow:hidden;text-overflow:ellipsis}
+.gb-case .slide-top input{min-width:90px}

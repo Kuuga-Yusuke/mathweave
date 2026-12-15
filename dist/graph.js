@@ -200,6 +200,7 @@ function fitView(mult,px=W/2,py=H/2){
 function resetView(){
   delete extra.geoTap;delete extra.gbPin;closeMenu();closeMotionTag();clearSnap();
   if(gbEnabled()&&S.board.lesson){gbLessonView();hover=null;requestDraw();persist();return}
+  if(gbEnabled()&&gbCaseNode()){S.view=gbFocalView();clearFloat();hover=null;requestDraw();persist();return}
   if(drawingOverlay()){S.figureView={x:0,y:0,z:1};requestDraw();persist();return}
   const init=S.card!=null&&formulaCards[S.card]?formulaCardState(S.card):currentQuestion()?.setup||examples[S.mod][S.index].data;
   if(S.mod==='complex')liftCameraHome();

@@ -198,10 +198,11 @@ function paintGeoProbe(){
  }
  if(!hit||!finite(hit.x+hit.y))return;
  cache.geoRead=hit;
+ if(gbEnabled()&&(drag?.key==='gbNote'||!drag&&gbDraggableTag(pointer)))return;
  const X=G.x(hit.x),Y=G.y(hit.y);
  if(X<0||X>W||Y<0||Y>H)return;
  const hue=hit.snapped?'#00836b':hit.curve?'#2559d7':'#c34d18';
- if(!drag)setCursor(S.tool==='tangent'?'crosshair':handleAt(X,Y)?'move':'pointer');
+ if(!drag)setCursor(gbEnabled()&&(extra.gbPlotPoint||extra.gbNamePick)||S.tool==='tangent'?'crosshair':handleAt(X,Y)?'move':'pointer');
  if(!prefs.coords&&S.tool!=='tangent'&&!drag)return;
  if(prefs.coords&&prefs.axis){
   if(abs(G.cx-X)>10)path(clamp(G.cx,0,W),Y,X,Y,hue+'77',1.2,[4,4]);
@@ -210,7 +211,7 @@ function paintGeoProbe(){
  circ(X,Y,hit.snapped?10.5:8.5,hue+'18','#ffffffdf',3.8);
  circ(X,Y,hit.snapped?10.5:8.5,null,hue,1.9);
  if(!handleAt(X,Y))circ(X,Y,4.5,hue,'#fff',1.6);
- const coords=prefs.coords&&(!gbEnabled()||(hit.kinds?.some(k=>k==='intersection'||k==='tangent')?S.board.coords:S.board.special));
+ const coords=prefs.coords&&(!gbEnabled()||(hit.kinds?.includes?gbShowPointCoords(hit):S.board.special));
  const body=hit.label+(coords?'  '+pointCanvas(hit,W<500?3:5):'');
  if(!chip(X,Y,body,hue,X>W*.55?'nw':'ne',true)&&coords)chip(X,Y,coordText(hit.x,hit.y,4),hue,'n',true)
 }

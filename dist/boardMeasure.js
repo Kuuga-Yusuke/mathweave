@@ -1,10 +1,10 @@
 'use strict';
 // A line is unoriented. Its angle is modulo 180°, including vertical lines.
 function gbMeasureLines(){
- const lines=cache.gb.nodes.filter(n=>n.line);
+ const lines=cache.gb.nodes.filter(n=>n.line).concat(cache.gb.aux);
  return [...lines,...[-1,-2].map(id=>({id,item:{kind:'line',color:'#526685'},line:{k:0,c:0,vertical:id===-2}}))]
 }
-function gbMeasureName(n){return n.id===-1?L('x 轴','x-axis'):n.id===-2?L('y 轴','y-axis'):gbName(n)}
+function gbMeasureName(n){return n.id===-1?L('x 轴','x-axis'):n.id===-2?L('y 轴','y-axis'):gbPartName(n)}
 function gbInclination(n){
  if(!n)return;
  if(n.line.vertical)return 90;
@@ -19,6 +19,7 @@ function gbMeasure(){
   const ids=cache.gb.nodes.filter(n=>n.line).map(n=>n.id);
   const first=ids.includes(b.selected)?b.selected:ids.includes(b.line)?b.line:ids[0];
   const last=ids.filter(id=>id!==first).pop()||-1;
+  b.angleLabels=true;
   b.measure={ids:[first,last].filter(Boolean),other:false};
   if(ids.length)S.tool='measure';
   else S.tool='draw'
@@ -58,10 +59,10 @@ function gbMeasurePanel(){
   const {p,angle:deg,coincident}=angle;
   const name=p?m.other?L('补角','Supplement'):L('两直线夹角','Line angle'):coincident?L('重合','Coincident'):L('平行','Parallel');
   body+='<div class="between"><b>'+name+' '+pretty(deg,4)+'°</b>'+(p?row(button('gbSupplement','',m.other?L('看夹角','Smaller'):L('看补角','Supplement'),'tiny-action')+ib('gbAimAngle','locate',L('定位角顶点','Locate vertex'),'',16),'gb-small'):'')+'</div>';
-  const axis=angle.a.id<0?angle.a:angle.b.id<0?angle.b:null;
+  const axis=[-1,-2].includes(angle.a.id)?angle.a:[-1,-2].includes(angle.b.id)?angle.b:null;
   if(axis){
    const line=axis===angle.a?angle.b:angle.a;
-   if(line.id>0)body+='<p class="small">'+L('直线倾角（从 x 轴正向逆时针）','Inclination from positive x, anticlockwise')+' '+pretty(gbInclination(line),4)+'°</p>'
+   if(line.id>0||line.aux)body+='<p class="small">'+L('直线倾角（从 x 轴正向逆时针）','Inclination from positive x, anticlockwise')+' '+pretty(gbInclination(line),4)+'°</p>'
   }
   if(p&&(gbClipped(angle.a,p)||gbClipped(angle.b,p)))body+='<small>'+L('按弦所在直线的延长线测量。','Measured on the extended lines.')+'</small>'
  }else body+='<p class="small">'+(lines.length===2?L('绘制直线后可测量它和坐标轴的夹角。','Draw a line to measure its angle with an axis.'):L('依次点选直线或坐标轴。','Pick lines or coordinate axes.'))+'</p>';
@@ -73,7 +74,7 @@ function gbPaintAngle(){
  if(X<0||X>W||Y<0||Y>H)return;
  const R=W<500?49:70,hue='#086a89',at=(t,r=R)=>[X+r*Math.cos(t),Y-r*Math.sin(t)];
  const theta=start+delta,mid=start+delta/2;
- for(const n of [A.a,A.b])if(n.id<0&&!prefs.axis)straight(n.line.vertical?Infinity:0,0,'#9caec5',1.5,[4,4]);
+ for(const n of [A.a,A.b])if((n.id===-1||n.id===-2)&&!prefs.axis)straight(n.line.vertical?Infinity:0,0,'#9caec5',1.5,[4,4]);
  for(const [n,t] of [[A.a,start],[A.b,theta]])if(gbClipped(n,p)&&n.clip?.length){
   const q=n.clip.reduce((a,b)=>locDist(a,p)<locDist(b,p)?a:b);
   segment(p.x,p.y,q.x,q.y,n.item.color,1.2,[4,4])
@@ -86,7 +87,8 @@ function gbPaintAngle(){
  }
  if(abs(angle-90)<1e-8)gbRightMark(p,{x:Math.cos(start),y:Math.sin(start)},{x:Math.cos(theta),y:Math.sin(theta)},hue);
  g.restore();
- chip(...at(mid,R+6),pretty(angle,2)+'°',hue,Math.sin(mid)>0?'ne':'se',true)
+ const id=n=>n.id===-1?'x':n.id===-2?'y':gbNoteId(n.id);
+ gbTag('angle_'+[id(A.a),id(A.b)].sort().join('_'),...at(mid,R+6),pretty(angle,2)+'°',hue,Math.sin(mid)>0?'ne':'se',true)
 }
 function gbRightMark(p,a,b,color='#15866d'){
  const u=locUnit(a),v=locUnit(b);if(!u||!v)return;

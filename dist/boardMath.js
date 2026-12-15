@@ -23,8 +23,9 @@ function gbConic(type,h,k,a,b,angle=0){
  const tree=par?['-',square(v),mulTerm(4*a,u)]:circ?['-',sumTerm(square(x),square(y)),a*a]:
   ['-',[hyp?'-':'+',fracTerm(square(u),a*a),fracTerm(square(v),b*b)],1];
  const X=toTex(u),Y=toTex(v),sq=n=>/^[xy]$/.test(n)?n+'^2':'('+n+')^2';
+ const ratio=(u,r)=>r===1?sq(u):'\\frac{'+sq(u)+'}{'+texNum(r*r,6)+'}';
  const tex=par?sq(Y)+'='+texNum(4*a,6)+'('+X+')':circ?sq(toTex(x))+'+'+sq(toTex(y))+'='+texNum(a*a,6):
-  '\\frac{'+sq(X)+'}{'+texNum(a*a,6)+'}'+(hyp?'-':'+')+'\\frac{'+sq(Y)+'}{'+texNum(b*b,6)+'}=1';
+  ratio(X,a)+(hyp?'-':'+')+ratio(Y,b)+'=1';
  return {type,h,k,a,b,c,s,t,A,B,C,D,par,hyp,circ,closed,local,toWorld,rotated,field,grad,fs,tree,tex}
 }
 function gbFromConic(o){return gbConic(o.type,o.h,o.k,o.a,o.b,o.t*180/PI)}

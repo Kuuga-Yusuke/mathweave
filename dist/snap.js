@@ -122,6 +122,15 @@ function snapCalcKey(key,p){
 function snappedControl(key,v,ev){
  if(rangeFinger===null||!snapEnabled()||rangeAlt||ev.altKey||!G)return v;
  const p={alt:ev.altKey,touch:rangeTouch||mobile(),py:H*.75};
+ if(gbEnabled()&&!S.board.lesson&&/(?:^|\.)(?:h|k|a|b|c|m|x[1-5]|y[1-5])$/.test(key)){
+  const el=ev.target,n=Math.round(v);
+  if(el&&n>=+el.min&&n<=+el.max&&(!/(?:^|\.)(a|b)$/.test(key)||n>0)){
+   const width=el.getBoundingClientRect().width||225,span=+el.max- +el.min;
+   const stop=Math.min(.14,(p.touch?5:3.5)*span/width);
+   if(abs(v-n)<=stop)return n
+  }
+  return v
+ }
  if(key==='t'&&isLocus()&&S.type!=='implicit'){
    p.alt=ev.altKey||rangeAlt;
    return locusTimeStop(v,ev.target?.getBoundingClientRect?.().width||220,p,'parameter')

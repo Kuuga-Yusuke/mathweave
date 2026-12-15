@@ -15,6 +15,9 @@ const gbFormDefs={
  diameter:['直径两端点','Diameter endpoints',gbXY(2),'(x-x_1)(x-x_2)+(y-y_1)(y-y_2)=0'],
  circleDEF:['一般式','General',['D','E','F'],'x^2+y^2+Dx+Ey+F=0'],
  axes:['中心与半轴','Centre and axes',['h','k','a','b','angle'],''],
+ eccAxes:['半轴与离心率','Axis and eccentricity',['h','k','a','e','angle'],'e=c/a,\\quad b=a\\sqrt{|1-e^2|}'],
+ eccFoci:['两焦点与离心率','Foci and eccentricity',[...gbXY(2),'e'],'2c=|F_1F_2|,\\quad a=c/e'],
+ eccLine:['焦点、准线与离心率','Focus, directrix and e',['x1','y1','A','B','C','e'],'PF=e\\,d(P,\\ell),\\quad\\ell:Ax+By+C=0'],
  foci:['两焦点与定长','Foci and distance',['x1','y1','x2','y2','length'],''],
  focusPoint:['两焦点与一点','Foci and point',gbXY(3),''],
  vertex:['顶点与焦距参数','Vertex and focal length',['h','k','a','angle'],'v^2=4pu'],
@@ -26,8 +29,8 @@ const gbFormDefs={
 function gbForms(kind){
  if(kind==='line')return ['slope','through','pointSlope','lineABC','intercepts','normal','vertical'];
  if(kind==='circle')return ['radius','triple','diameter','circleDEF'];
- if(kind==='parabola')return ['vertex','vertexFocus','directrix','general','five'];
- if(kind==='ellipse'||kind==='hyperbola')return ['axes','foci','focusPoint','general','five'];
+ if(kind==='parabola')return ['vertex','vertexFocus','directrix','eccLine','general','five'];
+ if(kind==='ellipse'||kind==='hyperbola')return ['axes','eccAxes','foci','eccFoci','focusPoint','eccLine','general','five'];
  return []
 }
 function gbFormLabel(key){return L(...gbFormDefs[key].slice(0,2))}
@@ -137,6 +140,25 @@ function gbSolve(kind,form,v){
    return curve(-D/2,-E/2,Math.sqrt(sq))
   }
   case 'axes':return curve(v.h,v.k,v.a,v.b,angle);
+  case 'eccAxes':case 'eccFoci':{
+   const {e}=v,hyp=kind==='hyperbola';
+   if(hyp?!(e>1):!(e>0&&e<1))throw Error(hyp?L('双曲线的离心率必须大于 1','A hyperbola needs e > 1'):L('椭圆的离心率需满足 0 < e < 1','An ellipse needs 0 < e < 1'));
+   const fromFoci=form==='eccFoci';
+   if(fromFoci&&d<1e-10)throw Error(L('两个焦点不能重合','The foci must be distinct'));
+   const a=fromFoci?d/(2*e):v.a,b=a*Math.sqrt(abs((1-e)*(1+e)));
+   return fromFoci?curve(mid.x,mid.y,a,b,axis):curve(v.h,v.k,a,b,angle)
+  }
+  case 'eccLine':{
+   const {e}=v;
+   if(!(e>0))throw Error(L('离心率必须大于 0','Use positive eccentricity'));
+   const foot=lineFoot(P,normalLine(gbABC(A,B,C))),d=locDist(P,foot);
+   if(d<1e-10)throw Error(L('焦点不能在准线上','The focus must lie off the directrix'));
+   if(e===1)return gbSolve('parabola','directrix',v);
+   // In coordinates measured from the foot toward the focus,
+   // (u-d)^2 + v^2 = e^2 u^2 has centre u = d/(1-e^2).
+   const m=(1-e)*(1+e),x=P.x-foot.x,y=P.y-foot.y,a=e*d/abs(m);
+   return curve(foot.x+x/m,foot.y+y/m,a,a*Math.sqrt(abs(m)),gbToAngle(x,y),e<1?'ellipse':'hyperbola')
+  }
   case 'vertex':return curve(v.h,v.k,v.a,v.a,angle);
   case 'foci':case 'focusPoint':{
    const hyp=kind==='hyperbola';
@@ -196,6 +218,15 @@ function gbArgs(node,form){
  switch(form){
   case 'radius':return {h,k,a};
   case 'axes':return {h,k,a,b,angle};
+  case 'eccAxes':case 'eccFoci':case 'eccLine':{
+   if(par)return {...gbArgs(node,'directrix'),e:1};
+   if(fs.length!==2)return;
+   const e=locDist(fs[0],fs[1])/(2*major),tall=!hyp&&b>a;
+   if(form==='eccAxes')return {h,k,a:major,e,angle:gbMod(angle+(tall?90:0)+180,360)-180};
+   if(form==='eccFoci')return {...pts(...fs),e};
+   const A=tall?-o.s:o.c,B=tall?o.c:o.s;
+   return {...pts(fs[hyp?1:0]),A,B,C:-A*h-B*k+(hyp?-1:1)*major/e,e}
+  }
   case 'vertex':return {h,k,a,angle};
   case 'triple':return pts(first,third,second);
   case 'diameter':return pts(first,second);
