@@ -37,10 +37,16 @@ function gbRegisterPoint(scene,q,key,kind,role,base,owner,weight){
 }
 function gbResolveNames(scene){
  const notes=S.board.tags,used=new Set();
+ // A new intersection formed by the line itself must not rename its parents.
+ const sources=new Set();
+ for(const n of compiled.gbBindingOrder||[]){
+  if(n.paused||!gbVisible(n.item)||S.showLine===false)continue;
+  n.item.binding.forEach((ref,i)=>sources.add(gbSourceKey(ref,n.bindingSlots[i]??ref.index)))
+ }
  const points=[];
  for(const q of scene.points){
   const records=q.keys.map(k=>scene.records.get(k));
-  const score=r=>(notes[r.key]?.name?1000:notes[r.key]?.dx!=null?100:0)+r.weight;
+  const score=r=>(notes[r.key]?.name?1000:notes[r.key]?.dx!=null?100:0)+(sources.has(r.key)?50:0)+r.weight;
   const chosen=records.reduce((a,b)=>score(a)>=score(b)?a:b);
   q.key=chosen.key;q.custom=notes[chosen.key]?.name||'';
   if(q.custom)used.add(q.custom);

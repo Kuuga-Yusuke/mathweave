@@ -26,6 +26,7 @@ function stopMotion(){
   if(playing)cancelAnimationFrame(playing);playing=0
 }
 function animate(t){
+  if(anim?.lh)return lhAnimate(t);
   if(anim){
     let d=anim;
     if(!d.time)d.time=t;
@@ -69,6 +70,7 @@ function openModule(m,i){
 }
 function switchType(k){
   if(gbEnabled()&&gbInputKinds.includes(k))return gbAddDefault(k);
+  if(k===S.type&&inLH())return actions.lhOpen('diff');
   if(k===S.type)return;
   if(S.mod==='plot'&&Object.hasOwn(variations.plot,k)){gotoPlane(k);return}
   const i=S.mod==='space'&&k==='double'?wedgeExample:examples[S.mod].findIndex(e=>e.type===k);
@@ -116,6 +118,7 @@ function validateProject(v){
   // a reload. Check it independently and never accept nested reset targets.
   const {boardOrigin,...contents}=r;
   checkTree(contents);if(r.board)gbValidate(r);
+  lhValidate(r,model);
   if(boardOrigin!==undefined){
     if(!r.board||!gbEnabled(r)||!boardOrigin?.board||!gbEnabled(boardOrigin)||boardOrigin.boardOrigin!==undefined)throw Error();
     r={...contents,boardOrigin:validateProject({version:1,current:boardOrigin})}
@@ -254,7 +257,7 @@ document.addEventListener('click',ev=>{
   const el=ev.target.closest('[data-act]');if(!el||el.disabled||el.dataset.act==='fold'&&extra.handleDrag)return;
   let [name,a,b]=el.dataset.act.split(':');
   if(!popup.hidden&&!popup.contains(el)&&popup.anchor!==el)closeMenu();
-  if(name!=='play'&&name!=='home'&&anim)stopMotion();
+  if(name!=='play'&&name!=='home'&&name!=='lhAuto'&&anim)stopMotion();
   if(walkActive&&!['walkRun','walkSpeed','zoom','home','fold','fullscreen'].includes(name))walkStop();
   actions[name]?.(a,b,el)
 });
@@ -277,6 +280,7 @@ document.addEventListener('pointerdown',ev=>{
 document.addEventListener('input',ev=>{
   let el=ev.target,k=el.dataset.range;
   if(k){
+    if(k==='lhX'&&anim)stopMotion();
     if(!el.saved){saveUndo();el.saved=true}
     previewWhileTuning();changeControl(k,snappedControl(k,+el.value,ev));motionControl(k,rangeFinger!==null);if(S.pivot&&k==='m')S.c=S.pivot[1]-S.m*S.pivot[0];extra.showValues=true;updateRanges();requestDraw();persist();if(S.mod==='plot')hideValuesSoon()
   }

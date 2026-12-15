@@ -25,7 +25,7 @@ function gbLinkEndpoints(scene,add){
   if(scene.pairs.includes(t.pair))continue;
   for(const part of gbVisibleParts(t)){
    const key=gbPairKey(t.pair,'cross'+part.index),name=gbKey(part.index);
-   const q=add(part.to,'intersection',L('联动端点','Linked endpoint'),[part],false,8,key,name);
+   const q=add(part.to,'intersection',L('联动端点','Linked endpoint'),[part],false,8,key,name,{a:t.curve.id,b:t.line.id,index:part.index});
    if(q&&!q.name){q.name=name;scene.cross.push(q)}
   }
  }

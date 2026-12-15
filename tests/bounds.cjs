@@ -31,7 +31,7 @@ try{
     for(let [m,es]of Object.entries(examples)){
      for(let i=0;i<es.length;i++){
       let e=es[i];
-      if(i&&es[i-1].type===e.type&&!(i===13&&m==='calc')&&!(m==='space'&&[14,20,25].includes(i))&&!['polar','implicit','param2'].includes(e.type))continue;
+      if(i&&!e.data.lh&&es[i-1].type===e.type&&!(i===13&&m==='calc')&&!(m==='space'&&[14,20,25].includes(i))&&!['polar','implicit','param2'].includes(e.type))continue;
       openModule(m,i);await scan(m+i);
       if(!i){exampleLibrary(m);await scan('examples'+m);close();cardBrowser(Object.keys(modules).indexOf(m));await scan('cards'+m);close()}
      }

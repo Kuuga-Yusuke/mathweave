@@ -16,15 +16,59 @@ MathWeave is a maths graphing lab for teachers and students. Move a point and se
 
 Unzip the folder, open **数境-数学实验室.html** in a browser and choose **EN** at the top right. No installation, account or internet connection is needed. If you downloaded the source, open `dist/index.html`.
 
-![A hill in MathWeave. White contours join points at the same height. The panel controls their spacing and display.](docs/surface-en.png)
+## When does a horizontal line touch the curve?
 
-## Start a lesson with one question
+Open **Examples → Graphs → Checkmark curve and a level line**. Ask the class to predict how many times the horizontal line will meet the blue graph as it descends.
 
-**What happens to the slope of a secant when its two points coincide?**
+![The line y = 2.5 meets y = x + 1/x at A and B. M marks the minimum of the right branch and N the maximum of the left.](docs/checkmark-en.png)
+
+Keep `a = 1`. Drag the orange line or enter each value beside `k`.
+
+| Level | On screen | On paper |
+| --- | --- | --- |
+| `k = 2.5` | The two x-coordinates are 0.5 and 2 | Why is their product exactly 1? |
+| `k = 2` | The points meet at M | The equation becomes `(x − 1)² = 0` |
+| `k = 1.5` | The line passes between the branches | The discriminant `k² − 4` is negative |
+| `k = −2` | The line touches the left branch at N | Explain this using symmetry |
+
+Change `a` to 4. Write down the two new heights before choosing **Left tangent** and **Right tangent** to check. For `a > 0`, the equation for the intersections is `x² − kx + a = 0`. Its repeated roots occur at levels `±2√a`. Select **Try 2018 Science · Q21** to see how this graph helps with an exam question. In that question the letter a takes the role of the slider k.
+
+## Which dot gives the function value?
+
+Open **Piecewise graph and endpoints** and set `a = −1`. Follow the parabola towards `x = 1` from the left. Its height approaches 5, yet the value at 1 is 3. Which inequality includes the endpoint?
+
+![Open and filled dots at x = −1 and x = 1. At the right boundary the left-hand limit is 5 and the function value is 3.](docs/piece-en.png)
+
+Edit the expression and change the last branch from 3 to 5. The jump on the right disappears. What happens at the left boundary? Choose **Cases** to build a new function with one expression and condition per row.
+
+<details>
+<summary>Three more experiments with points, parameters and coordinates</summary>
+
+- **Can moving one point change the limit?** In **A removable discontinuity**, move `a` from −1 to 2 and then to 0. The filled point moves. The line still approaches height 2 from either side of `x = 1`. When is the function continuous? When is 1 a root?
+- **Does adding π to the phase shift the curve by π?** In **Phase of a sine wave**, set `a = 1`, `b = 2` and `d = 0`. Follow one crest as `c` changes from 0 to `pi`. Since `2x + π = 2(x + π/2)`, the shift is π/2 to the left.
+- **Can you draw the same ellipse in two ways?** In **Parametric ellipse**, run `t` from 0 to 2π. In **Implicit**, enter `x²/16 + y²/4 = 1`. Eliminate the parameter to explain the matching graphs. Try **Polar → A four-petal rose** next. Where does the point go when the radius becomes negative?
+
+</details>
+
+## What is the slope when the two points coincide?
 
 1. In **Examples → Calculus → From secant to tangent**, open `f(x) = x²/2`. Set the x-coordinate of P to 1.
 2. Ask for a prediction. Set the horizontal step h to 1 and then −1. The secant slopes are 1.5 and 0.5. Drag the orange point Q towards P from both sides.
 3. Q snaps to P. At h = 0 the difference quotient is undefined. Pull Q slightly away and observe the slopes approaching 1 from either side. Choose **Hide secant** to leave the tangent on screen. Ask why the derivative is 1.
+
+## Can you keep applying L’Hôpital’s rule?
+
+Under **Calculus → Derivative**, find **L’Hôpital’s rule**. Both extensions are also in **Examples → Calculus**.
+
+**Start with two slopes.** Open **Two slopes**. Drag Q towards the origin from either side or choose **Approach 0**. The orange secant has slope `sin h / h` and the green tangent has slope `cos h`. Choose **Parallel** to find a tangent parallel to the secant between O and Q. Its point of contact must approach the origin too. Switch to **Ratios**. Which graph has a hole at `x = 0`?
+
+![The purple tangent is parallel to the orange secant. The green tangent touches the sine curve at Q. The panel compares the slopes.](docs/slopes-en.png)
+
+**Try An endless loop.** Select **One more** twice, then **Run loop**. Each differentiation changes the sign in front of `e⁻ˣ`, swapping the numerator and denominator. Two points on opposite sides of `y = 1` take turns lighting up.
+
+![After one step the reciprocal is active. At x = 0.8, A and B have heights of about 0.664 and 1.506.](docs/loop-en.png)
+
+The loop alone tells us no limit. Choose **Break the loop** to divide both parts by `eˣ`, then drag to the right. The purple curve `e⁻²ˣ` tends to 0 and both ratios approach 1. Why is seeing `0/0` or `∞/∞` only the first step? Open **When does the rule apply?** to check the hypotheses.
 
 ## Which two lengths add up to a constant?
 
@@ -34,11 +78,22 @@ Drag the green point P or play the slider. One segment grows as the other shrink
 
 ![The two distances from P are about 5.629 and 2.371. The semi-axes are 4 and 3 and the foci are 2√7 apart.](docs/definition-en.png)
 
+## Can a single secant move two other lines?
+
+Use **Export → Open project** to load [Fixed point, intersection and midpoint](boards/mixed-points.json). Drag a handle on the orange secant AB or change its slope.
+
+- **The purple line PA** follows intersection A while passing through the fixed point P. Move P and see which end changes.
+- **The dashed line OM** passes through the centre O and the chord midpoint M. The protractor reads 90°. Set the intercept to 0 so AB passes through the centre. Why does OM disappear? Set the intercept back to 1.5.
+
+![The protractor shows a right angle between the orange secant AB and the dashed diameter OM. The purple line joins P to the moving intersection A.](docs/mixed-en.png)
+
+To draw your own, enable **Snap**, choose **Draw line** and tap two points or drag from one to the other. Mix fixed points, intersections, centres, foci, vertices and chord midpoints. Where several points share a position, use the panel to choose which one to follow. Choose **Detach** to keep the line in its current position.
+
 ## What happens to a common chord as the circle moves?
 
 Open [Common chord of a circle and an ellipse](boards/bound-intersections.json) and drag the centre of the orange circle. The green line follows A and B. Pull the circle clear of the ellipse and bring it back. Why does a single point of contact fail to determine this line?
 
-With snapping on, choose **Draw line** and click the two intersections in turn. For an existing line, select **Bind intersections**. Choose **Detach** to keep the line in its current position.
+Select an existing line and choose **Bind two points**. Once bound, use **Repick** to replace one of the two intersections with a focus of the ellipse.
 
 ![A green line through the two intersections of a blue ellipse and an orange circle. The panel shows the equation and both coordinates.](docs/binding-en.png)
 
@@ -52,15 +107,15 @@ Drag A or B. The purple line turns around the right focus F, and the orange line
 
 To build your own experiment, draw a secant and select **Link to point → Pick point on graph**. Select the linked pair, choose **Triangle** and turn on **Label linked lines**. Hide the curve, the secant, MA or MB and ask students to reconstruct the missing part.
 
-## Nine classroom boards
+## Ten classroom boards
 
-The offline ZIP includes nine classroom boards. Choose **Export → Open project** and select a file from `boards`.
+The offline ZIP includes ten classroom boards. Choose **Export → Open project** and select a file from `boards`.
 
 | Topic | Boards |
 | --- | --- |
 | Curves | [Circle family](boards/circle-family.json) · [Definition of an ellipse](boards/ellipse-definition.json) · [Common chord of a circle and an ellipse](boards/bound-intersections.json) |
 | Measuring and labelling | [Chord and arc midpoints](boards/chord.json) · [Line angles](boards/angles.json) · [Labels and exact chord length](boards/labels.json) |
-| Linked lines | [Moving secant](boards/linked-secants.json) · [2018 focal chord](boards/focal-chord.json) · [Hyperbola and triangle](boards/hyperbola-triangle.json) |
+| Linked lines | [Moving secant](boards/linked-secants.json) · [2018 focal chord](boards/focal-chord.json) · [Hyperbola and triangle](boards/hyperbola-triangle.json) · [Fixed point, intersection and midpoint](boards/mixed-points.json) |
 
 ## When does an equation describe a circle?
 
@@ -118,9 +173,10 @@ In **Complex → Squaring**, drag upwards with the middle mouse button or choose
 
 ## Try it yourself
 
+![A hill in MathWeave. White contours join points at the same height. The panel controls their spacing and display.](docs/surface-en.png)
+
 | Question | Experiment |
 | --- | --- |
-| When does an intersection disappear? | Plot `y = x + 1/x` and the horizontal line `y = k`. Move k from 2.5 through 2 to 1.5. Watch the positive branch. |
 | Which side of the hill is steeper? | Open **Contour lines on a hill** and select **Top**. Pick a white line to read its height. Switch to **Contours** and compare distances for equal changes in height. |
 | Why draw that extra line? | Find a question in **Exams** by topic, year or paper. Read a hint for an option or part. Use **Prev**, **Next** or **Play** to follow the drawing. |
 | How do I graph a formula? | Open **数境-LaTeX试绘卡.html** in the same folder. Select **EN**, load one of the 76 cards and change a parameter. |

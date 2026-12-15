@@ -160,6 +160,7 @@ pages.geo={prepare:updateEcc,panel:geoPanel,draw:geoDraw,
 };
 
 function prepCalc(){
+  if(inLH())return;
   setupModels([smartExpression(S.raw,'x')]);compileCalculus()
 }
 function compileCalculus(){
@@ -185,6 +186,7 @@ function compileCalculus(){
   compiled.ast=m.num
 }
 function calcPanel(){
+  if(inLH())return lhPanel();
   const type=S.type;let html=eq('raw','f(x)=')+modelPanel(true);
   if(inNewton())return newtonPanel(html);
   if(type==='area')return areaTools()+html+pair(num('lo','积分下限 a'),num('hi','积分上限 b'))+check('rect','显示黎曼矩形')+(S.rect?
@@ -197,6 +199,7 @@ function calcPanel(){
     if(show)html+=slider('h','h',-3,3,.01,'两点水平距离')+row(button('shrink','shrink','让 h 减半','light grow')+button('swapH','repeat-2','换到另一侧','outline grow'));
     html+=check('deriv','显示导函数图像')+legend([[colors[0],'原函数'],[colors[2],'切线'],...(show?[[colors[1],'割线']]:[]),...(S.deriv?[[colors[3],L('导函数','Derivative')]]:[])])
   }
+  if(type==='diff'&&!S.exam)html+=lhEntry();
   if(type==='limit')html+=slider('h','h',.0001,2,.0001,'取样距离',false)+row(button('shrink','shrink','距离缩小到 1/10','light grow')+button('restoreH','rotate-ccw','重置','outline'));
   if(type==='taylor')html+=legend([[colors[0],'原函数'],[colors[1],'泰勒多项式']]);
   return html
@@ -254,6 +257,7 @@ function overSecant(p){
  return dx>10&&abs(p.y-y-slope*(p.x-S.x0))*G.u/Math.hypot(1,slope)<(mobile()||p.touch?9:5.5)
 }
 function calcDraw(){
+  if(inLH())return lhDraw();
   if(refreshModels())compileCalculus();syncModelEquations();
   if(inNewton())return drawNewton();
   const {type,x0,h,lo,hi,n}=S,{f,df}=compiled;
@@ -354,8 +358,9 @@ function calcDraw(){
   curveName(f,colors[0],'f(x)');setReadout(out);
   setCursor(S.tool==='pan'?'grab':hover&&(calculusHandle(hover)||overSecant(hover))?'move':'crosshair')
 }
-pages.calc={spec:()=>({label:'f(x)',vars:'x'+params,hint:'用 x 表示自变量，a、b、k 等字母可调节。'}),panel:calcPanel,prepare:prepCalc,draw:calcDraw,
+pages.calc={caption:()=>inLH()?examples.calc[S.index].name+'   '+(S.lh==='loop'?'x':'h')+' = '+pretty(S.lhX,6):null,spec:()=>({label:'f(x)',vars:'x'+params,hint:'用 x 表示自变量，a、b、k 等字母可调节。'}),panel:calcPanel,prepare:prepCalc,draw:calcDraw,
   down(p){
+    if(inLH())return S.tool==='pan'||p.shift?undefined:{key:'lhX'};
     if(inNewton())return {key:'travel'};
     if(S.tool==='pan')return;
     let h=calculusHandle(p);
@@ -368,6 +373,7 @@ pages.calc={spec:()=>({label:'f(x)',vars:'x'+params,hint:'用 x 表示自变量�
     if(overSecant(p))return {key:'h',secantRatio:S.h/(p.x-S.x0)}
   },
   drag(d,p){
+    if(inLH())return lhSelect(p);
     if(inNewton())return newtonSeek(p.px,p);
     if(d.both){d.key=p.px>d.start.px?'hi':'lo';d.both=false}
     if(d.secantRatio){
@@ -377,6 +383,7 @@ pages.calc={spec:()=>({label:'f(x)',vars:'x'+params,hint:'用 x 表示自变量�
     S[d.key]=snapCalcKey(d.key,p);updateRanges()
   },
   click(p){
+    if(inLH()){if(S.tool!=='pan'&&!p.shift){saveUndo();lhSelect(p)}return}
     if(inNewton()){saveUndo();newtonSeek(p.px,p);return}
     if(S.tool==='pan'){if(abs(compiled.f(p.x)-p.y)*G.u<18){modelFocus('raw');flashMath('select',p)}return}
     saveUndo();

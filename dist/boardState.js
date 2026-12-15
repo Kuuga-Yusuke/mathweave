@@ -135,7 +135,7 @@ function gbPrepare(){
  if(board.lesson)S.tool='lesson';
  if(!board.lesson&&S.tool==='lesson')S.tool='pan';
  if(!gbRuler()&&S.tool==='line')S.tool='pan';
- if(S.tool==='draw')notice(L('点两处或拖动绘制直线，按 Esc 取消','Tap twice or drag for a line. Esc cancels.'))
+ if(S.tool==='draw')notice(gbDrawHint())
 }
 function gbRefresh(node){
  gbRefreshArgs(node);

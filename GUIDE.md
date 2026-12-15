@@ -1,6 +1,6 @@
 # 数境 · 数学可视化实验室
 
-**MathWeave 1.9.1**　[English guide](#mathweave-in-english)
+**MathWeave 1.9.2**　[English guide](#mathweave-in-english)
 
 离线包解压后双击 **数境-数学实验室.html**。使用源码时，用浏览器打开 **dist/index.html**。公式解析、绘图、中英切换和作答均在本机完成，无需注册、安装或联网。只有主动点击「核对原题」等来源链接时才会浏览外部网站。
 
@@ -9,7 +9,7 @@
 - 练习和作品保存在当前浏览器。换设备、移动文件或清除缓存前，可先从「导出」保存 JSON 作品，再在另一台设备载入。作品文件只保存当前实验，答题历史和试绘卡进度各自独立。离线文件的存储权限和隔离方式取决于浏览器。
 - 英文题目、推导、图注和提示按同一数学条件编写，保留试卷和题号。英文为教学译文。查看原题的链接指向中文来源。
 
-## 1.9.1 解析几何画板
+## 1.9.2 解析几何画板
 
 **载入课堂画板后**，点 **仅视角** 或按 **0** 回到文件里的视角，保留作图和调参。点 **还原** 恢复载入时的图形、参数和视角，可撤销。另存作品只包含当前画板，打开另存的文件后以它为还原起点。
 
@@ -21,11 +21,13 @@
 - 用数值框右侧箭头或键盘 **↑ / ↓** 调整到相邻整数。比如 3.6 上调到 4，下调到 3。对于离心率等受限参数，整数越界时按小步长调整。直接输入仍可用分数、根号或 `pi`。
 - 选择 **按参数作图 → 直线 → 水平线** 或 **竖直线**。选中直线后，沿 y 轴拖水平线的截距点，沿 x 轴拖竖直线的截距点。拖动两点式直线的一端可绕另一端转动，接近水平或竖直时自动吸附，参数面板随方向切换。按住 **Alt** 可暂时取消吸附。
 
-### 把直线绑定到两个交点
+### 一条直线跟随两个点
 
-1. 载入[圆和椭圆的公共弦](boards/bound-intersections.json)。移动圆心，观察绿色直线。想自己画时，打开吸附，选 **画直线**，先后点两个交点，直线会自动绑定。两个点也可以来自两组不同的图形。
-2. 选中已有直线，点 **绑定交点**。直线上恰好有两个独立交点时会直接绑定，其他情况依次点选高亮交点。可以把绑定线作为下一步作图的依据。依赖于当前直线的交点不会参与选择。
-3. 任一交点消失或两点重合，直线暂停显示。交点恢复后继续跟随。隐藏原图形保留绑定。**解除绑定** 或删除原图形会把直线保留在最后一次有效的位置。按住 Alt 画线可避免自动绑定。
+1. 载入[定点、交点与弦中点](boards/mixed-points.json)。拖动橙色割线 AB 的控制点。紫色直线经过定点 P 和交点 A，虚线经过圆心 O 和弦中点 M。观察量角器。把截距调到 0，O 和 M 重合，无法确定唯一的直线。把截距调回 1.5，OM 恢复。
+2. 新建直线时，打开 **吸附**，选 **画直线**。依次点选两个特殊点，或从一个点拖到另一个点。可以组合定点、交点、圆心、中心、焦点、顶点、弦中点、圆的弧中点等。吸附到曲线上普通位置或整数刻度时，画出的直线不会自动跟随曲线。按住 **Alt** 可临时跳过吸附。
+3. 选中已有直线，点 **绑定两点**。程序会尝试使用已有的两个端点或线上两个明确的点，其他情况请依次点选高亮点。已过一个定点时点 **绑定另一点**。可以用绑定线的交点继续作图，依赖于当前直线的点不会参与选择。
+4. 多个特殊点在同一位置时，选中绑定线，在侧栏切换要跟随的对象。例如，直径的中点与圆心重合。分别选 **弦中点** 和 **圆心**，平移割线，比较结果。想换一对点，选 **重选两点**。按 **Esc** 可取消点选。
+5. 载入[圆和椭圆的公共弦](boards/bound-intersections.json)。拖动圆心直到两图形相离，直线暂停显示。两点再次出现且不重合，直线恢复。隐藏原图形仍保留绑定。**解除绑定** 或删除来源图形会让直线留在最后一次有效的位置。
 
 ### 用动点验证课本定义
 
@@ -49,13 +51,13 @@
 
 ### 从题干开始
 
-离线包的 `boards` 文件夹里有九份课堂画板。点 **导出 → 打开作品文件**，任选一份开始。
+离线包的 `boards` 文件夹里有十份课堂画板。点 **导出 → 打开作品文件**，任选一份开始。
 
 | 课堂主题 | 画板 |
 | --- | --- |
 | 观察曲线 | [含参圆](boards/circle-family.json) · [椭圆的定义](boards/ellipse-definition.json) · [圆和椭圆的公共弦](boards/bound-intersections.json) |
 | 测量与标注 | [弦和弧的中点](boards/chord.json) · [直线夹角与倾角](boards/angles.json) · [四类标注与精确弦长](boards/labels.json) |
-| 联动连线 | [自由割线](boards/linked-secants.json) · [2018 焦点弦](boards/focal-chord.json) · [双曲线与三角形](boards/hyperbola-triangle.json) |
+| 联动连线 | [自由割线](boards/linked-secants.json) · [2018 焦点弦](boards/focal-chord.json) · [双曲线与三角形](boards/hyperbola-triangle.json) · [定点、交点与弦中点](boards/mixed-points.json) |
 
 1. 点 **输入方程**。可以粘贴普通数学写法或 LaTeX，写等式两边，也可以只写等于零的左边。**Shift + Enter** 换行，最多一次 12 条。**添加并绘制** 会保留画板上的其他图形，**单独绘制** 会替换当前画板，按撤销可恢复。每张画板最多 48 个对象。
 2. 试着输入 `x²+y²+2ax−4ay−10a=0`。拖动 a，或点播放。配方得到 `(x+a)²+(y−2a)²=5a²+10a`。圆心为 `(−a, 2a)`，半径平方必须大于零。在 −2 和 0 处各退化为一点，两者之间无实点。一个自由字母且半径平方可展开为至多二次多项式时，面板可给出临界值和范围。
@@ -64,7 +66,7 @@
 
 ### 直接操作点和标签
 
-- 点快捷栏的 **定点**，填入名称和一对坐标，或点 **图上取点**。支持把 `P（√2，3/2）` 粘贴到坐标格中。选中定点后点 **过此点画直线**，再选一点。移动定点，直线随之改变。只经过一个定点时，调整斜率仍会经过它。点眼睛隐藏定点，点 **解除关联** 可独立调整直线。参数框的 **填入定点坐标** 只复制当前数值。
+- 点快捷栏的 **定点**，填入名称和一对坐标，或点 **图上取点**。支持把 `P（√2，3/2）` 粘贴到坐标格中。选中定点后点 **过此点画直线**，再选一点。移动定点，直线随之改变。只经过一个定点时，调整斜率仍会经过它。点眼睛隐藏定点，点 **解除绑定** 可独立调整直线。参数框的 **填入定点坐标** 只复制当前数值。
 - 在普通画板上双击圆心、焦点、顶点、定点或给定点，填入新坐标。灰色坐标由轴方向决定。改圆心会平移整个圆。快捷添加的椭圆和双曲线可以选择横向或竖向，沿轴拖动焦点，保持中心和离心率，另一焦点对称移动。接近整数刻度时会短暂停住。按住 Alt 暂停吸附。由给定点构造的曲线会依照原条件重算。
 - 点图上的标签或侧栏 **点名**，把交点或特殊点改成 A、B、P 等。拖动标签可避开图线。点 **还原此标签位置** 或 **全部自动排布** 恢复。改名和位置随作品保存。由其他图形决定的交点应通过调整原图形移动。
 - 点选对象后按 **Delete** 删除，**撤销** 可恢复。输入文字时 Delete 只编辑文字。**作切线** 会保留已画的直线。
@@ -156,6 +158,24 @@
 - **工程变换**　点时域图看输入式，拖下图读谐波幅值、指定频率的有限窗傅里叶变换，或给定复频率下的有限窗拉普拉斯变换。复数值按当前的幅值、相位、实部或虚部模式显示。
 - **三维空间**　点曲面看公式。点细线或曲面小格，读当地密度、切向分量或法向分量。图中的箭头只表示方向和相对大小。
 
+## 导数进阶实验
+
+**示例库 → 微积分 → 导数** 里有两道洛必达法则的示例。也可以在普通导数面板下方直接打开。点 **导数实验** 回到常规绘图，点 **撤销** 可返回上一个实验状态。
+
+### [从割线看极限](dist/index.html#lhopital)
+
+1. 图上的蓝线是正弦曲线，横坐标用弧度。点 `Q = (h, sin h)` 和原点 O 连成的割线斜率为 `sin h / h`。分子分母分别求导，得到 `cos h / 1`，恰好是 Q 处的切线斜率。
+2. 在数值框输入 `pi/2`。请学生比较橙线和绿线，此时两条斜率分别为 `2/π` 和 0。点 **让 h 减半**、**换到另一侧**，或左右拖动 Q。打开 **平行切线**，观察夹在 0 与 h 之间的横坐标 ξ 满足 `cos ξ = sin h / h`。随着 h 趋近 0，ξ 也趋近 0。
+3. 点 **看比值 → 逼近 0**。原比值和导数比都趋近 1。停在 0 时，原比值没有定义，导数比等于 1。**局部放大** 会把观察区域移到取样点和极限点附近。用 **仅视角** 恢复视图，保留当前 h。
+
+### [能一直洛吗？](dist/index.html#lhopital-loop)
+
+1. 取 `x > 0`。当 x 趋向正无穷时，`A(x) = (eˣ − e⁻ˣ)/(eˣ + e⁻ˣ)` 是 ∞/∞ 型。点 **再洛一次**，上下分别求导后得到 `B(x) = 1/A(x)`。再来一次，回到 A。
+2. 点 **连续洛**，横坐标保持不变，两个读数轮流高亮。点 **暂停**，先让学生说说求导第 101 次会得到什么。只在 A、B 之间循环，无法由此确定极限。
+3. 点 **跳出循环**，分子分母同除以 `eˣ`。点 **向右逼近** 或向右拖动。紫线的高度 `e⁻²ˣ` 趋近 0，两个比值分别从 1 的下方和上方趋近 1。演示取样到 `x = 8`，极限由化简后的式子给出。
+
+**使用条件**　先确认是 0/0 或 ∞/∞ 型。在所考察的一侧，除趋近点外，分子分母都可导，分母及其导数不为 0。若导数比有极限（可为正负无穷），原比值有相同极限。双侧极限应分别考察左右两侧。正弦示例假定已知正弦的导数。若求这个导数用到了所求极限，应另行证明原极限，避免循环论证。
+
 ## 从定积分到曲线与曲面积分
 
 在「微积分」或「三维空间」点 **积分地图**。先把圆的半径从 1 改到 2，沿圆周走的长度变成 2 倍，铺满圆盘的面积变成 4 倍。选择一种积分时，先回答两个问题。在哪儿取小块？每一小块贡献多少？
@@ -227,7 +247,7 @@
 
 ## 用真题练习
 
-选择 **真题 → 高考数学 → 逐卷索引**。点年份所在的卷名可以只看这份卷，点题号直接进入题目。也可查看[逐题目录及来源](真题目录.md)。示例库展示 125 个示例，保留原来的编号以兼容旧作品。样本统计不再列入示例库的推荐列表。独立试绘卡页仍可查到全部 76 张卡。
+选择 **真题 → 高考数学 → 逐卷索引**。点年份所在的卷名可以只看这份卷，点题号直接进入题目。也可查看[逐题目录及来源](真题目录.md)。示例库展示 127 个示例，保留原来的编号以兼容旧作品。样本统计不再列入示例库的推荐列表。独立试绘卡页仍可查到全部 76 张卡。
 
 默认展示 179 道适合看图推导的全国Ⅰ卷真题，共 702 步。点「完整题库」或进入「逐卷索引」可查看基础集合、统计与概率等另外 45 道题。原来的复习记录仍可使用。
 
@@ -346,7 +366,7 @@ Open **dist/index.html** in a recent browser or double-click **数境-数学实�
 
 For the separate card library, keep **数境-LaTeX试绘卡.html** next to the main HTML file with both filenames unchanged. Select **EN**, search in either language, then use **Open graph**. The cards are also available directly inside the lab. Cards 1–66 retain their original numbers and 67–76 introduce the new integral experiments.
 
-### Geometry board in 1.9.1
+### Geometry board in 1.9.2
 
 **After opening a board**, choose **View** or press **0** to restore its camera and keep your edits. **Reset** restores the drawing and view as they were when opened. Undo is available. Saving a project exports only the current drawing. Opening that file makes it the new starting point.
 
@@ -357,9 +377,13 @@ For the separate card library, keep **数境-LaTeX试绘卡.html** next to the m
 - The arrows beside a number or **↑ / ↓** move to the next integer in that direction. From 3.6, up gives 4 and down gives 3. A restricted parameter such as eccentricity can take a smaller step. You can still type a fraction, a root or `pi`.
 - Select **Construct → Line → Horizontal** or **Vertical**. Drag a horizontal line by its intercept on the y-axis, or a vertical line by its intercept on the x-axis. Turn a two-point line by dragging one end. Near the horizontal or vertical direction, it snaps into place and the controls follow. Hold **Alt** to bypass snapping.
 
-**Bind a line to two intersections.** Open [Common chord of a circle and an ellipse](boards/bound-intersections.json) and drag the centre of the circle. To start from scratch, enable snapping and use **Draw line** to pick two intersections. They can belong to different pairs of objects. Hold Alt to avoid automatic binding.
+**Bind a line to two points**
 
-For an existing line choose **Bind intersections**. The app uses two independent intersections already on the line or asks you to pick two highlighted points. A bound line can take part in a later construction. A line pauses while an intersection is missing or the two points coincide. Hiding a parent keeps the binding active. Choosing **Detach** or deleting a parent leaves the last valid line in place.
+1. Open [Fixed point, intersection and midpoint](boards/mixed-points.json). Drag an orange handle on AB. The purple line passes through fixed P and moving intersection A. The dashed line goes through centre O and chord midpoint M. Watch the protractor. Set the intercept to 0 so O and M coincide. They no longer determine a unique line. Restore 1.5 to bring OM back.
+2. Enable **Snap**, choose **Draw line** and tap two key points or drag from one to the other. Combine fixed points, intersections, centres, foci, vertices, chord midpoints and arc midpoints of circles. Snapping to an ordinary place on a curve or to a grid tick creates no such dependency. Hold **Alt** to bypass snapping.
+3. For an existing line, choose **Bind two points**. MathWeave looks for two existing handles or an unambiguous pair on the line. Otherwise, choose two highlighted points. If one endpoint is pinned, choose **Bind second point**. You can construct more lines using intersections on bound lines. Points that depend on the current line are excluded.
+4. When several points coincide, select the bound line and choose which point to follow in the panel. For instance, the midpoint of a diameter is the centre of the circle. Try choosing each role and translating the secant. **Repick** chooses a new pair. **Esc** cancels the selection.
+5. Open [Common chord of a circle and an ellipse](boards/bound-intersections.json). Drag the circle away. The line pauses when an intersection is missing or the two endpoints coincide. Bring the points back to resume. Hiding a source keeps the binding active. **Detach** or delete a source to keep the last valid line in place.
 
 **Explore a definition.** Choose **Definition** and drag P or play its slider. Switch the focal distance and semi-axes on independently.
 
@@ -381,13 +405,13 @@ Try [Hyperbola and triangle](boards/hyperbola-triangle.json). **Segments** trims
 - Click a label or choose **Labels** to rename a point. Drag text away from the diagram. **Reset position** and **Reset all positions** restore automatic placement. Project files remember names and placement. Move an intersection by adjusting its parent objects.
 - Click a line and press **Delete**. Undo restores it. Making a tangent preserves your existing lines.
 
-The offline ZIP includes nine classroom boards. Choose **Export → Open project** and select a file from `boards`.
+The offline ZIP includes ten classroom boards. Choose **Export → Open project** and select a file from `boards`.
 
 | Topic | Boards |
 | --- | --- |
 | Curves | [Circle family](boards/circle-family.json) · [Definition of an ellipse](boards/ellipse-definition.json) · [Common chord of a circle and an ellipse](boards/bound-intersections.json) |
 | Measuring and labelling | [Chord and arc midpoints](boards/chord.json) · [Line angles](boards/angles.json) · [Labels and exact chord length](boards/labels.json) |
-| Linked lines | [Moving secant](boards/linked-secants.json) · [2018 focal chord](boards/focal-chord.json) · [Hyperbola and triangle](boards/hyperbola-triangle.json) |
+| Linked lines | [Moving secant](boards/linked-secants.json) · [2018 focal chord](boards/focal-chord.json) · [Hyperbola and triangle](boards/hyperbola-triangle.json) · [Fixed point, intersection and midpoint](boards/mixed-points.json) |
 
 Choose **Equation** and enter an equality in plain maths or LaTeX. A single expression is set equal to zero. Use **Shift + Enter** for a new line, up to 12 equations per entry. Add them to the existing board, or choose **Draw alone** and use Undo to get the old board back. A board holds up to 48 objects.
 
@@ -458,6 +482,24 @@ In **Squaring**, the input 1 + i gives 2i at height 2. Move around the origin on
 ### Read the temporary labels
 
 Drag Q in the derivative experiment to compare the secant and tangent slopes. Move an integration limit to see the signed integral. In the complex plane, the label pairs z with its image w. On the transforms screen, click the time plot for the input formula or drag the spectrum for a harmonic or finite-window transform value. Pick a point on a wire or a patch on a surface to inspect the density or the component that contributes to the integral.
+
+### Two extensions for derivatives
+
+Open **Examples → Calculus → Derivative** or scroll to **L’Hôpital’s rule** in an ordinary derivative experiment. Choose **Derivatives** to return to the standard graph. Undo brings back the preceding experiment.
+
+**[Two slopes](dist/index.html#en/lhopital)**
+
+1. The blue curve shows sine in radians. The secant from O to `Q = (h, sin h)` has slope `sin h / h`. Differentiating the top and bottom separately gives `cos h / 1`, the slope of the tangent at Q.
+2. Enter `pi/2`. The orange and green slopes are `2/π` and 0. Choose **Halve h** or **Other side**, or drag Q. Turn on **Parallel**. The point of contact has a coordinate ξ between 0 and h with `cos ξ = sin h / h`. As h approaches 0, so does ξ.
+3. Choose **Ratios → Approach 0**. Both values approach 1. At 0 the original quotient is undefined while the derivative ratio equals 1. **Zoom in** brings the sample and limit point into focus. **View** restores the camera and keeps h.
+
+**[An endless loop](dist/index.html#en/lhopital-loop)**
+
+1. For `x > 0`, consider `A(x) = (eˣ − e⁻ˣ)/(eˣ + e⁻ˣ)` as x tends to positive infinity. Both parts tend to infinity. Select **One more** to differentiate each part. The ratio becomes `B(x) = 1/A(x)`. Another step returns to A.
+2. **Run loop** holds x fixed while the two values take turns lighting up. Choose **Pause** and predict which expression appears at step 101. The loop itself cannot determine the limit.
+3. Choose **Break the loop** to divide both parts by `eˣ`. Choose **Move right** or drag right. As the purple graph `e⁻²ˣ` tends to 0, the two ratios approach 1 from below and above. Sampling stops at `x = 8`. The simplified formula gives the limit.
+
+**When the rule applies**　Start with 0/0 or ∞/∞. On the side of approach, both functions must be differentiable away from the point. The denominator and its derivative must be nonzero. If the ratio of derivatives has a limit, possibly infinite, so does the original ratio, with the same limit. For a two-sided limit check both sides. The sine example assumes a known derivative. If that derivative relied on the same limit, prove the limit independently to avoid circular reasoning.
 
 ### What does an integral add up?
 

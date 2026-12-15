@@ -112,7 +112,8 @@ function gallery(mod){
     examples[mod].map((e,i)=>({e,i})).sort((a,b)=>Number(!!b.e.data.spotlight)-Number(!!a.e.data.spotlight)||Number(!!b.e.data.checkmark)-Number(!!a.e.data.checkmark)).forEach(({e,i})=>{
       if(e.type!==k)return;
       const raw=e.data.raw||e.data.curves?.[0]?.raw;
-      let preview='';if(raw)try{preview=formula(toTex(parseMath(raw)))}catch{}
+      let preview='';if(e.data.lh)preview=formula(lhExpression(e.data.lh==='loop'));
+      else if(raw)try{preview=formula(toTex(parseMath(raw)))}catch{}
       body+=`<button class="excard" data-act="load:${mod}:${i}"><b>${e.name}</b>${preview}<span class="small">${e.hint}</span></button>`
     });body+='</div>'
   }

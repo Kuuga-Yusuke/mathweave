@@ -310,6 +310,14 @@ html[lang=en] .gb-chord .gb-jumps button{font-size:.74rem;padding:4px}
 .gb-link-formula.muted{color:var(--soft)}
 .gb-link-formula .icon-only{width:29px;height:30px;color:#617695}
 .gb-bound .formula{overflow:auto}
+.gb-bound .between{flex-wrap:wrap;gap:7px}
+.gb-bound .gb-small{gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.gb-bound-point{display:flex;min-width:0;align-items:center;gap:6px;padding:7px 0 2px;font-size:.84rem;line-height:1.4;color:#435679}
+.gb-bound-point::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--source);flex:none}
+.gb-bound-point>span,.gb-bound-point select{min-width:0;overflow-wrap:anywhere;flex:1}
+.gb-bound-point select{width:0;max-width:100%;padding:6px 22px 6px 5px;border:1px solid #c9dcf3;border-radius:6px;color:#135a9a;font:inherit;background-color:#f6faff;background-position:right 4px center;cursor:pointer;text-overflow:ellipsis}
+.gb-bound-point select:focus-visible{outline:2px solid #6588ed;outline-offset:1px}
+.gb-bound-point b{max-width:55%;text-align:right;overflow-wrap:anywhere;color:#223963;font-weight:500;font-variant-numeric:tabular-nums}
 
 
 #gbDemoTools{display:contents}

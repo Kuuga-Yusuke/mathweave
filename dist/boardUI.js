@@ -67,7 +67,7 @@ function gbInspector(n){
   const pins=v.pins?.filter(Boolean)||[];
   if(pins.length){
    const names=pins.map(id=>esc(gbFixedName(gbNode(id)))).join(english?', ':'、');
-   controls='<div class="between gb-pinned"><strong>'+L('经过定点 ','Through ')+names+'</strong>'+button('gbUnpin:'+n.id,'',L('解除关联','Detach'),'tiny-action')+'</div>'
+   controls='<div class="between gb-pinned"><strong>'+L('经过定点 ','Through ')+names+'</strong>'+button('gbUnpin:'+n.id,'',L('解除绑定','Detach'),'tiny-action')+'</div>'
   }
   if(pins.length<2)controls+=check(p+'vertical',L('竖直线','Vertical'))+group(method==='horizontal'&&!pins.length?field('c',method)+field('m','slope',-4,4):
    (n.line.vertical?'':field('m',method,-4,4))+(pins.length?'':field('c',method)));
@@ -99,9 +99,11 @@ function gbPanel(){
   button('gbNames','tags',L('点名','Labels'),'tiny-action',L('修改点名与标注位置','Edit point names and labels'),15)+
   button('gbCircle'+(circle?':'+circle.id:''),'circle',L('圆的定理','Circle lab'),'tiny-action','',15)+
   (nodes.length?ib('gbFit','scan',L('适应画板图形','Fit objects'),'',16)+ib('gbClear','trash-2',L('清空画板','Clear board'),'',15):''),'gb-small'));
+ // Keep the two sources and the detach action together, ahead of chord tools.
+ const details=gbInspector(n),tools='<div id="gbFocusTools"></div>';
  return '<div class="gb-panel">'+gbCasePanel()+top+shelf+actions+'<div class="gb-list">'+nodes.map(gbListRow).join('')+'</div>'+
  (nodes.length?'<div class="gb-visibility">'+geoToggle()+check('board.coords',L('交点坐标','Intersections'))+'</div>':'')+
- '<div id="gbFocusTools"></div>'+gbInspector(n)+'</div>'
+ (n?.item.binding?details+tools:tools+details)+'</div>'
 }
 function gbMetrics(n){
  const o=n?.conic;if(!o)return '';
@@ -115,7 +117,7 @@ function gbSyncPanel(){
  const n=gbCurrent();
  for(const node of compiled.gb){
   const el=$('gbEq'+node.id);if(!el)continue;
-  const html=node.paused?L('等待交点','Waiting'):node.join?'<span data-no-i18n>'+esc(gbJoinDescription(node))+'</span>':K(node.conic?.tex||node.tex||'');
+  const html=node.paused?L('等待两点','Waiting'):node.join?'<span data-no-i18n>'+esc(gbJoinDescription(node))+'</span>':K(node.conic?.tex||node.tex||'');
   syncHTML(el,html);$('gbName'+node.id).textContent=gbName(node)
  }
  if(n?.item.binding&&$('gbBoundLive'))syncHTML($('gbBoundLive'),gbBoundLive(n));
