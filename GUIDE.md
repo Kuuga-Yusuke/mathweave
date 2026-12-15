@@ -1,6 +1,6 @@
 # 数境 · 数学可视化实验室
 
-**MathWeave 1.7**　[English guide](#mathweave-in-english)
+**MathWeave 1.8**　[English guide](#mathweave-in-english)
 
 离线包解压后双击 **数境-数学实验室.html**。使用源码时，用浏览器打开 **dist/index.html**。公式解析、绘图、中英切换和作答均在本机完成，无需注册、安装或联网。只有主动点击「核对原题」等来源链接时才会浏览外部网站。
 
@@ -9,7 +9,38 @@
 - 练习和作品保存在当前浏览器。换设备、移动文件或清除缓存前，可先从「导出」保存 JSON 作品，再在另一台设备载入。作品文件只保存当前实验，答题历史和试绘卡进度各自独立。离线文件的存储权限和隔离方式取决于浏览器。
 - 英文题目、推导、图注和提示按同一数学条件编写，保留试卷和题号。英文为教学译文。查看原题的链接指向中文来源。
 
-## 1.7 调曲线、读坐标
+## 1.8 解析几何画板
+
+### 从题干开始
+
+离线包的 `boards` 文件夹有三份现成的课堂画板。点 **导出 → 打开作品文件**，可载入[含参圆](boards/circle-family.json)、[弦和弧的中点](boards/chord.json)或[直线夹角与倾角](boards/angles.json)。
+
+1. 点 **输入方程**。可以粘贴普通数学写法或 LaTeX，写等式两边，也可以只写等于零的左边。**Shift + Enter** 换行，最多一次 12 条。**添加并绘制** 会保留画板上的其他图形，**单独绘制** 会替换当前画板，按撤销可恢复。每张画板最多 48 个对象。
+2. 试着输入 `x²+y²+2ax−4ay−10a=0`。拖动 a，或点播放。配方得到 `(x+a)²+(y−2a)²=5a²+10a`。圆心为 `(−a, 2a)`，半径平方必须大于零。在 −2 和 0 处各退化为一点，两者之间无实点。一个自由字母且半径平方可展开为至多二次多项式时，面板可给出临界值和范围。
+3. 选择画布中的图形或侧栏条目切换对象。交叠处连续点选可轮换。图形名称旁的下拉框可换表达式，参数滑块随之改变。含参原式切换后可以按当前数值探索另一种形式，再选 **原式与参数** 恢复原来的参数族。画板上不同对象的同名字母分别调整。
+4. 在 **函数绘图 → 隐式曲线** 里点 **加入解析几何画板**，带入当前曲线、等值高度及已有辅助直线。已识别的无字母圆锥曲线会直接转换为几何参数。点选画板对象后也可以送回隐式绘图，或查看参数式、极坐标表示。
+
+### 已知条件不同，画法也可以不同
+
+点 **按参数作图**，先选图形，再选已知条件。输入框支持 `1/3`、`√2` 和 `pi`。预览正确后点 **添加到画板**。想先放一个图形再修改，直接点顶部的图形名即可。
+
+| 图形 | 可用条件 | 可以讨论的问题 |
+| --- | --- | --- |
+| 直线 | 两点、点斜式、斜截式、一般式、截距式、一点与倾角或竖直线 | 两点的横坐标相等时，为什么斜率不存在？ |
+| 圆 | 圆心与半径、直径端点、三个不共线的点或一般式 | 三点共线时，两条垂直平分线还有交点吗？ |
+| 椭圆和双曲线 | 中心、半轴与旋转角，两焦点与定长，两焦点与一点，或一般二次式 | 距离和要大于焦点间距。距离差的绝对值要大于零且小于焦点间距。 |
+| 抛物线 | 顶点与焦距参数、顶点与焦点、焦点与准线或一般二次式 | 此处 p 是顶点到焦点的距离，局部方程为 `v²=4pu`。 |
+| 五点定曲线 | 输入五对坐标。由实际解判定类型 | 重复点、共线点或退化二次式可能无法确定唯一的非退化圆锥曲线。 |
+
+- **绘图调整** 可选对象、颜色、线宽、实线、虚线、点线和点划线。打开图形方程或中心、焦点坐标可直接标在图上。画布下方 **交点坐标、特殊点坐标、弦长、角度** 各管一类。四项都关掉即可隐藏这几类标注。侧栏计算、点和曲线仍保留。
+- **画直线** 可以点两次，也可以按住拖动。按 Esc 放弃第一点。点 **调直线** 后拖动控制点。靠近普通曲线、直线时轻吸附，特殊点和相切方向优先。按住 Alt 临时绕开吸附。磁铁关闭全部吸附。**绘图调整** 中也可单独关掉轻吸附。
+- **量角器** 里选择两条直线或坐标轴，也可点 **点选两线** 再依次点图。垂直时显示 90°，平行或重合时夹角为 0°。点 **看补角** 比较另一个角。倾角从 x 轴正向逆时针量起，在 0° 到 180° 之间，包含 0°，不包含 180°。
+- **只看弦** 适用于直线与圆或椭圆有两个交点的情形。多条线时在侧栏下方选择要研究的曲线与直线。点 **定位中点 M** 可把弦中点移到视野中央，缩放不变。仅圆还可以定位、吸附两段弧的中点 D、E。割线过圆心时，两段都是半圆。点 **恢复直线延长部分** 即可看整条直线。
+- **圆的定理** 优先用所选圆和它的弦。没有圆时使用临时演示圆。可切换垂径定理、直径与直角、圆周角定理、等弦与等弧、半径与切线、切线长定理。拖动彩色点或播放位置角，观察对应的弦、弧和角。圆周角所对的弧不经过角的顶点。**返回画板** 会恢复原作图和视角。
+- 图形太远时点画板标题旁的 **适应画板图形**。点小房子恢复示例视角。图上标注会避让其他文字和控制点，密集时请放大或在侧栏读数。
+- 直线和标准圆锥曲线直接求交，普通隐式曲线按当前视窗数值求交。相切、奇点、过细的分支与接近重合的曲线需要放大复核。重合线没有离散交点列表。数值作图提供观察，证明仍需核对代数条件。
+
+## 调曲线、读坐标
 
 ### 看一条曲线上的关键位置
 
@@ -264,7 +295,35 @@ Open **dist/index.html** in a recent browser or double-click **数境-数学实�
 
 For the separate card library, keep **数境-LaTeX试绘卡.html** next to the main HTML file with both filenames unchanged. Select **EN**, search in either language, then use **Open graph**. The cards are also available directly inside the lab. Cards 1–66 retain their original numbers and 67–76 introduce the new integral experiments.
 
-### Adjust and compare curves in 1.7
+### Geometry board in 1.8
+
+The offline ZIP includes three classroom boards. Choose **Export → Open project** and pick [a circle family](boards/circle-family.json), [chord and arc midpoints](boards/chord.json) or [line angles](boards/angles.json) from the `boards` folder.
+
+Choose **Equation** and enter an equality in plain maths or LaTeX. A single expression is set equal to zero. Use **Shift + Enter** for a new line, up to 12 equations per entry. Add them to the existing board, or choose **Draw alone** and use Undo to get the old board back. A board holds up to 48 objects.
+
+Try `x²+y²+2ax−4ay−10a=0`. Completing the square gives `(x+a)²+(y−2a)²=5a²+10a`. The centre is `(−a, 2a)`. At −2 and 0 the radius vanishes. Between those values there are no real points. Use the boundary buttons and vary a. A single free parameter with a polynomial of degree at most two for the squared radius supports this interval analysis.
+
+Pick an object in the list or on the canvas. Tap again at an overlap to cycle through the objects. The dropdown beside the name changes the equation form and its controls. For a family, explore an equivalent form at the current values, then choose **Original equation** to recover the original family. Identically named parameters on different objects are independent.
+
+**Construct** accepts fractions, square roots and `pi`. Check the preview before adding the object.
+
+| Object | Ways to construct it |
+| --- | --- |
+| Line | Two points, point and slope, slope and intercept, general form, intercepts, point and inclination, or a vertical line |
+| Circle | Centre and radius, diameter endpoints, three noncollinear points, or general form |
+| Ellipse and hyperbola | Centre, axes and rotation, both foci with a distance sum or absolute difference, both foci with a point, or a general quadratic |
+| Parabola | Vertex with focal length, vertex and focus, focus and directrix, or a general quadratic. Here `v²=4pu` uses p for the vertex-to-focus distance. |
+| Five points | The preview identifies the resulting conic. Repeated points, collinearity or a degenerate quadratic can prevent a unique nondegenerate solution. |
+
+- Under **Graphs → Implicit**, use **Add to geometry board** to bring in the current level curve and its guide lines. Numeric conics become editable geometric parameters. An object on the board can also go back to the implicit plot.
+- In **Style**, set colour, stroke, width, equations, centres and foci. The four buttons below the graph toggle intersection coordinates, key point coordinates, chord lengths and angle marks independently. Hide all four for a prediction exercise. Snapping and panel readings stay available.
+- **Draw line** accepts two taps or a drag. Esc cancels an unfinished line. Choose **Move line** to drag its handles. Key points and tangent directions take priority over the gentler snap to a curve or line. Hold Alt to bypass snapping or use the magnet to turn it off. The gentle snap has a separate switch in **Style**.
+- Choose two lines in **Protractor**, or choose an axis. **Pick lines** lets you select them on the canvas. Compare the smaller angle with its supplement. Inclination runs anticlockwise from the positive x-axis, from 0° inclusive to 180° exclusive.
+- Choose a circle or ellipse and a secant. **Chord only** hides both extensions. Locate the midpoint M without changing the zoom. Circles also have two arc midpoints D and E. When the chord is a diameter, each arc is a semicircle.
+- **Circle lab** starts from the chosen circle and secant, or a temporary circle. Try a perpendicular diameter, Thales’ theorem, inscribed angles, equal chords, the radius and tangent, or equal tangent lengths. Drag a point or animate a position angle. **Return to board** restores your objects and view.
+- Use **Fit objects** to frame the construction. Crowded labels may move or make way for handles. Zoom in or read the panel. General implicit curves use numerical intersections in the current window. Very small branches, singularities and near tangencies need checking. Coincident lines have no list of isolated crossings.
+
+### Adjust and compare curves
 
 In **Graphs**, choose **Polar**, **Parametric** or **Implicit**. Open **Key points** to locate a result or point at it on the graph. A green ring signals a snap. A centre or focus can be inspected without moving P off the curve. If several parameter values reach the same point, choose one to see the direction of travel.
 

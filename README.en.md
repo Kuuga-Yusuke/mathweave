@@ -26,12 +26,38 @@ Unzip the folder, open **数境-数学实验室.html** in a browser and choose *
 2. Ask for a prediction. Set the horizontal step h to 1 and then −1. The secant slopes are 1.5 and 0.5. Drag the orange point Q towards P from both sides.
 3. Q snaps to P. At h = 0 the difference quotient is undefined. Pull Q slightly away and observe the slopes approaching 1 from either side. Choose **Hide secant** to leave the tangent on screen. Ask why the derivative is 1.
 
-In **Geometry**, hover over an ellipse to read off its foci, vertices and intersections. Drag an orange handle until the two intersections meet at a point of tangency. Toggle the magnet to turn snapping on or off, or hold Alt to bypass it temporarily.
+## When does an equation describe a circle?
+
+The offline ZIP includes three classroom boards. Choose **Export → Open project** and pick [a circle family](boards/circle-family.json), [chord and arc midpoints](boards/chord.json) or [line angles](boards/angles.json) from the `boards` folder.
+
+Open **Geometry → Equation**. Paste `x²+y²+2ax−4ay−10a=0` or choose **Circle family**, then select **Draw alone**.
+
+![The completed square, centre and open intervals appear beside the circle at a = 1.](docs/family-en.png)
+
+Move `a` from 1 to −1. Where did the circle go? Try the two boundary buttons. At `a = 0` only the origin remains. At `a = −2` the only point is `(2, −4)`. Completing the square gives a squared radius of `5a(a+2)`. The equation describes a circle precisely when **a < −2 or a > 0**.
+
+Select the circle and switch **Original equation** to **Centre and radius** or **General**. You can edit the parameters in the new form and return to the original family later.
+
+## One chord, three midpoints
+
+In **Equation**, enter `x²+y²=25` and `y=3` on separate lines. Use **Shift + Enter** for the line break. Choose **Draw alone**, then **Chord only** to hide the extensions.
+
+![The orange chord runs from (−4, 3) to (4, 3). Buttons locate its midpoint and the midpoints of both arcs.](docs/geometry-en.png)
+
+- M, the midpoint of the chord, is `(0, 3)`. The arc midpoints D and E are `(0, 5)` and `(0, −5)`. Use the buttons to locate them, or move a point close enough to snap.
+- Open **Circle lab** and drag A or B. Why are AM and MB equal? What about the angles AOD and DOB? **Return to board** restores the construction.
+- **Intersections**, **Key points**, **Chord** and **Angles** each control one set of labels. Hide all four before asking for predictions, then reveal the readings one at a time.
 
 <details>
-<summary>See the focus and intersection coordinates on the graph</summary>
+<summary>See the perpendicular diameter and try other constructions</summary>
 
-![A green marker shows the name and coordinates of the left focus of an ellipse.](docs/geometry-en.png)
+![The diameter DE bisects chord AB at right angles. Two equal angles are marked at the centre.](docs/circle-en.png)
+
+Choose **Construct** to make a circle through three points, a line through two, or a parabola from its focus and directrix. You can also fit a conic through five points. Inputs accept fractions and expressions such as `√2`. Pick an object to change its equation form or parameters.
+
+**Protractor** measures two lines or a line and an axis. Try `y=−x` and the x-axis. The smaller angle is 45°, while the inclination is 135°.
+
+**Style** changes colours, strokes and widths. It can display equations, centres and foci. Tap repeatedly where objects overlap to cycle through them. Hold **Alt** to bypass snapping.
 
 </details>
 

@@ -196,6 +196,7 @@ function conicToPolar(o){
   }
 }
 function geoImplicit(){
+  if(gbEnabled()&&gbCurrent()?.tree)return gbCurrent().tree;
   const {a,b,h,k,type}=S,x=sumTerm('x',-h),y=sumTerm('y',-k);
   if(type==='parabola')return ['-',square(y),mulTerm(4*a,x)];
   if(type==='circle')return ['-',sumTerm(square(x),square(y)),a*a];
@@ -250,8 +251,10 @@ Object.assign(actions,{
   geoPolar(){polarDialog(geoImplicit(),'geo')},
   implicitPolarDialog(){polarDialog(fromCartesianSource('implicit'),'implicit')},
   geoParam(){
-    const pair=conicToPair(conicData(geoImplicit()));
-    intoParamPair(...pair,S.type==='parabola'?{t0:-4,t1:4,t:1}:{t0:0,t1:TAU,t:.8})
+    const o=conicData(geoImplicit());
+    if(!o)return toast(L('当前曲线无法直接转换','No direct conversion for this curve'));
+    const pair=conicToPair(o);
+    intoParamPair(...pair,['line','parabola'].includes(o.type)?{t0:-4,t1:4,t:1}:{t0:0,t1:TAU,t:.8})
   },
   implicitParam(){
     const o=conicData(fromCartesianSource('implicit'));

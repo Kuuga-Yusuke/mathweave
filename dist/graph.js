@@ -101,7 +101,7 @@ function chip(px,py,txt,color='#1f2c43',loc='ne',bold=false){
   const small=W<600, font=(bold?'600 ':'500 ')+(small?12:14)+'px "Segoe UI","Microsoft YaHei",Arial,sans-serif';
   g.font=font;let w=Math.ceil(g.measureText(tr(txt)).width)+(small?14:21),h=small?25:31;
   let opts={ne:[12,-h-13],nw:[-w-12,-h-13],se:[12,13],sw:[-w-12,13],n:[-w/2,-h-18],s:[-w/2,18],e:[18,-h/2],w:[-w-18,-h/2],farW:[-w-34,-h/2-5],farE:[34,-h/2+5]};
-  const positions=[opts[loc],...Object.values(opts)];
+  const positions=[loc==='middle'?[-w/2,-h/2]:opts[loc],...Object.values(opts)];
   for(let offset of positions){
     const l=Math.round(px+offset[0]),t=Math.round(py+offset[1]);
     if(!isFree(l,t,w,h))continue;
@@ -198,7 +198,8 @@ function fitView(mult,px=W/2,py=H/2){
   clearFloat();requestDraw()
 }
 function resetView(){
-  delete extra.geoTap;closeMenu();closeMotionTag();clearSnap();
+  delete extra.geoTap;delete extra.gbPin;closeMenu();closeMotionTag();clearSnap();
+  if(gbEnabled()&&S.board.lesson){gbLessonView();hover=null;requestDraw();persist();return}
   if(drawingOverlay()){S.figureView={x:0,y:0,z:1};requestDraw();persist();return}
   const init=S.card!=null&&formulaCards[S.card]?formulaCardState(S.card):currentQuestion()?.setup||examples[S.mod][S.index].data;
   if(S.mod==='complex')liftCameraHome();

@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "current": {
+    "mod": "geo",
+    "type": "ellipse",
+    "index": 0,
+    "view": {
+      "x": -1,
+      "y": 2,
+      "z": 1
+    },
+    "h": 0,
+    "k": 0,
+    "vertical": false,
+    "focus": true,
+    "showLine": true,
+    "tool": "pan",
+    "a": 4,
+    "b": 2.5,
+    "m": 0.45,
+    "c": 0.6,
+    "spin": false,
+    "board": {
+      "items": [
+        {
+          "id": 3,
+          "kind": "implicit",
+          "color": "#2864f6",
+          "width": 3,
+          "dash": "solid",
+          "hidden": false,
+          "locked": false,
+          "raw": "(x²+y²+2ax−4ay−10a)-(0)",
+          "p": {
+            "a": 1
+          },
+          "tune": {
+            "literal1": 2,
+            "literal2": 4,
+            "literal3": 10,
+            "literal4": 0,
+            "gain": 1,
+            "dx": 0,
+            "dy": 0,
+            "stretchX": 1,
+            "stretchY": 1
+          },
+          "level": 0,
+          "focus": true,
+          "ranges": {}
+        }
+      ],
+      "next": 4,
+      "selected": 3,
+      "curve": 3,
+      "line": null,
+      "coords": true,
+      "special": true,
+      "centers": true,
+      "foci": true,
+      "angleLabels": true,
+      "equations": true,
+      "weak": true,
+      "chordLabels": true
+    },
+    "angle": 0,
+    "majorB": false,
+    "ecc": 0.7806247497997998,
+    "custom": true
+  }
+}

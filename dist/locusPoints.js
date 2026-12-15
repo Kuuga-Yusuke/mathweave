@@ -304,10 +304,9 @@ function locParamLandmarks(list){
  }
  locSelfCrossings(list)
 }
-function locImplicitLandmarks(list,conicShape){
+function locImplicitLandmarks(list,conicShape,f=compiled.field,steps=cache.segments||[]){
  // Extrema solve F=F_x=0 or F=F_y=0. A singular point also needs
  // both partials to vanish on the requested level, not just nearby.
- const f=compiled.field,steps=cache.segments||[];
  const grad=p=>locGrad(p,f);
  const solve=(start,key)=>{
    const q={...start},h=2e-5*Math.max(1,abs(q.x),abs(q.y));
@@ -352,7 +351,7 @@ function locImplicitLandmarks(list,conicShape){
 }
 // A square root may stop between two mesh columns. Resolve one-variable
 // restrictions on the radicand using the formula instead of the last pixel.
-function implicitBoundaries(list){
+function implicitBoundaries(list,tree=compiled.model.num,visitLine=locLinePoints){
  const active=new Set();
  let remaining=24;
  function visit(n){
@@ -369,14 +368,24 @@ function implicitBoundaries(list){
      const d=.00002*Math.max(1,abs(t));
      if(fn(t-d)*fn(t+d)>=0)continue;
      active.add(id);
-     locLinePoints({vertical:!horizontal,k:0,c:t},op==='abs'?'corner':'edge',list);
+     // The last bisection midpoint may be one ulp outside a square root's domain.
+     let edge=t;
+     if(op!=='abs'&&fn(edge)<0){
+      let bad=t,good=fn(t+d)>0?t+d:t-d;
+      for(let i=0;i<56;i++){
+       const mid=(good+bad)/2;if(mid===good||mid===bad)break;
+       if(fn(mid)>=0)good=mid;else bad=mid
+      }
+      edge=good
+     }
+     visitLine({vertical:!horizontal,k:0,c:edge},op==='abs'?'corner':'edge',list);
      if(--remaining<=0)break
     }
    }
   }
   for(let i=1;i<n.length;i++)visit(n[i])
  }
- visit(compiled.model.num)
+ visit(tree)
 }
 function locusLandmarks(){
  const id=[cache.id,english,S.mirror,S.includePole,S.lines?.map(l=>[l.vertical,l.k,l.c]),W,H,S.view.x,S.view.y,S.view.z].join('|');

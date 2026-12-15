@@ -142,6 +142,11 @@ function help(){
   <p>${L('拖动 Q 或割线靠近 P 会吸附到 h = 0，此时差商无定义。点「隐藏割线」可单看切线。泰勒展开可用上下箭头或直接输入 0 至 10 的整数改阶数。','Drag Q or the secant towards P to snap to h = 0, where the difference quotient is undefined. Choose Hide secant to isolate the tangent. Use the arrows to step through Taylor orders, or enter an integer from 0 to 10.')}</p>
   <p>${L('在三维函数或参数曲面的「图像样式」选颜色、纯等高线或两者叠加。点俯视，再选一条等高线，比较图上同一高度的位置。','Choose Colour, Contours or Both for a surface or parametric surface. Switch to Top view, then pick a contour to find other points at that height.')}</p>
   <h3>在图上作图</h3><p>点曲线读取坐标。选“直线”后点两次，选“切线”后点曲线。切点可拖动，双击画布可复位。双指捏合或滚轮缩放。三维图支持按住 Shift 或右键平移。</p>
+  <h3>${L('解析几何画板','Geometry board')}</h3>
+  <p>${L('点「输入方程」，每行写一条，例如 x²+y²=25 和 y=3。「添加并绘制」保留原图，「单独绘制」只画本次输入，可撤销。输入 x²+y²+2ax−4ay−10a=0，拖动 a 可看配方与临界值。','Open Equation and enter x²+y²=25 and y=3 on separate lines. Add keeps existing objects. Draw alone replaces them and can be undone. Try x²+y²+2ax−4ay−10a=0 and vary a to see the completed square and boundary values.')}</p>
+  <p>${L('点「按参数作图」，试试三点定圆、两点定直线或五点定圆锥曲线。点选画布中的图形，切换侧栏下拉框里的表达式，拖动相应参数。重合位置可反复点选。','Choose Construct to draw a circle through three points, a line through two or a conic through five. Pick a graph, switch form in its dropdown and adjust the new parameters. Tap repeatedly where graphs meet to cycle between objects.')}</p>
+  <p>${L('「画直线」支持点两处或拖动。「量角器」可选两条直线，也可选 x 轴或 y 轴。「只看弦」隐藏圆或椭圆外的延长部分。点「圆的定理」可拖动圆周上的点，返回时保留画板。','Draw line by tapping twice or dragging. For Protractor, choose two lines or select an axis. Chord only hides the extensions beyond a circle or ellipse. Circle lab lets you move points around the circle and return to your board.')}</p>
+  <p>${L('「绘图调整」可改颜色、线型、线宽，在图上显示方程。画布底部可分别开关交点坐标、特殊点坐标、弦长和角度，隐藏后仍可吸附和在侧栏读数。','Style changes colour, stroke, width and on-graph equations. The four buttons below the graph independently toggle intersections, key point coordinates, chord lengths and angle marks. Snapping and panel readings stay available.')}</p>
   <h3>${L('解析几何读点','Reading coordinates in Geometry')}</h3>
   <p>${L('鼠标靠近曲线或直线就能读坐标。绿色圆环表示吸附到特殊点。选择「作切线」时只吸附曲线上的点。拖动橙色控制点可以让直线经过焦点、中心或顶点，也能吸附到相切的位置。按住 Alt 临时取消吸附。','Hover over a line or a conic for a coordinate readout. A green ring marks a snapped point. The tangent tool uses only points on the conic. Drag a line handle through a focus, centre or vertex, or toward a tangent. Hold Alt to bypass snapping.')}</p>
   <h3>${L('找点、调曲线和比较两条曲线','Find a point, adjust a curve and compare')}</h3>
@@ -200,9 +205,17 @@ function insertText(s){
 function previewFormula(){
   let el=$('preview'),s=$('formula-entry').value.trim(),spec=editSpec;
   $('modal').querySelector('[data-act="commit"]').disabled=true;
+  const solo=spec?.gb&&modal.querySelector('[data-act="gbSolo"]');
+  if(solo)solo.disabled=true;
   try{
     if(spec.rows&&readPieceInputs().some(([v,c])=>!v.trim()||!c.trim()))throw Error(L('请补全每段的表达式和条件','Complete each expression and its condition'));
     if(!s){el.innerHTML='<span class="small">在上方输入，实时预览公式</span>';return}
+    if(spec.gb){
+      const r=gbFormulaPreview(s,gbItem(spec.gbId));
+      el.innerHTML=r.html;if(solo)solo.disabled=false;
+      $('modal').querySelector('[data-act="commit"]').disabled=false;
+      return r
+    }
     const route=detectPlaneInput(s,spec);
     if(route){
       el.innerHTML='<div>'+route.preview+(route.type!==S.type?'<div class="small">确认后转到'+variations.plot[route.type]+'，可撤销返回。</div>':'')+'</div>';
@@ -220,6 +233,7 @@ function commitFormula(){
   if(!previewFormula())return;
   let v=$('formula-entry').value.trim(),key=editSpec.key;
   rememberInput(v,S.mod);
+  if(editSpec.gb)return gbFinish(v);
   if(key!=='new'&&editSpec.original===v){modal.close();return}
   saveUndo();
   const route=detectPlaneInput(v,editSpec);
@@ -251,7 +265,7 @@ function paintPanel(){
   if(!q&&['calc','space'].includes(S.mod))$('panel-title').innerHTML+=button('integralMap','map','积分地图','map-link','积分怎么选',15);
   $('quickOrigin').innerHTML=restoreButton();
   const opts=variations[S.mod];
-  $('controls').innerHTML=(q?promptBox(q):S.mod==='plot'?plotTabs():Object.keys(opts).length>1?seg('type',opts,S.type,S.mod==='kit'||S.mod==='space'?'long':''):'')+(drawingOverlay()?'':module.panel());
+  $('controls').innerHTML=(q?promptBox(q):S.mod==='plot'?plotTabs():gbEnabled()?'':Object.keys(opts).length>1?seg('type',opts,S.type,S.mod==='kit'||S.mod==='space'?'long':''):'')+(drawingOverlay()?'':module.panel());
   $('guide').innerHTML=q?button('exams','notebook-pen','选择其他真题','full outline'):guide();
   if(english){localize($('nav'));localize($('switcher'));localize($('panel-title'));localize($('controls'));localize($('guide'))}
   $$('.math-btn').forEach(fitFormula);

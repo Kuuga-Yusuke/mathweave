@@ -1,0 +1,170 @@
+/* Geometry board. The drawing area stays clear of the controls. */
+.gb-panel,.gb-inspector,.gb-style,.gb-filters,.gb-quick,.gb-lesson,.gb-complete{display:flex;flex-direction:column;min-width:0;gap:10px}
+.gb-panel small,.gb-fields small,.gb-chord small,.gb-lesson small{color:var(--soft);font-weight:450;font-size:.78rem}
+.gb-create{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gb-create button{padding:10px 4px;font-size:.9rem;gap:6px}
+.gb-panel .section-head{margin:0;min-height:28px}
+.gb-panel .section-head h2{font-size:.91rem}
+.gb-small{gap:4px}
+.gb-small .tiny-action{flex:none;padding:5px 7px}
+.gb-small .icon-only,.gb-head .icon-only,.gb-item .icon-only{width:28px;height:29px;padding:3px;color:var(--soft);flex:none}
+.gb-list{display:flex;flex-direction:column;position:relative;gap:4px;max-height:173px;overflow:auto;scrollbar-width:thin}
+.gb-list:empty,#gbFocusTools:empty,#gbMetrics:empty,#gbFamily:empty{display:none}
+.gb-item{display:flex;align-items:center;gap:0;padding:1px 4px 1px 0;border:1px solid var(--line);border-radius:11px;background:white;min-width:0}
+.gb-item.selected{background:color-mix(in srgb,var(--series) 5%,white);border-color:color-mix(in srgb,var(--series) 48%,white)}
+.gb-item.off .gb-object{opacity:.5}
+.gb-object{display:flex;min-width:0;min-height:48px;flex:1 1 auto;padding:4px 8px;justify-content:flex-start;color:var(--ink);text-align:left}
+.gb-object i{color:var(--series);display:grid;place-items:center;width:26px;flex:none}
+.gb-object>span{min-width:0;display:flex;align-items:center;gap:10px}
+.gb-object b{font-size:.8rem;flex:none;line-height:1.2;font-weight:600;color:var(--series)}
+.gb-row-math{overflow:hidden;text-overflow:ellipsis;display:block;white-space:nowrap;min-width:0;font-size:.84rem;padding-block:2px}
+.gb-row-math .katex{font-size:1.04em}
+.gb-visibility,.gb-head,.gb-style-head,.gb-width{display:flex;align-items:center;gap:5px;justify-content:space-between}
+.gb-visibility .check{font-size:.83rem}
+#gbFocusTools,#gbMetrics{display:flex;flex-direction:column;gap:6px}
+.gb-inspector{border-top:1px solid var(--line);padding-top:12px}
+.gb-head .model-badge{flex:none;font-size:.83rem}
+.gb-head select,.gb-pair select,.gb-style select,.gb-lesson select{font-size:.82rem;max-width:100%;font-weight:500;color:var(--ink);background:white;border-radius:8px;border:1px solid #d9e0ec;min-width:0;padding:6px 5px}
+.gb-select,.gb-pair select,.gb-style select{flex:1;min-width:0}
+.gb-head .icon-only:hover,.gb-item .icon-only:hover{color:var(--blue)}
+.gb-item [data-act^="gbDelete"]:hover{color:#c02a42;background:#fff0f0}
+#gbLive,.gb-spec,.gb-complete,.gb-measure,.gb-chord,#gbQuickPreview{border-radius:10px;background:#f5f8fd;padding:10px 12px;min-width:0}
+#gbLive{color:color-mix(in srgb,var(--series) 83%,#0d1930);background:color-mix(in srgb,var(--series) 5%,white)}
+#gbLive .formula,.gb-spec .formula,.gb-complete .formula,.gb-preview .formula,#gbQuickPreview .formula,.gb-lesson .formula{text-align:center;max-width:100%;overflow:auto;padding:4px 2px;scrollbar-width:thin;font-size:.96rem}
+.gb-equals{display:flex;align-items:center;gap:4px;justify-content:center;color:var(--soft);font-size:.76rem}
+.gb-jumps,.gb-bounds,.gb-buttons,.gb-methods,.gb-examples{display:flex;flex-wrap:wrap;gap:5px}
+.gb-methods button,.gb-jumps button,.gb-bounds button,.gb-examples button{font-size:.8rem;line-height:1.25;padding:7px 8px;flex:1 1 auto;background:white;border:1px solid var(--line);color:#405477}
+.gb-methods .active,.gb-methods button:hover,.gb-bounds button:hover,.gb-jumps button:hover,.gb-examples button:hover{color:var(--blue);background:#eaf2ff;border-color:#bad2ff}
+.gb-chord,.gb-measure{display:flex;flex-direction:column;gap:6px;background:#f2f6fd;color:#23446b;font-size:.85rem;padding:8px 10px}
+.gb-chord .tiny-action,.gb-measure .tiny-action{flex:0 1 auto;background:white}
+.gb-measure{background:#eaf8f7;color:#096178}
+.gb-measure strong{display:inline-flex;align-items:center;gap:5px}
+.gb-chord .gb-jumps button{flex:1;padding:5px;min-height:29px;white-space:normal}
+.gb-chord .gb-jumps{display:flex}
+.gb-quick{gap:13px}
+.gb-kinds{display:flex;flex-wrap:wrap;gap:4px;background:var(--wash);border-radius:10px;padding:4px}
+.gb-kinds button{flex:1;padding:8px 4px;font-size:.87rem}
+.gb-kinds .active{background:white;box-shadow:0 2px 5px #234e751a;color:var(--blue);font-weight:600}
+.gb-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;align-items:end}
+.gb-fields.coeff{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gb-fields .field>span{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.gb-fields input{padding:8px 10px}
+.gb-spec .small,#gbQuickPreview .small,.gb-measure .small{margin:4px 0 0;font-size:.8rem;line-height:1.65}
+#gbQuickPreview,.gb-complete{background:#edf8f5;color:#0c6556}
+.gb-complete{gap:5px}
+.gb-previews{width:100%;max-height:208px;overflow:auto}
+.gb-preview{text-align:center;padding:6px}
+.gb-preview b{font-size:.82rem;color:#2457b8}
+.gb-preview+.gb-preview{border-top:1px solid var(--line)}
+.gb-examples{margin-top:7px}
+.gb-pair{gap:6px;justify-content:center}
+.gb-cross-list{max-height:330px;overflow-y:auto;scrollbar-width:thin}
+.gb-links .tiny-action{padding-inline:6px}
+.gb-bar.toolbar button{padding:9px 10px;font-size:.86rem;gap:5px}
+.gb-bar.compact button:not([data-act="gbStyle"],[data-act="tool:draw"],[data-act="gbMeasure"]) span{display:none}
+.gb-bar.mini button:not([data-act="gbStyle"]) span{display:none}
+.gb-bar.mini button{padding:7px 6px;min-width:32px}
+.gb-bar.mini button svg{width:17px;height:17px}
+.gb-bar.smallest button{min-width:0}
+#tools .toolbar.gb-bar.smallest button{width:clamp(31px,9vw,38px);min-width:29px;flex:1 1 31px;padding:4px 2px;gap:2px;font-size:10px}
+#tools .toolbar.gb-bar.smallest button[data-act="gbStyle"]{flex:0 0 55px}
+#tools .toolbar.gb-bar.smallest button[data-act="gbStyle"] span{display:block}
+#tools .gb-bar.smallest .rule{display:none}
+.gb-style{width:275px;max-width:calc(100vw - 44px);padding:10px;gap:12px}
+.gb-style input[type=color]{width:42px;height:32px;cursor:pointer;padding:2px;border:1px solid var(--line);border-radius:7px;background:white}
+.gb-palette,.gb-dashes{display:grid;gap:4px;grid-template-columns:repeat(9,1fr)}
+.gb-dashes{grid-template-columns:repeat(4,1fr)}
+.menu .gb-color{justify-content:center;padding:0;aspect-ratio:1;border-radius:50%;color:white;background:var(--series)}
+.menu .gb-color.on,.menu .gb-color:hover{outline:2px solid var(--series);outline-offset:1px}
+.menu .gb-dashes button{padding:6px 3px;justify-content:center;border:1px solid var(--line)}
+.gb-dashes svg{width:95%;height:19px}
+.gb-width{font-size:.83rem;gap:8px}
+.gb-width input{flex:1;accent-color:var(--blue)}
+.gb-width output{min-width:25px;text-align:end}
+.gb-style .gb-filters{gap:12px}
+.gb-filters .check{font-size:.88rem}
+.gb-style hr{margin:0}
+@media(max-width:760px){
+ .gb-create button{padding:8px 4px}
+ .gb-list{max-height:130px}
+ .gb-item .gb-object{min-height:42px}
+ .gb-fields.coeff .field small{display:none}
+ .gb-kinds button{font-size:.79rem}
+ .gb-quick{gap:9px}
+ .gb-panel{gap:8px}
+ .gb-inspector{gap:9px}
+ .gb-methods button{font-size:.77rem}
+ .gb-fields input{font-size:16px}
+ .gb-bar.mini.toolbar button{font-size:.72rem;gap:2px}
+}
+@media(max-width:355px){
+ #tools .toolbar.gb-bar.smallest button[data-act="gbStyle"]{flex-basis:45px}
+ .gb-head .icon-only{width:25px}
+ .gb-item .icon-only{width:26px}
+ .gb-fields .field>span small{font-size:.71rem}
+}
+.gb-lessons{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.gb-lessons button{background:#f5f7fb;font-size:.84rem;white-space:normal;padding:9px 5px;line-height:1.4}
+.gb-lessons button.active{color:#2357dc;background:#e6efff;font-weight:600}
+.gb-theorem{border:1px solid #d8e4fb;background:#f6f9ff;border-radius:11px;padding:13px;color:#204373}
+.gb-theorem p{font-size:.84rem;margin:7px 0;line-height:1.7}
+.gb-theorem .fact{padding:5px 0}
+.gb-lessons .fact b{font-size:.9rem}
+.gb-lab-bar.toolbar button{padding-inline:8px}
+#tools .toolbar.gb-bar.smallest button[data-act="gbStyle"]{flex-basis:57px}
+#tools .toolbar.gb-bar.smallest button[data-act="gbStyle"] svg{display:none}
+#bottom:has(.gb-labels){max-width:calc(100% - 124px);width:max-content;bottom:15px}
+.gb-labels{display:flex;gap:3px;align-items:stretch;max-width:100%;padding:4px;border:1px solid #dce4f0;border-radius:12px;background:#fffffff7;box-shadow:var(--shadow)}
+.gb-labels button{padding:8px 10px;gap:5px;line-height:1.2;border-radius:8px;font-size:.82rem;color:#65738a}
+.gb-labels button[aria-pressed=true]{background:#edf3ff;color:#215bd1;font-weight:600}
+.gb-labels button[aria-pressed=false] svg{opacity:.62}
+.gb-labels button:hover{box-shadow:inset 0 0 0 1px #99b7ff}
+.gb-labels.short button{padding:8px 7px;font-size:.78rem}
+.gb-labels.short button svg{display:none}
+#stage:has(.gb-labels) #notice{bottom:70px}
+#stage:has(.gb-labels.short) #coord{display:none}
+#bottom:has(.gb-labels.narrow){left:9px;transform:none;max-width:calc(100% - 66px);bottom:9px}
+.gb-labels.narrow{gap:2px;padding:3px}
+.gb-labels.narrow button{padding:8px 7px;font-size:12px;line-height:1.2}
+@media(max-width:390px){
+ .gb-labels.narrow button{padding:8px 5px;font-size:11px}
+ html[lang=en] .gb-labels.narrow button{padding:8px 4px;font-size:10.5px}
+}
+@media(max-width:355px){
+ .gb-labels.narrow button{padding:8px 4px;font-size:11px}
+ html[lang=en] .gb-labels.narrow button{padding:8px 3px;font-size:10px}
+}
+@media(max-width:540px){
+ .gb-kinds button{flex:1 0 auto;min-width:51px}
+ html[lang=en] .gb-kinds button{flex-basis:28%;font-size:.82rem}
+ .gb-spec .formula{font-size:.8rem}
+ .gb-spec .katex{font-size:1em}
+ .gb-fields input{padding:7px 6px}
+}
+@media(max-width:390px){
+ .gb-kinds button{font-size:.8rem;min-width:41px}
+ .gb-spec .formula .katex-html:not(.katex .katex-html .katex-html){white-space:normal}
+ .gb-spec .katex-html>.base{display:inline-block;white-space:nowrap}
+}
+@media(max-width:350px){
+ .gb-kinds button{flex-basis:25%}
+}
+.gb-head .model-badge{max-width:36%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gb-fields input:focus{border-color:#608af7}
+.gb-inspector,.gb-inspector>*,.gb-inspector .sliders,.gb-inspector .slider .var,.gb-inspector .slider .slide-top{min-width:0}
+.gb-inspector .slider .var>span:last-child:not(.katex){overflow:hidden;text-overflow:ellipsis}
+.gb-jumps .tiny-action{white-space:normal}
+.gb-story-line{color:#496381;font-size:.77rem;line-height:1.55}
+.gb-head .gb-select:focus-visible{outline:2px solid #628cfc;outline-offset:1px}
+.gb-shelf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:3px;background:#f4f7fb;border-radius:10px}
+.gb-shelf button{font-size:.77rem;display:flex;align-items:center;justify-content:center;gap:4px;padding:7px 1px;color:#38506d}
+.gb-shelf button:hover{background:white;color:var(--blue);box-shadow:0 1px 6px #28385b14}
+.gb-shelf button svg{width:14px;flex:none}
+html[lang=en] .gb-shelf{display:grid;grid-template-columns:.95fr 1fr 1.36fr 1.24fr .78fr}
+html[lang=en] .gb-shelf button{flex-direction:column;gap:4px;padding-inline:1px;font-size:.72rem}
+@media(max-width:365px){html[lang=en] .gb-shelf button{font-size:10px}}
+#entryActions:has([data-act="gbSolo"]){flex-wrap:wrap;gap:6px}
+#entryActions:has([data-act="gbSolo"]) button{padding-inline:9px}
+@media(max-width:390px){.gb-shelf button svg{display:none}
+ #entryActions:has([data-act="gbSolo"]) button{font-size:.79rem;padding-inline:8px}
+}

@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "current": {
+    "mod": "geo",
+    "type": "ellipse",
+    "index": 0,
+    "view": {
+      "x": 0,
+      "y": 0,
+      "z": 1
+    },
+    "h": 0,
+    "k": 0,
+    "vertical": false,
+    "focus": true,
+    "showLine": true,
+    "tool": "pan",
+    "a": 4,
+    "b": 2.5,
+    "m": 0.45,
+    "c": 0.6,
+    "spin": false,
+    "board": {
+      "items": [
+        {
+          "id": 3,
+          "kind": "line",
+          "color": "#2864f6",
+          "width": 2.6,
+          "dash": "solid",
+          "hidden": false,
+          "locked": false,
+          "m": -1,
+          "c": 1,
+          "vertical": false
+        },
+        {
+          "id": 4,
+          "kind": "line",
+          "color": "#ff723c",
+          "width": 2.6,
+          "dash": "solid",
+          "hidden": false,
+          "locked": false,
+          "m": 2,
+          "c": 1,
+          "vertical": false
+        }
+      ],
+      "next": 5,
+      "selected": 4,
+      "curve": null,
+      "line": 4,
+      "coords": true,
+      "special": true,
+      "centers": true,
+      "foci": true,
+      "angleLabels": true,
+      "equations": true,
+      "weak": true,
+      "chordLabels": true,
+      "measure": {
+        "ids": [
+          3,
+          -1
+        ],
+        "other": false
+      }
+    },
+    "angle": 0,
+    "majorB": false,
+    "ecc": 0.7806247497997998,
+    "custom": true
+  }
+}

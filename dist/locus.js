@@ -27,7 +27,7 @@ function implicitInput(raw){
 }
 function locusPanel(){
   const pol=S.type==='polar';
-  if(S.type==='implicit')return eq('raw','F(x,y)=')+locusPanelTools()+
+  if(S.type==='implicit')return eq('raw','F(x,y)=')+(S.exam?'':button('gbImport','shapes',L('加入解析几何画板','Add to geometry board'),'outline full gb-import'))+locusPanelTools()+
     (S.fromElimination?'<div class="math-tip">这是消元后的全体点。原参数区间可能只覆盖一段。</div>':'')+
     modelPanel(false)+row((compiled.model.conic?button('implicitParam','route','化为参数方程','tiny-action'):'')+button('implicitPolarDialog','radar','极坐标表示','tiny-action'),'smart-links')+
     (S.frozen?'':smartGroup('等值线高度',slider('level','c',-5,5,.05,'F(x,y) = c')+'<p class="small">几何参数对应 F = 0。改变高度会切换到另一条等值线。网格采样可能遗漏孤立点、重合边界与极细分支。</p>',!!S.level));

@@ -97,8 +97,7 @@ function referenceHits(list){
  if(ref.field)referenceImplicit(ref.field,submit);
  else referenceParametric(ref,submit)
 }
-function referenceImplicit(other,submit){
- const f=compiled.field;
+function referenceImplicit(other,submit,f=compiled.field,segments=cache.segments){
  const norm=(a,b)=>Math.hypot(a,b);
  const dist=(q,fn)=>{
   const d=locGrad(q,fn),s=norm(d.x,d.y);
@@ -127,7 +126,7 @@ function referenceImplicit(other,submit){
   submit(p,touch)
  }
  let budget=420;
- for(const [u,v] of cache.segments||[]){
+ for(const [u,v] of segments||[]){
   const a={x:G.X(u[0]),y:G.Y(u[1])},b={x:G.X(v[0]),y:G.Y(v[1])};
   const fa=other(a.x,a.y),fb=other(b.x,b.y);
   if(!finite(fa+fb))continue;

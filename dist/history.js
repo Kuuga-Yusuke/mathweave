@@ -34,7 +34,7 @@ window.addEventListener('storage',e=>{
 });
 function recentTitle(){
  const label=L('历史输入','History');
- return '<div class="entry-heading"><b>'+K(editSpec.label||'f(x)')+'</b><span class="small entry-note">普通表达式 / LaTeX</span>'+
+ return '<div class="entry-heading"><b>'+K(editSpec.gb?'F(x,y)=0':editSpec.label||'f(x)')+'</b><span class="small entry-note">普通表达式 / LaTeX</span>'+
   '<button class="recent-btn" data-act="recents" id="recentToggle" aria-expanded="false" aria-controls="recentPanel" title="'+label+' · Alt + ↑ / ↓">'+I('history',16)+label+'<small id="recentTotal">'+recentInputs.length+'</small></button></div>'
 }
 function recentBody(){
@@ -53,6 +53,7 @@ function updateRecentTitle(){
 }
 function recentPreview(r){
  try{
+   if(editSpec.gb)return gbInputRows(r.text).map(s=>K(gbParse(s).tex)).join('<br>');
    const route=detectPlaneInput(r.text,editSpec);
    if(route)return route.preview;
    const m=compile(r.text,editSpec.vars,!!editSpec.complex);

@@ -276,6 +276,18 @@ const schoolNumbers=(()=>{
        for(const x of solutions(['-',n,m]))add(x,evalTerm(n,{x}))
       }
     }
+  }else if(gbEnabled()&&cache.gb){
+    const nodes=cache.gb.nodes;
+    for(const n of nodes){
+      if(n.line||!n.tree)continue;
+      if(n.conic)conicPairs(n.tree,add);
+      intersect(n.tree,{k:0,c:0},add);intersect(n.tree,{vertical:true,c:0},add)
+    }
+    for(const {a,b,visible} of cache.gb.pairs){
+      if(!visible.length)continue;
+      if(b.line&&a.tree)intersect(a.tree,b.line,add);
+      else if(a.conic&&b.conic)referencePairs(a.tree,b.tree,add)
+    }
   }else{
     const tree=locusTree();
     if(tree){
@@ -296,7 +308,7 @@ const schoolNumbers=(()=>{
       const u=trajectoryAt(q.t??S.t);
       if(simple(u[0])&&simple(u[1])&&(useful(u[0])||useful(u[1]))&&matches(u[0],q.x)&&matches(u[1],q.y))return {x:u[0],y:u[1]}
     }
-    const id=S.mod==='geo'?[S.type,S.a,S.b,S.h,S.k,S.m,S.c,S.vertical,S.showLine].join(':'):
+    const id=gbEnabled()&&cache.gb?cache.gb.sig:S.mod==='geo'?[S.type,S.a,S.b,S.h,S.k,S.m,S.c,S.vertical,S.showLine].join(':'):
       S.type==='plot'?cache.rootSig:[S.type,compiled.modelSig,S.level,S.poleX,S.poleY,S.lines?.map(l=>[l.k,l.c,l.vertical])].join(':');
     if(cache.exactId!==id||!cache.exactPairs){cache.exactId=id;cache.exactPairs=candidates()}
     return cache.exactPairs.find(p=>matches(p.x,q.x)&&matches(p.y,q.y))

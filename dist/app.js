@@ -68,6 +68,7 @@ function openModule(m,i){
   changeModule(m,i)
 }
 function switchType(k){
+  if(gbEnabled()&&gbInputKinds.includes(k))return gbAddDefault(k);
   if(k===S.type)return;
   if(S.mod==='plot'&&Object.hasOwn(variations.plot,k)){gotoPlane(k);return}
   const i=S.mod==='space'&&k==='double'?wedgeExample:examples[S.mod].findIndex(e=>e.type===k);
@@ -111,7 +112,7 @@ function validateProject(v){
       if(typeof x==='number'&&!finite(x))throw Error()
     }
   };
-  checkTree(r);
+  checkTree(r);if(r.board)gbValidate(r);
   for(let [key,x] of Object.entries(model)){
     if(typeof x==='number'&&!finite(r[key]??x)||typeof x==='boolean'&&typeof (r[key]??x)!=='boolean')throw Error()
   }
@@ -279,6 +280,7 @@ document.addEventListener('change',ev=>{
     else{
       saveUndo();set(k,el.checked);
       if(k==='showLine'&&S.mod==='geo')applyLineVisibility(el.checked);
+      if(gbEnabled())gbControlChange(k);
       if(k==='vertical'&&S.pivot)S.c=S.vertical?S.pivot[0]:S.pivot[1]-S.m*S.pivot[0];
       render()
     }
@@ -307,7 +309,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&drag?.kind==='item'&&!drag.camera){e.preventDefault();cancelItemDrag(true);return}
   if((e.ctrlKey||e.metaKey)&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();if(e.shiftKey||e.key==='y')actions.redo();else actions.undo();return}
   if(e.key==='Escape'&&answerOpen()){leaveAnswer();return}
-  if(e.key==='Escape'){closeMenu();stopMotion();if(S.mod==='plot'&&!isLocus())changeTool('pan');else if(isLocus())actions.tool('pan');else{clearFloat();notice('');requestDraw()}return}
+  if(e.key==='Escape'){closeMenu();stopMotion();if(S.mod==='plot'&&!isLocus())changeTool('pan');else if(isLocus())actions.tool('pan');else if(gbEnabled()&&!S.board.lesson)gbTool('pan');else{clearFloat();notice('');requestDraw()}return}
   if(e.key==='?')help();
   if(e.key==='0')resetView();
   if(e.key==='+'||e.key==='=')fitView(1.25);

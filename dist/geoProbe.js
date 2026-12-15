@@ -182,10 +182,11 @@ function snapGeoHandle(d,p){
 function paintGeoProbe(){
  const pointer=hover||extra.geoTap,prev=cache.geoRead;
  cache.geoRead=null;
- if(!G||!pointer||S.mod!=='geo')return;
+ if(!G||!pointer||S.mod!=='geo'||gbEnabled()&&S.board.lesson)return;
  let hit=null;
  if(drag?.moved){
-   if(drag.key==='geoControl'||drag.key==='geoTangent')hit=drag.read;
+   if(gbEnabled()&&drag.read)hit=drag.read;
+   else if(drag.key==='geoControl'||drag.key==='geoTangent')hit=drag.read;
    else if(drag.key==='center'||drag.key==='geoA'||drag.key==='geoB'){
     const h=handles.find(m=>m.key===drag.key);
     if(h)hit={x:h.x,y:h.y,label:drag.key==='center'?L('平移','Shift'):L('轴端点','Endpoint'),kind:'handle'}
@@ -193,7 +194,7 @@ function paintGeoProbe(){
  }else if(prefs.coords||S.tool==='tangent'){
    // Recalculate from screen space after a zoom or a pan.
    const p={...pointer,x:G.X(pointer.px),y:G.Y(pointer.py)};
-   hit=inspectGeo(p,conic(),S.tool==='tangent',prev)
+   hit=gbEnabled()?gbInspect(p,S.tool==='tangent',prev):inspectGeo(p,conic(),S.tool==='tangent',prev)
  }
  if(!hit||!finite(hit.x+hit.y))return;
  cache.geoRead=hit;
@@ -209,6 +210,7 @@ function paintGeoProbe(){
  circ(X,Y,hit.snapped?10.5:8.5,hue+'18','#ffffffdf',3.8);
  circ(X,Y,hit.snapped?10.5:8.5,null,hue,1.9);
  if(!handleAt(X,Y))circ(X,Y,4.5,hue,'#fff',1.6);
- const body=hit.label+(prefs.coords?'  '+pointCanvas(hit,W<500?3:5):'');
- if(!chip(X,Y,body,hue,X>W*.55?'nw':'ne',true)&&prefs.coords)chip(X,Y,coordText(hit.x,hit.y,4),hue,'n',true)
+ const coords=prefs.coords&&(!gbEnabled()||(hit.kinds?.some(k=>k==='intersection'||k==='tangent')?S.board.coords:S.board.special));
+ const body=hit.label+(coords?'  '+pointCanvas(hit,W<500?3:5):'');
+ if(!chip(X,Y,body,hue,X>W*.55?'nw':'ne',true)&&coords)chip(X,Y,coordText(hit.x,hit.y,4),hue,'n',true)
 }

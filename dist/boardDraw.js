@@ -1,0 +1,185 @@
+'use strict';
+function gbPlain(t,priority=0){
+ if(typeof t==='number')return pretty(t,5);
+ if(!Array.isArray(t))return t==='pi'?'π':String(t);
+ const [op,a,b]=t;
+ const rank={'+':1,'-':1,'*':2,'/':2,neg:3,'^':4}[op];
+ const bracket=s=>rank<priority?'('+s+')':s;
+ if(!rank)return (op==='sqrt'?'√':op)+'('+t.slice(1).map(x=>gbPlain(x)).join(',')+')';
+ if(op==='neg')return bracket('−'+gbPlain(a,3));
+ if(op==='^')return bracket(gbPlain(a,5)+({2:'²',3:'³',4:'⁴'}[b]||'^'+gbPlain(b,5)));
+ const left=gbPlain(a,rank),right=gbPlain(b,rank+1);
+ const mid=op==='*'?typeof a==='number'&&/^[a-z(π]/.test(right)?'':'·':op==='-'?' − ':op==='+'?' + ':op;
+ return bracket(left+mid+right)
+}
+function gbPlainEquation(n){
+ if(n.line)return n.line.vertical?'x = '+pretty(n.line.c,5):'y = '+gbPlain(sumTerm(n.line.k?mulTerm(n.line.k,'x'):0,n.line.c));
+ const t=n.tree;
+ if(n.conic&&isOp(t,'-'))return gbPlain(t[1])+' = '+gbPlain(t[2]);
+ return gbPlain(t)+' = 0'
+}
+function gbEquationTag(n){
+ const text=gbPlainEquation(n);
+ let pts=[];
+ if(n.line){
+  const a=gbLineFrame(n.line,S.view);
+  pts=n.clip?.length===2?[locSegFoot(a.p,...n.clip),...n.clip]:[.24,-.26,.1,-.13,.36,-.35].map(t=>a.at(t*Math.min(W,H)/G.u))
+ }else if(n.conic){
+  for(const {pts:list} of n.paths)for(const t of [.12,.39,.88,.65,.24,.51,.31,.72,.56,.16,.46])pts.push(list[Math.floor((list.length-1)*t)])
+ }else for(let i=0;i<n.segs.length;i+=Math.max(1,Math.floor(n.segs.length/30))){
+  const [a]=n.segs[i];pts.push({x:G.X(a[0]),y:G.Y(a[1])})
+ }
+ for(const p of pts){
+  const X=G.x(p.x),Y=G.y(p.y);
+  if(X<4||X>W-4||Y<4||Y>H-4)continue;
+  if(chip(X,Y,text,n.item.color,Y<H/2?'ne':'se',true))return
+ }
+}
+function gbGuide(p,d){
+ const line=planeLine(p,{x:p.x+d.x,y:p.y+d.y});if(line)straight(line.vertical?Infinity:line.k,line.c,'#92a4be',1.45,[6,5])
+}
+function gbGuides(node){
+ const o=node.conic;if(!o)return;
+ if(node.data.focus){
+  if(o.par)gbGuide(o.toWorld(-o.a,0),o.rotated(0,1));
+  if(o.hyp)for(const s of [-1,1])gbGuide(o.toWorld(0,0),o.rotated(o.a,s*o.b))
+ }
+}
+function gbMarks(node){
+ const o=node.conic;if(!o)return;
+ const b=S.board,f=node.data.focus,hue=node.item.color;
+ if(f&&o.circ||b.special&&b.centers&&!o.circ){
+  const p={x:o.h,y:o.k};
+  graphDot(o.h,o.k,hue,(o.par?'V':'O')+(b.special&&b.centers?' '+pointCanvas(p):''),'sw',true)
+ }
+ if(f)o.fs.forEach((p,i)=>graphDot(p.x,p.y,'#8154be','F'+(o.fs.length===1?'':i?'₂':'₁')+(b.special&&b.foci?' '+pointCanvas(p):''),'s',true))
+}
+function gbJoinEdges(edges){
+ // Marching squares emits tiny unordered segments. Join neighbours before
+ // stroking so a dashed curve does not restart its pattern in every cell.
+ const map=new Map(),key=p=>Math.round(p[0]*1e4)+':'+Math.round(p[1]*1e4);
+ for(const l of edges)for(const p of l){const k=key(p);if(!map.has(k))map.set(k,[]);map.get(k).push(l)}
+ const seen=new Set(),paths=[];
+ for(const line of edges){
+  if(seen.has(line))continue;
+  seen.add(line);
+  const chain=p=>{
+   const a=[p];
+   for(;;){
+    const k=key(p),next=map.get(k).find(e=>!seen.has(e));if(!next)return a;
+    seen.add(next);p=key(next[0])===k?next[1]:next[0];a.push(p)
+   }
+  };
+  paths.push(chain(line[0]).reverse().concat(chain(line[1])))
+ }
+ return paths
+}
+function gbStroke(n){
+ const {item:v,line:l,clip:ends}=n;
+ const color=v.color,dash=gbPatternDash(v.dash),width=v.width;
+ if(l){
+  if(ends){
+   if(ends.length===2)segment(ends[0].x,ends[0].y,ends[1].x,ends[1].y,color,width+1,dash);
+   if(ends.length===1)graphDot(ends[0].x,ends[0].y,color)
+  }else straight(l.vertical?Infinity:l.k,l.c,color,width,dash)
+ }else if(n.conic){
+  for(const path of n.paths)poly(path.pts.map(p=>[G.x(p.x),G.y(p.y)]),color,width,null,dash)
+ }else{
+  if(n.joinSrc!==n.segs){n.joinSrc=n.segs;n.joined=gbJoinEdges(n.segs)}
+  for(const list of n.joined)poly(list,color,width,null,dash)
+ }
+}
+function gbLineGrips(n){
+ if(!n?.line||!gbVisible(n.item)||gbLocked(n.item)||n.model)return [];
+ if(drag?.key==='geoControl'&&drag.id===n.id)return [drag.fixed,drag.last||drag.moving];
+ if(n.clip)return n.clip.length===2?n.clip:[];
+ if(n.item.ends?.every(p=>G.x(p.x)>10&&G.x(p.x)<W-10&&G.y(p.y)>66&&G.y(p.y)<H-10))return n.item.ends;
+ const {k:m,c,vertical}=n.line;
+ if(vertical)return [{x:c,y:S.view.y-2},{x:c,y:S.view.y+2}];
+ const j=(S.view.x+m*(S.view.y-c))/(1+m*m),delta=Math.min(5.2,.425*Math.min(W,H)/G.u)/Math.hypot(1,m);
+ return [j-delta,j+delta].map(x=>({x,y:m*x+c}))
+}
+function gbDefiningPoints(n){
+ const {args:v,form}=n.item;if(!form)return [];
+ const names={triple:['A','B','C'],diameter:['A','B'],five:['A','B','C','D','E'],foci:['F₁','F₂'],focusPoint:['F₁','F₂','P'],vertexFocus:['V','F'],directrix:['F']}[form];
+ return names?names.map((label,i)=>({...gbPoint(v,i+1),label})):[]
+}
+function gbReserveGrips(){
+ const reserve=p=>{const x=G.x(p.x),y=G.y(p.y);occupied.push([x-10,y-10,x+10,y+10])};
+ if(S.tool==='line')gbLineGrips(gbRuler()).forEach(reserve);
+ if(S.tool==='shift'){
+  const n=gbShape(),o=n?.conic;
+  if(n)gbDefiningPoints(n).forEach(reserve);
+  if(o){reserve(o.toWorld(o.a,0));if(!o.circ&&!o.par)reserve(o.toWorld(0,o.b))}
+ }
+ for(const n of cache.gb.nodes){
+  if(n.conic&&n.data.focus)n.conic.fs.forEach(reserve);
+  if(n.conic&&(S.board.centers||n.conic.circ&&n.data.focus))reserve({x:n.conic.h,y:n.conic.k})
+ }
+}
+function gbGrips(){
+ cache.linePts=[];
+ if(S.tool==='line'){
+  const n=gbRuler();cache.linePts=gbLineGrips(n);
+  cache.linePts.forEach(({x,y},i)=>grabDot(x,y,n.item.color,'','geo'+i));return
+ }
+ if(S.tool!=='shift')return;
+ const n=gbShape();if(!n||!gbVisible(n.item)||gbLocked(n.item))return;
+ const o=n.conic,color=n.item.color,def=gbDefiningPoints(n);
+ if(def.length){
+  def.forEach((p,i)=>grabDot(p.x,p.y,color,p.label,'gbGiven'+(i+1),i%2?'nw':'ne'));return
+ }
+ if(n.symbolic||n.problem)return;
+ if(n.model&&!n.model.conic){
+  const m=n.model,x=m.val('dx'),y=m.val('dy'),s=Math.min(2.2,118/G.u);
+  if(m.roles.stretchX){
+   const a=x+s*m.val('stretchX'),b=y+s*m.val('stretchY');
+   segment(x,y,a,y,color,1.7,[5,4]);segment(x,y,x,b,colors[3],1.7,[5,4]);
+   grabDot(a,y,color,L('横向伸缩','Scale x'),'gbSX','se');grabDot(x,b,colors[3],L('纵向伸缩','Scale y'),'gbSY','nw')
+  }
+  if(m.roles.dx)grabDot(x,y,colors[2],L('平移','Move'),'center','sw');return
+ }
+ if(!o||n.model&&n.data.level!==0)return;
+ const {h,k,a,b}=o,P=o.toWorld(a,0);
+ segment(h,k,P.x,P.y,color,1.55,[5,4]);
+ if(!o.circ&&!o.par){
+  const Q=o.toWorld(0,b);
+  segment(h,k,Q.x,Q.y,colors[3],1.55,[5,4]);
+  grabDot(Q.x,Q.y,colors[3],S.board.special?'b = '+pretty(b):'','geoB','nw')
+ }
+ grabDot(P.x,P.y,color,S.board.special?(o.par?'p':o.circ?'R':'a')+' = '+pretty(a):'','geoA','ne');
+ grabDot(h,k,colors[2],S.board.special&&S.board.centers?'':o.par?L('顶点','Vertex'):L('中心','Centre'),'center','sw')
+}
+function gbDraw(){
+ if(S.board.lesson)return gbDrawLesson();
+ gbToolbar();viewport(14,10);grid();gbLabelsBar();
+ const scene=gbScene(),active=gbCurrent();
+ for(const node of scene.nodes)gbGuides(node);
+ for(const node of scene.nodes)if(node!==active)gbStroke(node);
+ if(scene.nodes.includes(active))gbStroke(active);
+ for(const node of compiled.gb)if(node.single&&gbVisible(node.item))graphDot(node.single.x,node.single.y,node.item.color,S.board.special?'P '+pointCanvas(node.single):'P','ne',true);
+ gbReserveGrips();
+ if(S.board.angleLabels)gbPaintAngle();
+ const pair=gbPairFor(gbShape(),gbRuler());
+ if(extra.gbPin&&(extra.gbPin.cross?S.board.coords:S.board.special)){
+  const p=extra.gbPin;
+  graphDot(p.x,p.y,'#07856c',p.label+' '+pointCanvas(p),'ne',true)
+ }
+ for(const p of scene.cross)graphDot(p.x,p.y,'#213451',S.board.coords?p.name+' '+pointCanvas(p,4):'',p.x>S.view.x?'ne':'sw');
+ for(const n of scene.nodes)gbMarks(n);
+ if(S.board.chordLabels)for(const p of scene.pairs){
+  if(p.length&&(p===pair||p.b.item.clipTo===p.a.id)){
+   const m=p.mid;gbMarkMidpoint(m,p.b.item.color,p.length)
+  }
+ }
+ if(S.board.equations)for(const n of scene.nodes)gbEquationTag(n);
+ gbGrips();gbDrawDraft();
+ const target=hover&&handleAt(hover.px,hover.py);
+ setCursor(target?'move':['draw','tangent','measure'].includes(S.tool)?'crosshair':'grab');
+ gbSyncPanel();gbReadout()
+}
+function gbMarkMidpoint(p,color,length){
+ const X=G.x(p.x),Y=G.y(p.y);
+ circ(X,Y,4.3,color,'#fff',1.8);
+ chip(X,Y,L('弦长 ','Chord ')+pretty(length,4),color,'s',true)
+}

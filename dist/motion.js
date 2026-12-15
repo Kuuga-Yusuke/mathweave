@@ -97,6 +97,13 @@ function motionContents(tag){
       else if(tag.selection&&finite(tag.selection.x))brief=coordText(tag.selection.x,o.fn(tag.selection.x),4);
       else if(key!=='slider'&&model.roles[key])brief=hi(model.roles[key].sym,model.val(key))
     }
+  }else if(gbEnabled()){
+    if(S.board.lesson||key==='gbDraft')return;
+    const n=key==='geoControl'||key==='geoLine'||key==='geoTangent'?gbRuler():gbCurrent();
+    if(!n)return;
+    color=n.item.color;eqs=[n.conic?.tex||n.tex];
+    brief=n.problem||gbName(n);
+    if(n.line&&gbShape())brief=gbPairFor(gbShape(),n)?.cut?.kind||brief;
   }else if(S.mod==='geo'){
     if(S.showLine!==false&&(control==='m'||control==='c'||['geoTangent','geoControl','geoLine'].includes(key))){
       color=colors[1];eqs=[S.vertical?'x='+texNum(S.c):'y='+lineTex(S.m,S.c)];brief=S.threeCircles?(S.vertical?L('竖直线','Vertical line'):hi('m',S.m)):conic().kind

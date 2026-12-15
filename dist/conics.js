@@ -17,6 +17,7 @@ function updateEcc(){
   S.ecc=ellipseE(a,b,o.hyp)
 }
 function validateControls(key,v){
+  if(gbEnabled())gbValidateControl(key,v);
   const o=axisControl();
   if(key==='ecc'&&o){
     if(o.hyp?v<=1||v>100:v<0||v>=1)throw Error(o.hyp?'双曲线离心率须大于 1，本工具上限为 100':'椭圆离心率须满足 0 ≤ e < 1')
@@ -38,6 +39,7 @@ function changeControl(key,v){
     set(key,v);
     if(o&&(key===o.a||key===o.b))updateEcc()
   }
+  if(gbEnabled())gbControlChange(key);
   if(S.type==='implicit')delete S.pick;
   if(isLocus()){delete S.locPin;if(key==='t')delete S.onMirror}
   if(S.type==='plot'&&key.startsWith('lines.'))extra.pinned=null;
