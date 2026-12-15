@@ -129,7 +129,7 @@ function motionContents(tag){
     }
     if(S.mod==='complex'){
       const z=new Complex(S.re,S.im),w=compiled.z(S.re,S.im);
-      brief='z = '+complexText(z,3)+'   →   w = '+tr(complexText(w,3))
+      brief='z = '+complexText(z,3)+(W<=360?'\n→  ':'   →   ')+'w = '+tr(complexText(w,3))
     }
     if(S.mod==='space'){
       const swatch=$('meq-'+model.key)?.closest('.equation')?.querySelector('.swatch');
@@ -151,7 +151,13 @@ function motionUpdate(){
   const el=$('dragMath'),content=data.eqs.map(s=>'<div class="drag-tex">'+K(s)+'</div>').join('');
   const label=data.brief?'<div class="drag-sub">'+esc(tr(data.brief))+'</div>':'';
   el.style.setProperty('--series',data.color);syncHTML(el,content+label);
-  const maxH=Math.max(40,Math.min(H*.33,136));
+  // Reserve the actual side controls before measuring. Font metrics can make
+  // a single readout too wide for the remaining space on a small screen.
+  const corner=$('corner');
+  const gutter=corner.offsetWidth?Math.max(20,W-corner.offsetLeft+18):20;
+  const maxH=Math.min(Math.max(40,H-24),Math.max(96,Math.min(H*.33,136)));
+  el.style.maxHeight=maxH+'px';
+  el.style.maxWidth=W<=480?Math.max(100,W-gutter)+'px':'';
   for(let formula of el.querySelectorAll('.drag-tex')){
     const m=formula.querySelector('.katex');if(!m)continue;
     if(!m.dataset.sized){
@@ -178,7 +184,10 @@ function motionUpdate(){
       const r=node.getBoundingClientRect();if(!r.height||!r.width)continue;
       protectedAreas.push([r.left-stage.left-5,r.top-stage.top-5,r.right-stage.left+5,r.bottom-stage.top+5])
     }
-    const left=11,right=Math.max(left,W-65-w);
+    const left=11,right=Math.max(left,W-gutter-w+left);
+    for(const [l,t,r,b] of protectedAreas){
+      possible.push([bx,t-h-2],[bx,b+2],[l-w-2,y-h/2],[r+2,y-h/2])
+    }
     possible.push([left,y-h-pad],[right,y-h-pad],[left,y+pad],[right,y+pad],[right,ceiling],[right,floor-30]);
     if(S.mod==='signal'&&cache.chart){
       const c=cache.chart,above=c.top-38-h;
@@ -198,7 +207,7 @@ function motionUpdate(){
       if(cost<best){best=cost;x0=a;y0=b}
     }
   }
-  el.style.maxHeight=maxH+'px';el.style.left=Math.round(x0)+'px';el.style.top=Math.round(y0)+'px';
+  el.style.left=Math.round(x0)+'px';el.style.top=Math.round(y0)+'px';
   el.classList.add('shown');tag.shown=true
 }
 function previewPreviousCurve(){

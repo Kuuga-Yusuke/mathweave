@@ -38,6 +38,13 @@ try{
     }
     await select('complex','domain');const handle=k=>pt('((a)=>[a.px,a.py])(handles.find(v=>v.key==="'+k+'"))');
     let [x,y]=await handle('z');await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x-18,y+15,{steps:3});await tag('complex',/^w=/,/→/);await p.mouse.up();
+    if(width===320){
+      // Reproduce a wider fallback font without requiring a particular OS.
+      const style=await p.addStyleTag({content:'#dragMath .drag-sub{font-size:13px;letter-spacing:.35px}'});
+      [x,y]=await handle('z');await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+10,y+21,{steps:3});await tag('wide-complex',/^w=/,/→/);
+      assert.ok(await ev('(()=>{let e=$("dragMath").querySelector(".drag-sub");return e.scrollHeight<=e.clientHeight+1&&e.textContent.includes("w =")})()'));
+      await p.mouse.up();await style.evaluate(e=>e.remove())
+    }
     await select('calc','diff');[x,y]=await handle('h');await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x-27,y+11,{steps:4});await tag('diff',/^f\(x\)=/,en?/Secant.*Tangent/:/割线斜率.*切线斜率/);await p.mouse.up();
     await select('calc','area');[x,y]=await handle('lo');await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+32,y+4,{steps:3});await tag('area',/^f\(x\)=/,/∫/);await p.mouse.up();
     await select('space','surface');await p.mouse.click(...await pt('cache.model.samples.find(a=>a.screen&&Math.abs(a.screen[0]-W/2)<76&&Math.abs(a.screen[1]-H/2)<76).screen'));await tag('surface',/^z=/);

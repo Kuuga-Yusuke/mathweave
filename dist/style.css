@@ -455,6 +455,7 @@ fieldset.smart-block:disabled{opacity:.59}
 .drag-tex .katex{display:inline-block;white-space:nowrap}
 .drag-sub{font-size:12px;line-height:1.4;color:#51647f;white-space:pre;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:760px){#dragMath{font-size:14px;padding:7px 11px;gap:2px;max-width:min(360px,calc(100% - 20px))}.drag-sub{font-size:11px}}
+@media(max-width:480px){#dragMath .drag-sub{white-space:pre-wrap;overflow-wrap:anywhere;text-wrap:balance}}
 @media(prefers-reduced-motion:reduce){#dragMath{transition:none;transform:none}}
 #dragMath.shown~#notice{opacity:0;pointer-events:none}
 /* Bilingual text, including narrow phones and the compact navigation. */
