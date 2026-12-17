@@ -87,5 +87,7 @@ try{
  });
  for(const [key,v]of Object.entries(data))fs.writeFileSync(__dirname+'/'+key+'.json',JSON.stringify(v));
  console.log('strings',data.missing.length,'math',data.missingMath.length,'errs',data.errors.length,data.errors.slice(0,2));
+ for(const s of data.missing.slice(0,10))console.error('Missing translation',data.meta[s],JSON.stringify(s.slice(0,240)));
+ for(const s of data.missingMath.slice(0,10))console.error('Untranslated math',JSON.stringify(s.slice(0,240)));
  if(data.errors.length||errors.length||data.missing.length||data.missingMath.length)process.exitCode=1
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1})

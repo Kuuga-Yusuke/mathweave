@@ -72,6 +72,10 @@ const {chromium}=require('playwright-core'),path=require('node:path'),{pathToFil
   assert.deepEqual((await hoverAt(0,1))[0],[]);
   await click('settings');assert.equal(await p.locator('[data-check="pref.labels"]').count(),0);
   await p.keyboard.press('Escape');await click('language');
+  const comparison=p.locator('[data-act="eye:1"]');
+  assert.equal(await comparison.getAttribute('aria-label'),'Show curve');
+  await click('eye:1');assert.equal(await comparison.getAttribute('aria-label'),'Hide curve');
+  await click('eye:1');
   const labels=p.getByRole('button',{name:'Graph labels',exact:true});
   assert.equal(await labels.getAttribute('aria-pressed'),'false');
   await labels.press('Space');await frame();

@@ -48,7 +48,11 @@ try{
     if(mode==='free')await p.keyboard.up('Shift');
     await ev('actions.undo()');await wait()
   }
-  await ev('changeTool("pan");actions.selectCurve("1")');await wait();
+  await ev('changeTool("pan")');await wait();
+  assert.equal(await ev('S.curves[1].hidden'),true);
+  await p.locator('[data-act="eye:1"]').click();await wait();
+  assert.equal(await ev('S.curves[1].hidden'),false);
+  await ev('actions.selectCurve("1")');await wait();
   assert.ok((await tag())[0]&&(await tag())[3]);
   await ev('changeTool("tangent")');await wait();await p.mouse.click(...await pt(1.02));await wait();
   let t=await tag();assert.equal(t[2],'tan:0');assert.ok(t[3]&&t[5].includes('T')&&t[1].includes('y='));

@@ -20,6 +20,7 @@ vocabulary([
 ["隐式曲线","Implicit"],
 ["锁定函数，保持当前形状","Lock this curve in its current shape"],
 ["隐藏曲线","Hide curve"],
+["显示曲线","Show curve"],
 ["更多操作","More options"],
 ["添加表达式","Add expression"],
 ["打开数学键盘","Open maths keyboard"],
