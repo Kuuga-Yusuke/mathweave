@@ -40,7 +40,9 @@ function rawRows(s){
  s=s.replace(/^\\(?:left\s*\\)?\{/,'{').replace(/\\(?:right\s*\\)?\}$/,'}');
  const wrapper=s.match(/^(?:piecewise|cases|分段)\s*([({])([\s\S]*)[)}]$/i);
  if(wrapper)s=wrapper[2].trim();
- else if(s.startsWith('{')&&s.endsWith('}'))s=s.slice(1,-1).trim();
+ // In pasted cases the first brace may start a power and the last close
+ // a fraction. Only strip braces surrounding the whole list of branches.
+ else if(s.startsWith('{')&&s.endsWith('}')&&splitTop(s,'&,;:\n').length===1)s=s.slice(1,-1).trim();
  // Also accept condition:value blocks and compact conditional expressions.
  if(!wrapper&&!/[;\n]/.test(s)){
   const parts=splitTop(s,'?:');
