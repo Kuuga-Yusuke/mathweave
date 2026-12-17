@@ -8,8 +8,8 @@ const cwd=path.resolve(__dirname,'..');
 const suites={
  build: ['distribution16','cardflow','cardtest','cardenglish','delivery'],
  math: ['verify','compare','advanced','models','precision','answers','integrals','special15','contour15','exact17','placement17','reference17','board18','construction19','geometry191','anchors192','limits193','rulers194'],
- interaction: ['interact','device','responsive','gesture','motiontest','readouts','assistance','pointers','bounds','controls15','recent15','geometry16','plane17','lift17','drawing18','gestures19','interactions191','interactions192','custom193','interaction194'],
- lessons: ['study','bilingual','i18nsweep','walktest','playback','guides15','lhopital192']
+ interaction: ['interact','device','responsive','gesture','motiontest','readouts','assistance','pointers','bounds','controls15','recent15','geometry16','plane17','lift17','drawing18','gestures19','interactions191','interactions192','custom193','interaction194','graphs195'],
+ lessons: ['study','bilingual','i18nsweep','walktest','playback','guides15','lhopital192','checkmark']
 };
 const all=Object.values(suites).flat();
 assert.deepEqual(all.map(s=>s+'.cjs').sort(),fs.readdirSync(path.join(cwd,'tests')).filter(f=>f.endsWith('.cjs')).sort(),'Assign each test to exactly one suite.');

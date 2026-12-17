@@ -151,7 +151,6 @@ function rulerStops(axis){
          offer(limit,kind+L(' · 空心点',' · Open point'))
        }
      }
-     if(axis==='y'&&rulerInView('x',0))offer(fn(0),L('纵截距','y-intercept'))
      if(S.window)for(const x of S.window)offer(axis==='x'?x:fn(x),L(...snapLabels.bound))
    }
    for(const q of cache.features||[])offer(q[axis],tr(analysisLabels[S.analysis]));

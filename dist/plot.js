@@ -87,7 +87,7 @@ function plotPanel(){
   const direction=S.tool==='adjust'?seg('dragAxis',{free:L('自由拖动','Free drag'),x:L('仅水平','Horizontal'),y:L('仅竖直','Vertical')},S.dragAxis||'free','drag-axis'):'';
   return '<div class="equations">'+compiled.curves.map(curveCard).join('')+items+'</div>'+
     row(button('new','plus','添加表达式','add')+quickRecentButton()+button('pieceNew','braces',L('分段','Cases'),'outline new-pieces',L('添加分段函数','Add piecewise function'),16)+ib(sel&&!sel.locked?'edit:curves.'+S.selected+'.raw':'new','keyboard','打开数学键盘','key-btn outline',20))+
-    direction+'<div id="plotParams" class="smart-block">'+plotParamPanel()+'</div>'+
+    checkmarkOptions()+direction+'<div id="plotParams" class="smart-block">'+plotParamPanel()+'</div>'+
     (S.marks.length?section('标记点',button('clearMarks','trash-2','清除'))+points(S.marks,'markAt'):'')
 }
 function focusPlot(i,aux=false,scroll=true){
@@ -141,7 +141,7 @@ function getFeatures(shown,lines,analysis=S.analysis){
     if(!finite(x+y)||x<left-1e-7||x>right+1e-7||y>top||y<bottom||out.some(p=>Math.hypot(p.x-x,p.y-y)*G.u<.1))return;
     out.push({x,y,info})
   }
-  if(analysis==='cross'&&checkmarkReady()&&!lines.length){
+  if(analysis==='cross'&&shown.length===2&&checkmarkReady()&&!lines.length){
     const {roots,k}=checkmarkStats();
     for(const x of roots)add(x,k)
   }else if(analysis==='cross'){
@@ -172,7 +172,12 @@ function plotDraw(){
   const shown=compiled.curves.filter(o=>!o.c.hidden),lines=plotLines();
   let sig=[...Object.values(userParams()),S.view.x,S.view.y,S.view.z,W,H,S.analysis,S.lines.length,...lines.map(l=>[l.x,l.k,l.c]),...shown.map(o=>o.c.raw+o.model.sig)].join(':');
   if(cache.rootSig!==sig){cache.features=getFeatures(shown,lines);cache.rootSig=sig}
-  const features=cache.features;
+  const features=cache.features,extrema=checkmarkGuides();
+  const turnAt=p=>extrema.find(q=>locDist(p,q)*G.u<.5);
+  if(S.analysis==='peak'&&extrema.length)for(const p of features){
+    const turn=turnAt(p);
+    if(turn)p.name=turn.name
+  }
   previewPreviousCurve();
   for(const o of shown)if(o.c.ghost)graphCurve(o.reference,'#889ab6',2,[7,5]);
   for(const o of shown){
@@ -189,18 +194,18 @@ function plotDraw(){
     if(l.point&&finite(l.point.y))grabDot(l.x,l.point.y,l.color,'T','tan:'+l.j)
   }
   drawRulerGuides();
-  if(S.tool==='adjust')drawAdjust();
+  if(S.tool==='adjust')drawAdjust(extrema);
   syncModelTip(compiled.curves[S.selected]?.model);
-  if(!S.hideFeatures){
-    for(const [i,p] of features.slice(0,60).entries()){
-      const dense=features.length>6||W<510;
-      let name=dense?p.name:p.name+'  '+pointCanvas(p,2);
-      graphDot(p.x,p.y,'#25324b',name,dense?'ne':i%3===0?'farW':i%3===1?'nw':'farE')
-    }
+  const drawn=S.hideFeatures?[]:features.slice(0,60);
+  for(const [i,p] of drawn.entries()){
+    const turn=turnAt(p);
+    const dense=features.length>6||W<510;
+    const shorten=turn?S.tickCoords===false:dense;
+    const name=shorten?p.name:p.name+'  '+pointCanvas(p,turn?3:2);
+    graphDot(p.x,p.y,'#25324b',name,dense?'ne':i%3===0?'farW':i%3===1?'nw':'farE')
   }
-  const readings=rulerView(),axis=drag?.ruler||rulerHit(hover);
-  for(const o of shown)curveName(o.fn,o.c.color,curveIndex(o.i)+'(x)',o.i);
-  if(checkmarkReady()&&S.tool!=='adjust')checkmarkGuides();
+  drawCheckmarkPoints(extrema,drawn);
+  const readings=rulerView(extrema),axis=drag?.ruler||rulerHit(hover);
   if(S.exam==='h26-5')showParabolaFoci();
   S.marks.forEach((p,i)=>{
     graphDot(p.x,p.y,colors[2],pointCanvas(p,4),'ne',true);
@@ -211,27 +216,42 @@ function plotDraw(){
     const p=extra.pinned,y=compiled.curves[p.i].fn(p.x);
     if(!finite(y)||abs(p.y-y)>1e-6){extra.pinned=null;clearFloat()}
   }
-  if(extra.pinned)probe(extra.pinned.x,extra.pinned.y,extra.pinned.color);
-  else if(hover&&!axis&&!drag&&S.tool!=='adjust'){
+  cache.plotRead=null;
+  if(extra.pinned){
+    const turn=turnAt(extra.pinned);
+    if(turn)circ(G.x(turn.x),G.y(turn.y),9,null,'#088366',1.7);
+    else probe(extra.pinned.x,extra.pinned.y,extra.pinned.color)
+  }else if(hover&&!axis&&!drag&&S.tool!=='adjust'){
     let candidate=!anim&&plotSnap(hover,'preview',false,false);
     let snap=candidate||closest(hover,S.tool==='tangent'?60:11);
     if(candidate){
+      if(!candidate.projection)cache.plotRead=candidate;
       if(candidate.projection)path(G.x(candidate.x),75,G.x(candidate.x),H-20,'#008968a6',1.5,[4,5]);
       else if(candidate.excluded)circ(G.x(candidate.x),G.y(candidate.y),8,'white',candidate.color,2.5);
       else circ(G.x(candidate.x),G.y(candidate.y),9,null,'#088366',1.7);
-      if(prefs.labels)chip(G.x(candidate.x),G.y(candidate.y),snapLabel(candidate),'#087d63','nw');
+      if(prefs.labels){
+        const slopeAt=compiled.curves[candidate.i].fn.exactSlope(candidate.x);
+        snapChip(candidate,snapLabel(candidate),'#087d63',slopeAt<0?'ne':'nw')
+      }
       snap=null
     }
-    if(snap&&!features.some(p=>abs(p.x-snap.x)*G.u<20))probe(snap.x,snap.y,snap.color);
+    if(snap&&!turnAt(snap)&&!features.some(p=>abs(p.x-snap.x)*G.u<20))probe(snap.x,snap.y,snap.color);
   }
+  for(const o of shown)curveName(o.fn,o.c.color,curveIndex(o.i)+'(x)',o.i);
   if(axis)setCursor(rulerInfo[axis].cursor);
   else if(hover&&!drag)setCursor(handleAt(hover.px,hover.py)?'move':S.tool==='pan'?closest(hover,10)?'pointer':'grab':'crosshair');
   let out='';
-  if(S.analysis!=='none'){
+  const hiddenComparison=S.analysis==='cross'&&shown.length===1&&!lines.length&&S.curves.length>1;
+  if(S.analysis!=='none'&&!hiddenComparison){
     let head=row('<h2>'+analysisLabels[S.analysis]+'</h2><span class="counter">'+(S.hideFeatures&&S.exam?'?':features.length)+'</span>');
     out=`<div class="between section-head">${head}${ib('featureEye',S.hideFeatures?'eye-off':'eye','切换标注显示')}</div>`;
     if(S.hideFeatures&&S.exam)out+=button('featureEye','eye','显示标记','light');else if(!features.length)out+='<div class="small">'+(S.analysis==='cross'&&shown.length+lines.length<2?'添加另一条曲线，或切换到零点分析。':'当前视窗内未找到孤立'+analysisLabels[S.analysis]+'。')+'</div>';
-    else out+=points(features,'locate',60);
+    else if(S.analysis==='peak'&&extrema.length&&S.tickCoords===false){
+      out+=points(features,'locate',60,p=>{
+        if(!turnAt(p))return pointReading(p,4);
+        return p.info==='极大'?L('极大值','Local maximum'):L('极小值','Local minimum')
+      })
+    }else out+=points(features,'locate',60);
   }
   setReadout(readings+out)
 }
@@ -252,7 +272,7 @@ function closest(p,max=Infinity){
   }
   return best
 }
-function drawAdjust(){
+function drawAdjust(extrema=[]){
   const o=compiled.curves[S.selected];if(!o||o.c.hidden||o.c.locked)return;
   const {c,fn,model:m}=o,w=waveInfo(o),h=m.val('dx'),v=m.val('dy');
   const L=G.left+20/G.u,R=G.right-20/G.u,lo=G.bottom+24/G.u,hi=G.top-(W<600?65:80)/G.u;
@@ -296,7 +316,14 @@ function drawAdjust(){
   }
   if(characteristicHandles(o,{L,R,lo,hi}))return;
   let points=[S.view.x,h,h+1,h-1,...Array.from({length:70},(_,i)=>L+(R-L)*i/70)];
-  const x=points.find(x=>x>=L&&x<=R&&finite(fn(x))&&fn(x)<hi&&fn(x)>lo);
+  const visible=x=>x>=L&&x<=R&&finite(fn(x))&&fn(x)<hi&&fn(x)>lo;
+  // Leave the turning points and the level crossings clear of the drag handle.
+  let x;
+  if(o.i===0&&extrema.length){
+    const avoid=extrema.concat(S.hideFeatures?[]:cache.features);
+    x=[h+3,h-3,...points].find(x=>visible(x)&&avoid.every(p=>Math.hypot(x-p.x,fn(x)-p.y)*G.u>45))
+  }
+  x??=points.find(visible);
   if(x!==undefined)grabDot(x,fn(x),c.color,'平移曲线','moveFn')
 }
 function adjustDrag(d,p){

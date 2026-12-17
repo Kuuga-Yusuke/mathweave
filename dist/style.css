@@ -619,6 +619,11 @@ dialog.atlas-modal{width:min(940px,96vw);max-height:94dvh}
 
 
 .tick-lab{display:grid;gap:10px}.tick-lab>.between{font-size:.92rem}.tick-lab>.between b{color:#204890}
+.tick-options{display:grid;grid-template-columns:auto 1fr;gap:clamp(14px,2vw,32px);align-items:center}
+.tick-options .check{justify-content:space-between;gap:10px;font-size:.86rem;min-height:36px}
+.tick-options .check:last-child{justify-self:end}
+#tickInfo:empty{display:none}
+@media(max-width:390px){.tick-options{gap:10px}.tick-options .check{font-size:.8rem;gap:6px}}
 .tick-choices{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tick-choices button{background:#eff5ff;color:#234dcc;font-weight:550;min-height:32px;justify-content:center}.tick-choices button:hover{background:#e3edff}
 #tickInfo{font-size:.82rem;line-height:1.85;color:#465875;padding:10px 12px;background:#f1faf8;border-radius:12px;font-variant-numeric:tabular-nums}#tickInfo b{color:#067b67}
 
@@ -928,4 +933,25 @@ dialog:has(#entryBody) .body{padding-bottom:13px}
  .toolbar:has([data-act="rulers"]) button,html[lang=en] .toolbar:has([data-act="rulers"]) button{flex:1 1 auto;min-width:29px;font-size:10px;padding-inline:2px}
  .toolbar:has([data-act="rulers"]) .rule{display:none}
  .toolbar.loc-bar:has([data-act="rulers"]) [data-act="tool:tangent"] span{display:none}
+}
+.toolbar [data-act="labelsToggle"][aria-pressed="true"]{background:#edf2ff;color:#234fce}
+.toolbar [data-act="labelsToggle"]{flex-shrink:0}
+@media(min-width:761px) and (max-width:1180px){
+  .toolbar [data-act="labelsToggle"] span{display:none}
+}
+@media(min-width:1181px) and (max-width:1536px){
+  html[lang=en] .toolbar.loc-bar:has([data-act="rulers"]) button{padding-inline:6px}
+  html[lang=en] .toolbar.loc-bar:has([data-act="rulers"]) .rule{display:none}
+}
+@media(min-width:1181px) and (max-width:1350px){
+  html[lang=en] .toolbar:has([data-act="rulers"]) [data-act="labelsToggle"] span{display:none}
+}
+@media(max-width:460px){
+  .toolbar:has([data-act="rulers"]) button,html[lang=en] .toolbar:has([data-act="rulers"]) button{min-width:30px;padding-inline:3px;font-size:11px}
+  .toolbar.loc-bar:has([data-act="rulers"]) .rule{display:none}
+  html[lang=en] .toolbar:has([data-act="rulers"]) [data-act="labelsToggle"] span{display:none}
+}
+@media(max-width:370px){
+  .toolbar:has([data-act="rulers"]):has([data-act="labelsToggle"]) button,html[lang=en] .toolbar:has([data-act="rulers"]) button{min-width:27px;padding-inline:1px;font-size:10px}
+  .toolbar.loc-bar:has([data-act="rulers"]) button,html[lang=en] .toolbar.loc-bar:has([data-act="rulers"]) button{width:28px;min-width:26px}
 }

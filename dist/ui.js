@@ -70,8 +70,8 @@ function eq(key,prefix='',color=colors[0]){
   let value;try{let tx=toTex(parseMath(get(key)));if(S.type==='polar'||S.mod==='space'&&S.polar&&['low','high'].includes(key))tx=tx.replace(/(?<![a-z])q(?![a-z])/g,'\\theta ');value=K(prefix+tx)}catch{value=esc(get(key))}
   return `<div class="equation"><span class="swatch row" style="--color:${color};justify-content:center">${I('wave',17)}</span><button class="math-btn" data-act="edit:${key}" title="编辑公式（支持 LaTeX）">${value}</button>${ib('edit:'+key,'square-pen','编辑公式')}</div>`
 }
-function points(list,type='locate',limit=20){
-  return '<div class="points">'+list.slice(0,limit).map((v,i)=>`<button data-act="${type}:${i}" title="定位到此点"><span class="letter" data-no-i18n>${esc(v.name||String.fromCharCode(65+i))}</span><span class="grow">${pointReading(v,4)}</span>${I('locate',16)}</button>`).join('')+'</div>'
+function points(list,type='locate',limit=20,reading=v=>pointReading(v,4)){
+  return '<div class="points">'+list.slice(0,limit).map((v,i)=>`<button data-act="${type}:${i}" title="定位到此点"><span class="letter" data-no-i18n>${esc(v.name||String.fromCharCode(65+i))}</span><span class="grow">${reading(v)}</span>${I('locate',16)}</button>`).join('')+'</div>'
 }
 function tool(act,ic,label,active=false,title){return button(act,ic,label,active?'active':'',title,18)}
 function toolbar(str){return '<div class="toolbar">'+str+'</div>'}
@@ -247,7 +247,24 @@ function commitFormula(){
   modal.close();render();
 }
 function syncHTML(el,html){if(el._last!==html){el.innerHTML=html;el._last=html;localize(el)}}
-function setToolbar(html){syncHTML($('tools'),html)}
+function setToolbar(html){
+  const tools=$('tools');
+  if(tools._last===html)return;
+  syncHTML(tools,html);
+  if(!html||!['plot','geo','calc','complex'].includes(S.mod)||drawingOverlay()||inNewton())return;
+  const bar=tools.querySelector('.toolbar');
+  if(!bar)return;
+  const snap=bar.querySelector('[data-act="snapToggle"]');
+  const label=tool('labelsToggle','tags',L('标注','Labels'),false,L('图形标注','Graph labels'))
+    .replace('<button ','<button aria-pressed="'+!!prefs.labels+'" ');
+  if(snap)snap.insertAdjacentHTML('beforebegin',label);
+  else bar.insertAdjacentHTML('beforeend',label)
+}
+actions.labelsToggle=()=>{
+  prefs.labels=!prefs.labels;
+  $('tools').querySelector('[data-act="labelsToggle"]')?.setAttribute('aria-pressed',String(prefs.labels));
+  requestDraw();persist()
+};
 function setReadout(html){syncHTML($('readout'),html)}
 function setCursor(kind){if(canvas.style.cursor!==kind)canvas.style.cursor=kind}
 function fitFormula(el){
@@ -317,7 +334,7 @@ function redraw(){
   if(answerOpen()){drawAnswer();return}
   pages[S.mod].draw();if(S.mod==='geo')paintGeoProbe();paintSnap();motionUpdate();
   if(!inNewton()&&prefs.coords&&['plot','calc','geo','complex'].includes(S.mod)){
-    const probe=(liftReady()&&(cache.liftRead||{x:S.re,y:S.im}))||(S.mod==='geo'&&cache.geoRead)||(isLocus()&&cache.locusRead)||extra.snap?.point?.planar&&extra.snap.point,v=probe||hover||{x:0,y:0};
+    const probe=(liftReady()&&(cache.liftRead||{x:S.re,y:S.im}))||(S.mod==='geo'&&cache.geoRead)||(isLocus()&&cache.locusRead)||cache.plotRead||extra.snap?.point?.planar&&extra.snap.point,v=probe||hover||{x:0,y:0};
     const digits=probe?4:2;
     $('coord').innerHTML=I('scan',15)+'<span>x &nbsp;'+pretty(v.x,digits)+'</span><span>y &nbsp;'+pretty(v.y,digits)+'</span>'
   }

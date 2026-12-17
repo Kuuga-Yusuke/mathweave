@@ -46,6 +46,8 @@ const near=(a,b,t=1e-6)=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<t,a+' != '+
    await E('openModule("plot",checkmarkIndex)');
    if(width===320)await E('switchLanguage()');
    await frame();
+   await check('S.curves[1].hidden&&!S.tickAsymptote');
+   await act('eye:1');
    const initial=await E('JSON.stringify([S.p,S.view,S.curves,undos.length])');
    await click('#eq1');
    await check('!modal.open&&S.selected===1&&S.tool==="adjust"&&$("eq1").closest(".adjusting")&&$("eq1").getAttribute("aria-pressed")==="true"');
@@ -83,6 +85,7 @@ const near=(a,b,t=1e-6)=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<t,a+' != '+
     await check('document.activeElement===canvas&&getComputedStyle(canvas).outlineStyle!=="none"')
    }
    await E('openModule("plot",checkmarkIndex);S.p.a=2;redraw()');await frame();
+   await act('eye:1');
    await act('rulers');
    await check('$("rulerMenu").querySelector("[data-act=rulerReset]").disabled');
    const flip=key=>click('[data-ruler-switch="'+key+'"]');

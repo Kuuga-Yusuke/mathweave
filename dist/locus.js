@@ -37,8 +37,9 @@ function locusPanel(){
 }
 function prepLocus(){
   const e={};S.lines??=[];delete extra.lineStart;
-  S.projection??=true;S.direction??=true;S.coordGrid??=S.type==='polar'?'polar':'xy';
-  S.inset??=S.type!=='implicit'&&!mobile();
+  const guided=!!(S.exam||S.custom||S.card!=null);
+  S.projection??=guided||S.type==='implicit';S.direction??=guided;S.coordGrid??=S.type==='polar'?'polar':'xy';
+  S.inset??=guided&&S.type!=='implicit'&&!mobile();
   if(S.type==='implicit'){
     const m=smartExpression(S.raw,'xy','tune',{locusScale:true,title:'隐式曲线',special:implicitSpecial,moves:[['dx','水平平移','h'],['dy','竖直平移','k']],gainLabel:'函数值倍率'});
     setupModels([m]);updateEcc();compiled.field=(x,y)=>{e.x=x;e.y=y;return m.fn(e)-S.level};return

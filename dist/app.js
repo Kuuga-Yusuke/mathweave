@@ -175,6 +175,8 @@ function validateProject(v){
     for(const group of [r.tune,r.tuneX,r.tuneY])for(const key of ['stretch','stretchX','stretchY'])if(group?.[key]!=null&&group[key]<=0)throw Error();
   }
   if(r.mod==='plot'&&r.type==='plot'){
+    for(const key of ['tickAsymptote','tickCoords'])if(r[key]!==undefined&&typeof r[key]!=='boolean')throw Error();
+    if(r.checkmark&&r.tickAsymptote===undefined)model.tickAsymptote=true;
     if(!Array.isArray(r.curves)||!Array.isArray(r.lines)||!Array.isArray(r.marks))throw Error();
     if(r.curves.length>10||r.lines.length>120||r.marks.length>200)throw Error();
     for(const c of r.curves){for(let k of ['local','initial','tune'])numbersOnly(c[k]);compile(c.raw,'x'+params);if(c.locked&&(!c.fixed||Object.values(c.fixed).some(v=>!finite(v))))throw Error();if(!colors.includes(c.color))throw Error()}
@@ -205,7 +207,6 @@ function setPanelMode(mode){
 }
 function settingsMenu(anchor){
   let body=(S.mod==='space'?(contourMode()==='lines'?'':check('mesh','曲面网格'))+check('pref.grid','底面网格',prefs.grid):check('pref.grid','网格',prefs.grid)+(S.mod!=='signal'?check('pref.minor','细分网格',prefs.minor)+check('pref.axis','坐标轴',prefs.axis)+check('pref.coords','坐标读数',prefs.coords):''))+
-  (!['signal','space'].includes(S.mod)?check('pref.labels','图形标注',prefs.labels):'')+
   (S.mod==='plot'&&!isLocus()?check('numeric','显示参数代入式',S.numeric):'')+button('reload','rotate-ccw',S.exam?L('还原本题','Reset question'):S.card!=null?L('还原试绘卡','Reset card'):L('还原本例','Reset example'))+button('help','circle-help','使用帮助');
   if(['plot','geo','calc','space','signal','complex'].includes(S.mod))body=check('pref.dragFormula','操作时显示公式浮签',prefs.dragFormula!==false)+(S.mod==='plot'?check('pref.dragPreview','调形时虚线对照上一步',prefs.dragPreview!==false):'')+body;
   if(S.mod==='plot'||S.mod==='calc'||S.mod==='geo')body=check('pref.snap',S.mod==='geo'?L('吸附几何特殊点','Snap to geometry points'):L('吸附函数特殊点','Snap to key points'),snapEnabled())+body;

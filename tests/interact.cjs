@@ -15,7 +15,9 @@ const drag=async(a,dx,dy)=>{let pt=await E('(()=>{let a='+a+'; const r=canvas.ge
 const field=async(s,v)=>{let el=p.locator(s);await el.fill(String(v));await el.press('Enter');await wait()};
 try{
 await p.goto(url);await wait();
-await check('cache.features.length===3','initial intersections');
+await check('S.curves[1].hidden&&cache.features.length===0','start with just the main graph');
+await click('eye:1');
+await check('cache.features.length===3','intersections after revealing the comparison line');
 await drag('{px:W*.35,py:H*.52}',60,-40);
 await check('S.view.x<0&&S.p.a===2&&S.p.b===1','pan isolated from expression');
 await click('home');await click('tool:adjust');

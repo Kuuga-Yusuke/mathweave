@@ -9,8 +9,11 @@ const url=pathToFileURL(process.argv[2]||__dirname+'/../dist/index.html').href;
  p.setDefaultTimeout(5200);
  const errors=[],requests=[];p.on('pageerror',e=>errors.push(e.stack));p.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url())});
  const E=v=>p.evaluate(v),btn=k=>p.locator('[data-act="'+k+'"]').first(),click=k=>btn(k).click(),wait=(ms=84)=>p.waitForTimeout(ms);
- const field=async(k,v)=>{let el=p.locator('[data-num="'+k+'"]').first();await el.fill(''+v);await el.press('Enter');await wait()};
- const range=async(k,v)=>{const loc=p.locator('[data-range="'+k+'"]').first();await loc.fill(String(v));await wait()};
+ // Numeric edits are compiled by the next graph frame. A fixed delay can
+ // expire before that frame on a busy machine, leaving the old function.
+ const afterDraw=()=>p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))));
+ const field=async(k,v)=>{let el=p.locator('[data-num="'+k+'"]').first();await el.fill(''+v);await el.press('Enter');await afterDraw()};
+ const range=async(k,v)=>{const loc=p.locator('[data-range="'+k+'"]').first();await loc.fill(String(v));await afterDraw()};
  const enter=async(k,s)=>{
    await click(k);await p.locator('#formula-entry').fill(s);await wait(36);
    const err=await E("document.querySelector('#preview .danger')?.textContent");
@@ -25,6 +28,7 @@ const url=pathToFileURL(process.argv[2]||__dirname+'/../dist/index.html').href;
  };
  try{
    await p.goto(url);await wait(155);
+   await click('eye:1');
    await dot(3,2);
    await check("S.selected===1&&compiled.curves[1].model.kind==='line'&&!!document.querySelector('[data-range=\"curves.1.tune.slope\"]')",'select orange line');
    await range('curves.1.tune.slope',-.5);await field('curves.1.tune.intercept','3/2');
