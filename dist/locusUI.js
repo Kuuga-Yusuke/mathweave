@@ -29,7 +29,7 @@ function locusToolbar(imp){
   (!S.frozen?item('adjust','adjust',L('调曲线','Adjust'),L('拖动彩色点调形，拖动曲线平移','Drag handles to reshape or drag the curve to translate')):'')+
   item('line','line',L('直线','Line'),L('点两处画辅助线，拖端点可相切','Choose two points, then drag a handle for tangency'))+
   item('tangent','tangent','切线')+rule+tool('cycleGrid','radar',name||'网格',S.coordGrid==='both',tip)+
-  (!imp?tool('toggleInset','chart-spline','对照图',S.inset&&t!=='adjust'&&t!=='line','对照参数与坐标变化'):'')+snapTool();
+  (!imp?tool('toggleInset','chart-spline','对照图',S.inset&&t!=='adjust'&&t!=='line','对照参数与坐标变化'):'')+rulerTool()+snapTool();
  setToolbar('<div class="toolbar loc-bar">'+content+'</div>')
 }
 function locusTitle(q){

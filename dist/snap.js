@@ -36,7 +36,7 @@ function setSnap(p,key,px,py){
  clearTimeout(snapTimer);
  if(!p){clearSnap();return}
  extra.snap={point:p,key,px,py};
- const el=$('snapBadge'),label=snapLabel(p)+'　'+(p.planar?coordText(p.x,p.y,4):'x = '+pretty(p.x,6));
+ const el=$('snapBadge'),label=snapLabel(p)+'　'+(p.ruler?p.ruler+' = '+pretty(p.value,6):p.planar?coordText(p.x,p.y,4):'x = '+pretty(p.x,6));
  if(el.textContent!==label)el.textContent=label;
  el.hidden=false;
  if(!drag&&rangeFinger==null)releaseSnap()
@@ -52,7 +52,7 @@ function paintSnap(){
  }
  const top=mobile()?74:86;
  if(G&&point.planar)placementGuides(point);
- else if(G){
+ else if(G&&!point.ruler){
    const h=finite(y)&&y>0&&y<H?y:clamp(G.cy,top+5,H-45);
    path(x,top,x,H-18,'#11977889',1.3,[4,5]);
    if(finite(point.y)&&!point.projection&&h===y)circ(x,h,11,null,'#008968',2);

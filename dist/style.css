@@ -295,6 +295,11 @@ dialog::backdrop{background:#1224494d;backdrop-filter:blur(3px)}dialog.wide{widt
 /* 保留原来的画布与控件尺寸，新增的层级按需展开。 */
 .smart-block{display:flex;flex-direction:column;gap:9px;min-width:0}
 .equation.current{border-color:color-mix(in srgb,var(--series,var(--blue)) 54%,white);box-shadow:0 1px 4px #2355ad0b}
+.curve-card{cursor:pointer;gap:2px}
+.curve-card .swatch{display:inline-flex;align-items:center;justify-content:center}
+.curve-card:hover{border-color:color-mix(in srgb,var(--series) 65%,white)}
+.curve-card.adjusting{border-color:var(--series);background:color-mix(in srgb,var(--series) 4%,white)}
+.curve-card .math-btn:hover{color:inherit;background:color-mix(in srgb,var(--series) 7%,transparent)}
 button.swatch{display:grid;place-items:center}
 button.swatch:hover{background:var(--color);box-shadow:0 0 0 4px color-mix(in srgb,var(--color) 13%,white)}
 .smart-title{gap:5px;min-width:0}.smart-title .icon-only{margin:0;width:26px}
@@ -825,7 +830,7 @@ dialog:has(#entryBody) .body{padding-bottom:13px}
 .loc-branches{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-top:7px;font-size:12px}
 .loc-branches button{border:1px solid #b7e4d7;background:#fff;color:#146757;font-size:12px;padding:3px 6px}
 #snapBadge{max-width:calc(100% - 16px);white-space:normal;overflow-wrap:anywhere}
-@media(min-width:761px) and (max-width:1210px){
+@media(min-width:761px) and (max-width:1280px){
  .loc-bar .rule{display:none}.loc-bar button{gap:4px;padding-inline:7px}
  .loc-bar [data-act="cycleGrid"] span,.loc-bar [data-act="toggleInset"] span{display:none}
 }
@@ -879,4 +884,48 @@ dialog:has(#entryBody) .body{padding-bottom:13px}
  #controls .slide-top .number-step input.val{height:37px;padding-right:28px}
  .number-rail{width:25px}
 }
-#graph.after-geometry-delete:focus-visible{outline:none}
+#graph.quiet-focus:focus-visible{outline:none}
+
+/* Rulers share a compact popover so neither covers the plot while dragging. */
+#rulerMenu{width:min(280px,calc(95vw - 16px));padding:9px;display:grid;gap:11px}
+#rulerMenu hr{margin:0}
+#rulerMenu p{font-size:.79rem;line-height:1.6;color:#62718b}
+#rulerMenu .row button{padding:7px 4px;justify-content:center;gap:6px;font-size:.84rem}
+#rulerMenu .row button:first-child{flex:1.2}#rulerMenu .row button:last-child{flex:1}
+#rulerMenu .check{padding:0}
+.ruler-row{display:grid;grid-template-columns:93px 25px 1fr;align-items:center;gap:6px;position:relative;padding-right:45px;min-height:35px;font-size:.86rem}
+.ruler-row label{display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink-ruler);font-weight:600}
+.ruler-row label i{width:17px;flex:none;border-top:2px dashed currentColor}
+.ruler-row .ruler-x{transform:rotate(90deg)}
+.ruler-row label input{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+.ruler-row label input:checked{background:var(--ink-ruler)}
+.ruler-row>span:not(.number-step){font:italic 17px Georgia,serif}
+.ruler-row .number-step>input:not([type=range]){padding-block:6px;padding-left:5px;font-size:.875rem;text-align:center}
+.ruler-row input:disabled{background:#f6f8fc;color:#78879c}
+.ruler-results{display:grid;padding:10px 12px;gap:6px;border-radius:10px;background:#f6f8fc;font-size:.86rem;font-variant-numeric:tabular-nums}
+.ruler-results .between{flex-wrap:wrap;gap:3px}
+.ruler-results .between>span,.ruler-results small,.ruler-cross{font-size:.8rem;color:#52617b}
+.ruler-points{display:grid;gap:5px;max-height:190px;overflow:auto;scrollbar-width:thin}
+.ruler-points>div{display:flex;align-items:center;gap:9px;overflow-wrap:anywhere;flex-wrap:wrap}
+.ruler-points b{min-width:1em}
+.ruler-cross{padding-inline:12px}
+@media(min-width:1081px) and (max-width:1400px){
+ .toolbar:has([data-act="rulers"]) button{gap:4px;padding-inline:7px}
+ .toolbar:has([data-act="rulers"]) .rule{display:none}
+}
+@media(min-width:1081px) and (max-width:1180px){
+ html[lang=en] .toolbar:has([data-act="rulers"]) button{padding-inline:5px;font-size:.85rem}
+}
+@media(min-width:761px) and (max-width:910px){
+ .toolbar:has([data-act="rulers"]) .rule{display:none}
+ .toolbar:has([data-act="rulers"]) button{padding-inline:4px}
+}
+@media(max-width:460px){
+ .toolbar.loc-bar:has([data-act="rulers"]){gap:1px}
+ .toolbar.loc-bar:has([data-act="rulers"]) button{min-width:29px;padding-inline:2px}
+}
+@media(max-width:370px){
+ .toolbar:has([data-act="rulers"]) button,html[lang=en] .toolbar:has([data-act="rulers"]) button{flex:1 1 auto;min-width:29px;font-size:10px;padding-inline:2px}
+ .toolbar:has([data-act="rulers"]) .rule{display:none}
+ .toolbar.loc-bar:has([data-act="rulers"]) [data-act="tool:tangent"] span{display:none}
+}

@@ -176,30 +176,39 @@ function conicLandmarks(o,list){
 }
 function locLinePoints(line,kind,list){
  const m=normalLine(line);if(!m)return;
- const imp=S.type==='implicit';
  const add=p=>{
    const d=locTangent(p),isTouch=d&&abs(m.nx*d.x+m.ny*d.y)<2e-6;
    if(kind==='corner'&&d)return;
    const item=list.add(p,kind,true);
    if(isTouch&&item){list.add(p,'tangent');item.touchLine=line}
  };
- if(imp){
+ locLineHits(m,add)
+}
+// The same line solver serves auxiliary lines and rulers. Only the latter
+// restrict a trace to its visible portion and measure a frozen reference.
+function locLineHits(m,add,source=S,graph=compiled,end=source.t1){
+ if(source.type==='implicit'){
    const horizontal=abs(m.ny)>abs(m.nx);
    const pt=t=>horizontal?{x:t,y:(m.c-t*m.nx)/m.ny}:{x:(m.c-t*m.ny)/m.nx,y:t};
    const [lo,hi]=horizontal?[G.left,G.right]:[G.bottom,G.top];
-   const fn=t=>{const q=pt(t);return compiled.field(q.x,q.y)};
-   for(const t of roots(fn,lo,hi,Math.min(1400,Math.max(450,Math.round(W*.74)))))add(pt(t))
- }else{
-   for(const mirror of S.mirror?[false,true]:[false]){
-    const fn=t=>{const q=locAt(t,mirror);return q.x*m.nx+q.y*m.ny-m.c};
-    const tests=[.1342,.5328,.9143,.317,.67].map(v=>fn(S.t0+(S.t1-S.t0)*v));
-    if(tests.every(v=>abs(v)<1e-11))continue;
-    for(const t of roots(fn,S.t0,S.t1,1000)){
-     const q=locAt(t,mirror);
-     if(abs(fn(t))<1e-7)add(q)
-    }
-   }
+   const fn=t=>{const q=pt(t);return graph.field(q.x,q.y)};
+   if([.1342,.5328,.9143,.317,.67].every(v=>fn(lo+(hi-lo)*v)===0))return true;
+   for(const t of roots(fn,lo,hi,Math.min(1400,Math.max(450,Math.round(W*.74)))))add(pt(t));
+   return false
  }
+ let overlap=false;
+ const at=source===S?locAt:graph.at,start=source.t0;
+ for(const mirror of source.mirror?[false,true]:[false]){
+   const fn=t=>{const q=at(t,mirror);return q.x*m.nx+q.y*m.ny-m.c};
+   if(end>start&&[.1342,.5328,.9143,.317,.67].every(v=>abs(fn(start+(end-start)*v))<1e-11)){
+     overlap=true;continue
+   }
+   const ts=roots(fn,start,end,1000);
+   // sin(π), for example, misses an exact equality at a closed endpoint.
+   for(const t of [start,end])if(sameX(fn(t),0))ts.push(t);
+   for(const t of ts)if(abs(fn(t))<1e-7)add(at(t,mirror))
+ }
+ return overlap
 }
 
 function locSelfCrossings(list){

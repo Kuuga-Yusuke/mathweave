@@ -105,16 +105,11 @@ function gbDelete(id){
 function gbDeleteKey(e){
  if(e.key!=='Delete'||e.repeat||e.ctrlKey||e.altKey||e.metaKey||drag||!gbEnabled()||S.board.lesson||
     drawingOverlay()||!popup.hidden||e.target.closest('input,textarea,select,[contenteditable]'))return;
- if(e.target===canvas)canvas.classList.add('after-geometry-delete');
  const n=gbCurrent();if(!n||extra.gbPicked!==n.id||!gbVisible(n.item))return;
  e.preventDefault();
  if(gbLocked(n.item))return toast(L('请先解锁图形','Unlock this object first'));
- // Delete changes :focus-visible even if the selection came from a click.
- // Keep the focus for canvas navigation and restore its ring on the next key.
  gbDelete(n.id);toast(L('已删除图形，可撤销恢复','Object deleted. Undo to restore.'))
 }
-canvas.addEventListener('blur',()=>canvas.classList.remove('after-geometry-delete'));
-canvas.addEventListener('keydown',e=>{if(e.key!=='Delete')canvas.classList.remove('after-geometry-delete')});
 function gbLock(id){
  const q=gbItem(+id);if(!q)return;
  saveUndo();

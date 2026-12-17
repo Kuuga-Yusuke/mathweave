@@ -97,7 +97,7 @@ const url=pathToFileURL(process.argv[2]?path.resolve(process.argv[2]):__dirname+
     await pick(await at('gbPairFor(gbNode(3),gbNode(4)).mid||{x:(gbNode(5).item.ends[0].x+gbNode(5).item.ends[1].x)/2,y:(gbNode(5).item.ends[0].y+gbNode(5).item.ends[1].y)/2}'));
     await page.keyboard.press('Delete');await frame();
     await check('!gbNode(5)&&getComputedStyle(canvas).outlineStyle==="none"','no Delete outline');
-    await page.keyboard.press('ArrowRight');await check('!canvas.classList.contains("after-geometry-delete")','keyboard navigation restored');
+    await page.keyboard.press('ArrowRight');await check('document.activeElement===canvas&&getComputedStyle(canvas).outlineStyle!=="none"','keyboard navigation restored');
     await use('undo');await check('gbNode(5)?.item.binding','undo bound line deletion')
    }
    await run('gbClear();gbInsert(gbDefault("hyperbola"));gbInsert(gbLineData({k:.2,c:.25}));S.view={x:0,y:0,z:1};render()');

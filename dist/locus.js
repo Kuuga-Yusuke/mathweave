@@ -168,11 +168,14 @@ function locusDraw(){
     }
   }
   avoidLocusHandles();
+  cache.inset=!imp?box:null;
+  out=rulerView()+out;
   if(!imp&&box)drawInset(p);
   const locSlot=$('locPinSlot');
   if(locSlot)syncHTML(locSlot,pin&&S.tool!=='adjust'?locusInspectCard(pin):'');
-  if(S.tool!=='adjust'&&!extra.exporting)locusProbe();else cache.locusRead=null;
-  setCursor(hover&&inInset(hover)?'ew-resize':hover&&handleAt(hover.px,hover.py)?'move':S.tool==='pan'?'grab':'crosshair');setReadout(out)
+  const axis=drag?.ruler||rulerHit(hover);
+  if(!axis&&S.tool!=='adjust'&&!extra.exporting)locusProbe();else cache.locusRead=null;
+  setCursor(axis?rulerInfo[axis].cursor:hover&&inInset(hover)?'ew-resize':hover&&handleAt(hover.px,hover.py)?'move':S.tool==='pan'?'grab':'crosshair');setReadout(out)
 }
 const planePage=pages.plot;
 const locus={panel:locusPanel,draw:locusDraw,prepare:prepLocus,
@@ -182,7 +185,10 @@ const locus={panel:locusPanel,draw:locusDraw,prepare:prepLocus,
   caption:()=>S.type==='param2'?'x = '+compiled.models[0].numTex+'    y = '+compiled.models[1].numTex:S.type==='implicit'?compiled.model.numTex+' = '+fmt(S.level):'r = '+compiled.model.numTex
 };
 pages.plot={title:'表达式'};
-for(const k of ['panel','draw','prepare','spec','down','drag','click','up','caption'])pages.plot[k]=(...a)=>(isLocus()?locus:planePage)[k]?.(...a);
+const currentPlane=()=>isLocus()?locus:planePage;
+for(const k of ['panel','draw','prepare','spec','click','up','caption'])pages.plot[k]=(...a)=>currentPlane()[k]?.(...a);
+pages.plot.down=p=>rulerDown(p)||currentPlane().down(p);
+pages.plot.drag=(d,p)=>d.ruler?dragRuler(d,p):currentPlane().drag(d,p);
 actions.plotModes=(_,__,el)=>plotModeMenu(el);
 const defaultTool=actions.tool;
 actions.tool=locusTool;

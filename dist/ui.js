@@ -127,7 +127,8 @@ function lesson(){
   showDialog(e.name,`<div class="stack"><h2 class="blue">${e.hint}</h2><div class="steps">${e.steps.map(s=>'<p>'+s+'</p>').join('')}</div><p class="small">思路对应本例的初始公式。修改过公式时，可重新载入后再试。</p></div><div class="dialog-foot">${button('load:'+S.mod+':'+S.index,'rotate-ccw','重载本例','outline')+button('close','', '回到画布','primary')}</div>`)
 }
 function help(){
-  showDialog('第一次使用数境',String.raw`<div class="stack help-text"><h3>先试试动手改变图像</h3><p>点击公式可直接编辑。按播放键观察参数变化，点击数值可精确输入。拖动画布只平移视图。点“调形”后拖动彩色控制点，点击锁形图标可固定一条曲线。默认只调整选中的函数。</p>
+  showDialog('第一次使用数境',String.raw`<div class="stack help-text"><h3>先试试动手改变图像</h3><p>在直角坐标页点一个表达式框，参数和图上的控制点会一起切换。拖动彩点调形，拖空白处平移视图。点铅笔编辑公式，点锁固定曲线。点播放键观察参数变化，点数值可精确输入。</p>
+  <p>在「标尺」里打开水平标尺或竖直标尺。上下或左右拖动虚线，观察交点坐标。靠近极值点、零点或间断点时会吸附。按住 Alt 可暂时关闭吸附。</p>
   <h3>${L('边拖边读公式','Watch the formula change')}</h3><p>${L('点选曲线、移动控制点或调整参数时，彩色标签会显示当前公式。松开后它会自动淡出。在「调形」模式中拖动曲线，灰色虚线标出拖动前的位置。可以在显示设置里分别关闭标签和虚线。','Select a curve, drag a handle or move a slider to see the current formula. The label fades after you let go. In Adjust mode a dashed line marks the previous curve. You can turn off the label and the preview separately in display settings.')}</p>
   <p>${L('拖到一半想放弃？松手前按 Esc 可恢复原值。触屏上改用双指缩放，也会撤回尚未完成的拖动。','Press Esc before releasing to cancel a drag. On a touch screen, adding a second finger to zoom also cancels the unfinished adjustment.')}</p>
   <p>${L('选「调形」后可切到「仅水平」或「仅竖直」。向右平移 2 个单位，就是把原式中的 x 换成 x − 2。自由拖动时，按住 Shift 可以临时锁定移动方向。','In Adjust mode, choose Horizontal or Vertical to move along one axis. Moving right by 2 replaces x with x − 2 in the original formula. Hold Shift during a free drag to constrain the direction temporarily.')}</p>
