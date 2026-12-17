@@ -82,7 +82,24 @@ const near=(a,b,t=1e-6)=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<t,a+' != '+
     await E('help()');await press('Escape');await check('!modal.open&&document.activeElement===canvas&&getComputedStyle(canvas).outlineStyle==="none"');
     await E('openModule("geo",0);canvas.focus()');await press('Escape');
     await check('getComputedStyle(canvas).outlineStyle==="none"');await press('Tab');await press('Shift+Tab');
-    await check('document.activeElement===canvas&&getComputedStyle(canvas).outlineStyle!=="none"')
+    await check('document.activeElement===canvas&&getComputedStyle(canvas).outlineStyle!=="none"');
+
+    // Drag a sin(bx) to sin((π/3)x). Only actual edits should retain substitutions.
+    await E('openModule("plot",0)');await frame();
+    const formula=()=>p.locator('#eq0 annotation').textContent(),symbolic=await formula();
+    await click('#eq0');await press('Escape');assert.equal(await formula(),symbolic);
+    await click('#eq0');await move('amp','y',1,0);await release();
+    await move('freq','x',3,0);await release();
+    near(await E('S.p.a'),1);near(await E('S.p.b'),Math.PI/3);
+    const adjusted=await formula();
+    assert.match(adjusted,/\\pi/);assert.equal(adjusted,'f(x)='+await E('compiled.curves[0].model.numTex'));
+    await press('Escape');await check('S.tool==="pan"');assert.equal(await formula(),adjusted);
+    await act('eye:1');await click('#eq1');assert.equal(await formula(),adjusted);
+    await act('eye:0');assert.equal(await formula(),adjusted);
+    await act('eye:0');await click('#eq0');await act('tool:pan');
+    await E('S=validateProject(JSON.parse(JSON.stringify(pack())));render()');await frame();
+    assert.equal(await formula(),adjusted);
+    await act('resetParams');assert.equal(await formula(),symbolic)
    }
    await E('openModule("plot",checkmarkIndex);S.p.a=2;redraw()');await frame();
    await act('eye:1');

@@ -48,13 +48,18 @@ function waveInfo(o){
   const m=o?.model;
   return m?.kind==='wave'&&['sin','cos'].includes(m.wave)&&['amp','freq','phase','bias'].every(k=>m.roles[k])?m:null
 }
+function curveFormula({c,i,model:m,tex}){
+  const numeric=c.locked||m.changed()||S.tool==='adjust'&&S.selected===i||
+    anim&&m.all.some(d=>d.loc===anim.key)||m.letters.length&&(extra.showValues||S.numeric||c.values);
+  return numeric?m.numTex:tex
+}
 function curveCard(o){
   const {i,c,model:m}=o;
   const name=curveIndex(i),curr=S.selected===i&&S.selectedLine==null;
   const action=c.locked||c.hidden?L('选中 ','Select '):L('在图中调整 ','Adjust on graph · ');
   return `<div class="eq-line"><div data-act="selectCurve:${i}" style="--series:${c.color}" class="equation curve-card ${m.kind==='piece'&&piecesSource(c.raw)?'has-cases':''} ${c.hidden?'off':''} ${curr?'current':''} ${curr&&S.tool==='adjust'?'adjusting':''}">
     <span class="swatch" style="--color:${c.color}" aria-hidden="true">${I('wave',17)}</span>
-    <button class="math-btn" id="eq${i}" title="${action+name}(x)" aria-pressed="${curr}" aria-controls="plotParams graph">${K(name+'(x)='+(c.locked?m.numTex:o.tex))}</button>
+    <button class="math-btn" id="eq${i}" title="${action+name}(x)" aria-pressed="${curr}" aria-controls="plotParams graph">${K(name+'(x)='+curveFormula(o))}</button>
     ${ib('edit:curves.'+i+'.raw','square-pen',L('编辑表达式 ','Edit expression ')+name+'(x)','',16)}
     ${ib('lock:'+i,c.locked?'lock-keyhole':'lock-keyhole-open',c.locked?'解锁函数':'锁定函数，保持当前形状',c.locked?'blue':'',16)}
     ${ib('eye:'+i,c.hidden?'eye-off':'eye',c.hidden?'显示曲线':'隐藏曲线','',18)}
@@ -184,8 +189,7 @@ function plotDraw(){
     graphCurve(o.fn,o.c.color,o.i===S.selected&&S.tool==='adjust'?3.8:W<550?2.65:3.15);
     let el=$('eq'+o.i);
     if(el){
-      let m=o.model,changed=o.c.locked||m.changed()||S.tool==='adjust'&&S.selected===o.i||anim&&m.all.some(d=>d.loc===anim.key)||(extra.showValues||S.numeric||o.c.values)&&m.letters.length;
-      let tx=changed?m.numTex:o.tex;
+      const tx=curveFormula(o);
       if(el._tx!==tx){el._tx=tx;el.innerHTML=K(curveIndex(o.i)+'(x)='+tx);fitFormula(el)}
     }
   }
@@ -328,7 +332,7 @@ function drawAdjust(extrema=[]){
 }
 function adjustDrag(d,p){
   const o=compiled.curves[S.selected];if(!o||o.c.locked)return;
-  const m=o.model;
+  const m=o.model,before=m.signature();
   const free=d.key==='moveFn'||d.key==='slope';
   const axis=d.key==='moveFn'&&['x','y'].includes(S.dragAxis)?S.dragAxis:
     free?null:['freq','phase','logBase','logEdge'].includes(d.key)?'x':'y';
@@ -356,7 +360,9 @@ function adjustDrag(d,p){
     const x=d.base.x-d.dx+dx,y=d.base.y+dy-d.dy-d.intercept;
     if(abs(x)>.03)m.assign('slope',round(y/x))
   }
-  extra.showValues=true;updateRanges()
+  // Keep substitutions on the edited curve, just like a slider edit.
+  if(m.letters.length&&m.signature()!==before)o.c.values=true;
+  updateRanges()
 }
 function plotDown(p){
   const h=handleAt(p.px,p.py);
