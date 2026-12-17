@@ -1,6 +1,6 @@
 # 数境 · 数学可视化实验室
 
-**MathWeave 1.9.5**　[English guide](#mathweave-in-english)
+**MathWeave 1.9.6**　[English guide](#mathweave-in-english)
 
 离线包解压后双击 **数境-数学实验室.html**。使用源码时，用浏览器打开 **dist/index.html**。公式解析、绘图、中英切换和作答均在本机完成，无需注册、安装或联网。只有主动点击「核对原题」等来源链接时才会浏览外部网站。
 
@@ -246,6 +246,8 @@
 直角坐标示例打开时只显示第一条函数曲线。点其他表达式旁的眼睛，逐条显示或隐藏对照曲线。新输入的表达式会直接显示。**还原** 回到示例的初始状态，**仅视角** 保留当前选择。极坐标和参数方程示例可以在 **参数范围与轨迹** 里打开坐标投影和方向箭头，在工具栏打开对照图。
 
 画布上方的 **标注** 控制图形文字，**吸附** 控制指针定位。开启两项后，将鼠标移到零点、纵截距、极值点或分段边界附近，可同时看到性质和坐标。空心点用 ○ 提示，竖直渐近线只提示对应的 x 值。试试指数函数 `2^x`，它的纵截距是 1。按住 **Alt** 可临时略过吸附。
+
+在直角坐标图上，点上方的 **分析**，选择交点、零点、极值或纵截距。图上会直接标出点名和坐标，拖动曲线时同步更新。点太密时可放大图像，或在分析结果中点选坐标，将视图移到该点。
 
 ## 用标尺读交点
 
@@ -518,6 +520,8 @@ In **Squaring**, the input 1 + i gives 2i at height 2. Move around the origin on
 Cartesian examples open with the first curve visible. Select the eye beside each other expression to compare graphs. New expressions appear immediately. **Reset** restores the example and **View** keeps the current choices. In polar and parametric examples, you can turn on projections and direction arrows in the parameter controls or open the companion graph from the toolbar.
 
 Use **Labels** above the graph to show or hide annotations. With **Snap** enabled, hover near a zero, a y-intercept, a turning point or a piecewise boundary to see its type and coordinates. An open circle indicates an excluded point. A vertical asymptote gives only the x-value. Try `2^x` at the y-axis and hold **Alt** to bypass snapping.
+
+On a Cartesian graph, choose **Analyse** above the canvas to find intersections, roots, extrema or y-intercepts. Each label shows the point name and coordinates as you adjust a curve. If points are crowded, zoom in or select a result to centre the view on it.
 
 ### Read intersections with rulers
 
