@@ -24,7 +24,9 @@ function example(mod,type,name,hint,steps,data){
   (examples[mod]??=[]).push({mod,type,name,hint,steps:steps.replace(/\|([abt])\|/g,'∣$1∣').split('|'),data})
 }
 function fx(name,expr,p,hint,steps,extend={}){
-  example('plot','plot',name,hint,steps,{curves:expr.map((raw,i)=>({raw,color:colors[i]})),p,...extend})
+  // Only built-in examples start with the comparison curves folded away.
+  // Exercises, imported files and expressions added by hand own their visibility.
+  example('plot','plot',name,hint,steps,{curves:expr.map((raw,i)=>({raw,color:colors[i],hidden:i>0})),p,...extend})
 }
 fx('正弦曲线与直线',['a sin(bx)','0.5x+0.5'],{a:2,b:1},'增大频率 b，交点会变多吗？','播放参数 b，看波峰如何靠拢。一个完整周期的长度是 2π / |b|。|把 b 调到 2。直线没有变化，同一段区间里能容纳更多波峰。|再调小振幅 a。只有直线落在 −|a| 到 |a| 之间的部分才可能产生交点。试试让交点只剩一个。');
 fx('一次函数的斜率',['kx+b','x'],{k:-1,b:2},'改变截距，直线会转动吗？','固定 k，改变 b。直线经过 y 轴上 (0, b) 这一点。|设 k = 1，观察两条线何时平行，何时重合。');

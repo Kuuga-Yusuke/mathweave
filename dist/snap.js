@@ -1,7 +1,7 @@
 'use strict';
 const snapLabels={
  contact:['切点 P','Tangency point P'],samePoint:['与 P 重合','Coincident with P'],
- zero:['零点','Zero'],high:['极大值点','Local maximum'],low:['极小值点','Local minimum'],
+ zero:['零点','Zero'],yaxis:['纵截距','y-intercept'],high:['极大值点','Local maximum'],low:['极小值点','Local minimum'],
  highest:['视窗最大值点','Window maximum'],lowest:['视窗最小值点','Window minimum'],
  corner:['不可导点','Not differentiable'],hole:['可去间断点','Removable gap'],
  jump:['跳跃间断点','Jump'],pole:['无界间断点','Unbounded break'],end:['定义域边界','Domain boundary'],
@@ -9,9 +9,22 @@ const snapLabels={
 };
 function snapLabel(p){
  if(p.label)return p.label;
- const first=['contact','samePoint','hole','jump','pole','corner','end','cross','highest','lowest','high','low','zero','join','bound'].find(k=>p.kinds.has(k));
+ const first=['contact','samePoint','hole','jump','pole','corner','end','cross','highest','lowest','high','low','zero','join','bound','yaxis'].find(k=>p.kinds.has(k));
  const kind=L(...snapLabels[first||'join']);
  return kind+(p.kinds.has('zero')&&first!=='zero'?' · '+L('零点','Zero'):'')
+}
+function snapReading(p,d=4){
+ if(p.projection||!finite(p.y))return 'x = '+pretty(p.x,6);
+ return (p.excluded?'○ ':'')+pointCanvas(p,d)
+}
+function snapChip(p,label,color,loc,bold=false){
+ const x=G.x(p.x),y=G.y(p.y);
+ const reading=snapReading(p,W>500?4:3);
+ if(chip(x,y,label+'  '+reading,color,loc,bold))return;
+ // A short decimal pair can fit beside an axis when a long exact value cannot.
+ const compact=p.projection?reading:(p.excluded?'○ ':'')+coordText(p.x,p.y,3);
+ if(compact!==reading&&chip(x,y,label+'  '+compact,color,loc,bold))return;
+ if(chip(x,y,compact,color,loc,bold))chip(x,y,label,color,'n',bold)
 }
 const snapEnabled=()=>prefs.snap!==false;
 function snapTip(){if(S.tool==='adjust'||S.tool==='shift')return L('吸附原点、坐标轴、直线和整数刻度。按住 Alt 暂时关闭。','Snap to the origin, axes, lines and integer ticks. Hold Alt to bypass.');if(S.mod==='geo')return L('吸附焦点、圆心、顶点、交点与切点。按住 Alt 临时取消。','Snap to foci, centres, vertices, intersections and tangencies. Hold Alt to bypass.');return L('自动吸附特殊点，按住 Alt 临时取消','Snap to key points. Hold Alt to bypass.')}
@@ -36,7 +49,7 @@ function setSnap(p,key,px,py){
  clearTimeout(snapTimer);
  if(!p){clearSnap();return}
  extra.snap={point:p,key,px,py};
- const el=$('snapBadge'),label=snapLabel(p)+'　'+(p.ruler?p.ruler+' = '+pretty(p.value,6):p.planar?coordText(p.x,p.y,4):'x = '+pretty(p.x,6));
+ const el=$('snapBadge'),label=snapLabel(p)+'　'+(p.ruler?p.ruler+' = '+pretty(p.value,6):p.planar?coordText(p.x,p.y,4):S.mod==='plot'?snapReading(p):'x = '+pretty(p.x,6));
  if(el.textContent!==label)el.textContent=label;
  el.hidden=false;
  if(!drag&&rangeFinger==null)releaseSnap()

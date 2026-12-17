@@ -185,6 +185,9 @@ function interestingPoints(fn,left,right){
    if(finite(y)&&abs(y)<=1e-11&&(kind==='high'||kind==='low'||edge))p.kinds.add('zero')
  }
  for(const e of edges)put(e.x,e.kind,e);
+ // A finite value at x = 0 is a point of the curve even when it is
+ // monotone and has no zeros. Never turn a pole or hole into a point.
+ if(left<=0&&right>=0&&finite(fn(0)))put(0,'yaxis');
  for(const x of roots(fn,left,right,920))put(x,'zero');
  const delta=(right-left)/740;
  const expr=fn.sourceAst;

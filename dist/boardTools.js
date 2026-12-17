@@ -11,7 +11,7 @@ function gbToolbar(){
   rule,tool('gbStyle','sliders-horizontal',L('绘图调整','Style')),
   tool('geoVisibility',visible?'eye-off':'eye',visible?'隐藏直线':'显示直线'),snapTool()
  ];
- setToolbar('<div class="toolbar gb-bar'+(W<980||english&&W<1120?' compact':'')+(W<620?' mini':'')+(W<445?' smallest':'')+'">'+tools.join('')+'</div>')
+ setToolbar('<div class="toolbar gb-bar'+(W<1040||english&&W<1190?' compact':'')+(W<620?' mini':'')+(W<445?' smallest':'')+'">'+tools.join('')+'</div>')
 }
 function gbChoice(name,label,checked){
  return '<label class="check">'+label+'<input type="checkbox" data-gb-display="'+name+'" '+(checked?'checked':'')+'></label>'

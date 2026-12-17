@@ -416,7 +416,7 @@ function projectionAt(p,pol){
       if(abs(y-cy)>26&&abs(x-cx)>22)chip(cx,y,(o.y?'y − k':'y')+schoolNumbers.measure(p,'y',o.y),colors[2],p.x>=0?'nw':'ne')
     }
   }
-  if(!pol&&!S.projection)return;
+  if(!S.projection)return;
   const r=Math.hypot(p.x-o.x,p.y-o.y),t=pol?S.t:Math.atan2(p.y,p.x);
   if(r<1e-10&&!pol)return;
   if(pol||S.coordGrid!=='xy'){

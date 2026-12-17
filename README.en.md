@@ -18,7 +18,7 @@ Unzip the folder, open **数境-数学实验室.html** in a browser and choose *
 
 ## When does a horizontal line touch the curve?
 
-Open **Examples → Graphs → Checkmark curve and a level line**. Ask the class to predict how many times the horizontal line will meet the blue graph as it descends.
+Open **Examples → Graphs → Checkmark curve and a level line**. Only the blue **f(x)** appears at first. Ask students to find the turning points. Then select the eye next to **g(x)** to show the level line and turn on **Asymptote**. How many times will the horizontal line meet the curve as it descends?
 
 ![The line y = 2.5 meets y = x + 1/x at A and B. M marks the minimum of the right branch and N the maximum of the left.](docs/checkmark-en.png)
 
@@ -33,9 +33,13 @@ Keep `a = 1`. Select the orange **g(x)** expression. Its controls and the handle
 
 Press **Esc** or choose **Pan** to return to the lesson. Change `a` to 4. Write down the two new heights before choosing **Left tangent** and **Right tangent** to check. For `a > 0`, the equation for the intersections is `x² − kx + a = 0`. Its repeated roots occur at levels `±2√a`. Select **Try 2018 Science · Q21** to see how this graph helps with an exam question. In that question the letter a takes the role of the slider k.
 
-**Can you find the minimum of the right branch with two rulers?** Choose **Reset**, open **Rulers** above the graph and turn on both rulers. Drag the horizontal ruler to `y = 2` and the vertical one to `x = 1`. Both snap to M. Leave the vertical ruler in place and raise the horizontal one. Watch the single point of contact split into two intersections while the orange line stays at the same height.
+Select the eye beside **g(x)** again to hide the level line and its intersections. Use **Asymptote** and **Extrema labels** independently. Hiding the coordinates keeps the names M and N. For readings, open [Rulers](docs/rulers-en.png) above the graph.
 
-![Both rulers meet at M, the lowest point on the right branch. The orange line stays at y = 2.5.](docs/rulers-en.png)
+## Which point stays fixed on an exponential graph?
+
+Open **Exponential and logarithm**. With **Snap** on, move the pointer near the y-axis crossing to see **y-intercept (0, 1)**. Change the base from 2 to 0.5. The curve now falls as x increases. Why does the intercept stay put? Use **Labels** above the graph to hide the answer while students think. The eyes beside the other expressions reveal the logarithm and the line `y = x`.
+
+![The pointer snaps to the y-intercept (0, 1). Only the exponential curve is visible.](docs/intercept-en.png)
 
 ## Which dot gives the function value?
 

@@ -107,8 +107,7 @@ function locusProbe(){
  circ(x,y,11,ink+'17','white',3.6);circ(x,y,11,null,ink,2);
  if(!handleAt(x,y))circ(x,y,4.5,ink,'white',1.5);
  if(!extra.snap&&prefs.labels){
-   const txt=q.label+'  '+pointCanvas(q,W>500?4:3);
-   if(!chip(x,y,txt,ink,x>W*.53?'nw':'ne',true))chip(x,y,q.label,ink,'n',true)
+   snapChip(q,q.label,ink,x>W*.53?'nw':'ne',true)
  }
 }
 function selectLocus(p,nearOnly=false){

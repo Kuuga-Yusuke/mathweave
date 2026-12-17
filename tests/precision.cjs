@@ -25,6 +25,7 @@ const url=pathToFileURL(process.argv[2]||__dirname+'/../dist/index.html').href;
  };
  try{
    await p.goto(url);await wait(155);
+   await click('eye:1');
    await dot(3,2);
    await check("S.selected===1&&compiled.curves[1].model.kind==='line'&&!!document.querySelector('[data-range=\"curves.1.tune.slope\"]')",'select orange line');
    await range('curves.1.tune.slope',-.5);await field('curves.1.tune.intercept','3/2');

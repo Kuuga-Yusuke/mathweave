@@ -119,7 +119,7 @@ function drawRulerGuides(){
    straight(axis==='x'?Infinity:0,S.rulers[axis],rulerInfo[axis].color,drag?.ruler===axis?2.4:1.85,[8,5])
  }
 }
-function rulerView(){
+function rulerView(extrema=[]){
  syncRulerMenu();
  cache.rulerGrips=[];
  if(!rulerAxes.some(rulerActive))return '';
@@ -147,14 +147,13 @@ function rulerView(){
    circ(x,y,5.1,'white',p.color,2.15);
    if(labels&&prefs.labels&&i<10)chip(x,y,'○ '+coordText(p.x,p.y,4),p.color,'nw')
  }
- const tick=W>=500&&checkmarkReady()&&S.tool!=='adjust'&&!S.hideFeatures&&S.p.a>0;
  for(const {points,axis} of rows){
    for(const [i,p] of points.entries()){
      if(seen.some(q=>locDist(p,q)*G.u<.5))continue;
      seen.push(p);
      const named=!isLocus()&&!S.hideFeatures&&cache.features.length<=6&&W>=510&&cache.features.some(q=>locDist(p,q)*G.u<.5);
      if(named)continue;
-     if(tick&&abs(abs(p.x)-Math.sqrt(S.p.a))*G.u<.5&&abs(p.y-2*p.x)*G.u<.5)continue;
+     if(extrema.some(q=>locDist(p,q)*G.u<.5))continue;
      const text=labels&&i<20?pointCanvas(p,4):'';
      graphDot(p.x,p.y,p.color,text,axis==='x'?(i%2?'nw':'ne'):(i%2?'ne':'sw'),true)
    }

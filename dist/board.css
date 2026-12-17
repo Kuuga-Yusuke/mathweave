@@ -66,7 +66,7 @@
 .gb-bar.mini button{padding:7px 6px;min-width:32px}
 .gb-bar.mini button svg{width:17px;height:17px}
 .gb-bar.smallest button{min-width:0}
-#tools .toolbar.gb-bar.smallest button{width:clamp(31px,9vw,38px);min-width:29px;flex:1 1 31px;padding:4px 2px;gap:2px;font-size:10px}
+#tools .toolbar.gb-bar.smallest button{width:clamp(31px,9vw,38px);min-width:26px;flex:1 1 31px;padding:4px 2px;gap:2px;font-size:10px}
 #tools .toolbar.gb-bar.smallest button[data-act="gbStyle"]{flex:0 0 55px}
 #tools .toolbar.gb-bar.smallest button[data-act="gbStyle"] span{display:block}
 #tools .gb-bar.smallest .rule{display:none}

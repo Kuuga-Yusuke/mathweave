@@ -1,6 +1,6 @@
 # 数境 · 数学可视化实验室
 
-**MathWeave 1.9.4**　[English guide](#mathweave-in-english)
+**MathWeave 1.9.5**　[English guide](#mathweave-in-english)
 
 离线包解压后双击 **数境-数学实验室.html**。使用源码时，用浏览器打开 **dist/index.html**。公式解析、绘图、中英切换和作答均在本机完成，无需注册、安装或联网。只有主动点击「核对原题」等来源链接时才会浏览外部网站。
 
@@ -241,6 +241,12 @@
 4. 在「真题 → 高考数学」里按「极坐标与参数方程」筛选，试 2020 年全国Ⅰ卷第 22 题。将角参数调到 π/4，检查四次幂轨迹与直线的交点。
 5. 大学阶段可试 2024 考研数学一第 17 题。俯视积分域、旋转观察体积、比较中点柱和与数值积分。进入工程变换后，点时域图调整原信号，点频谱图选择频率。
 
+## 先看主曲线，再做比较
+
+直角坐标示例打开时只显示第一条函数曲线。点其他表达式旁的眼睛，逐条显示或隐藏对照曲线。新输入的表达式会直接显示。**还原** 回到示例的初始状态，**仅视角** 保留当前选择。极坐标和参数方程示例可以在 **参数范围与轨迹** 里打开坐标投影和方向箭头，在工具栏打开对照图。
+
+画布上方的 **标注** 控制图形文字，**吸附** 控制指针定位。开启两项后，将鼠标移到零点、纵截距、极值点或分段边界附近，可同时看到性质和坐标。空心点用 ○ 提示，竖直渐近线只提示对应的 x 值。试试指数函数 `2^x`，它的纵截距是 1。按住 **Alt** 可临时略过吸附。
+
 ## 用标尺读交点
 
 在「函数绘图」的直角坐标、极坐标、参数方程和隐式曲线页，点画布上方的 **标尺**。可同时开启两把尺。极坐标图上读出的仍是直角坐标 `(x, y)`。
@@ -306,7 +312,9 @@
 
 ### 从对勾函数到压轴题
 
-在 **示例库 → 函数绘图** 选[对勾函数与水平线](dist/index.html#checkmark)。取 `a=1`，让 `k` 从 2.5 降到 2，再降到 1.5。两个交点先合并到 (1, 2)，随后消失。改点「左支相切」看负半轴，或增大 a 观察两支的极值如何改变。
+在 **示例库 → 函数绘图** 选[对勾函数与水平线](dist/index.html#checkmark)。打开 **渐近线**，点 **g(x)** 旁的眼睛显示水平线。取 `a=1`，让 `k` 从 2.5 降到 2，再降到 1.5。两个交点先合并到 (1, 2)，随后消失。点「左支相切」看负半轴，或增大 a 观察两支的极值如何改变。相切和交点预设会自动显示水平线。
+
+点 **g(x)** 旁的眼睛，水平线和相应交点会一起隐藏，**f(x)** 的斜渐近线和极值点 M、N 仍在。表达式下方的 **渐近线** 和 **极值点坐标** 可以分别开关。关掉坐标后，点和点名会保留，方便学生先在图上找位置，再核对数值。
 
 点「试一试 · 2018 理科第 21 题」。这道题的字母 a 表示水平线高度，相当于刚才示例中的 k。把导数乘以正数 x 后，符号取决于 `a−(x+1/x)`。在最后一步把水平线移过 2，检查相切时原函数是否真的改变了单调性。
 
@@ -505,6 +513,12 @@ In **Squaring**, the input 1 + i gives 2i at height 2. Move around the origin on
 - Hide the secant and Q independently of the tangent. Step through Taylor orders 0–10 with arrows. Choose **Colour**, **Contours** or **Both** on a surface, change the density and select a contour to highlight its height.
 - The default exam list shows 179 questions. Select **Full bank** for the other 45. Open **Option hints** or **Hints by part** to preview a method or jump to the relevant step without answering.
 
+### Start with one curve
+
+Cartesian examples open with the first curve visible. Select the eye beside each other expression to compare graphs. New expressions appear immediately. **Reset** restores the example and **View** keeps the current choices. In polar and parametric examples, you can turn on projections and direction arrows in the parameter controls or open the companion graph from the toolbar.
+
+Use **Labels** above the graph to show or hide annotations. With **Snap** enabled, hover near a zero, a y-intercept, a turning point or a piecewise boundary to see its type and coordinates. An open circle indicates an excluded point. A vertical asymptote gives only the x-value. Try `2^x` at the y-axis and hold **Alt** to bypass snapping.
+
 ### Read intersections with rulers
 
 In **Graphs**, open **Rulers** above the canvas. Both rulers work on Cartesian, polar, parametric and implicit graphs. All four tabs show the intersections as Cartesian coordinates.
@@ -589,7 +603,9 @@ Open **Exams → By paper** for 2018–2026 National I. The 13 papers include bo
 
 Choose **Next**, **Prev** or **Play**. Older interactive exercises offer **Walk through the solution**. Select a marker or open **All steps** to jump. With focus on the canvas, use the arrow keys and space bar. Home returns to the givens and End jumps to the conclusion. Written proofs are self-assessed against the solution. Leaving an exam restores the previous experiment.
 
-Try the [checkmark example](dist/index.html#en/checkmark). Fix a = 1 and move the level k through 2. Follow its link to 2018 Science question 21. In the final step of that problem the horizontal level is called a. Compare the signs of the derivative on both sides of the point of contact.
+Try the [checkmark example](dist/index.html#en/checkmark). Turn on **Asymptote** and select the eye beside **g(x)**. Fix a = 1 and move the level k through 2. Each tangent or intersection preset also reveals the line. Follow the link to 2018 Science question 21. In the final step the horizontal level is called a. Compare the signs of the derivative on both sides of the point of contact.
+
+Select the eye beside **g(x)** to hide the level line and its intersections. The slant asymptote of **f(x)** and the turning points M and N remain visible. Use **Asymptote** and **Extrema labels** below the expressions independently. Hide the coordinates to keep just the points and their names while students work out the values.
 
 ### Local data and limits
 
