@@ -188,6 +188,7 @@ function plotDraw(){
     if(l.vertical||finite(l.k+l.c))straight(l.vertical?Infinity:l.k,l.c,l.color,2.3,l.kind==='tangent'?[9,5]:[]);
     if(l.point&&finite(l.point.y))grabDot(l.x,l.point.y,l.color,'T','tan:'+l.j)
   }
+  drawRulerGuides();
   if(S.tool==='adjust')drawAdjust();
   syncModelTip(compiled.curves[S.selected]?.model);
   if(!S.hideFeatures){

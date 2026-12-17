@@ -111,6 +111,14 @@ function rulerResults(row,labels){
    (points.length>60?'<small>'+L('仅列前 60 个交点','Showing the first 60 points')+'</small>':'')+'</div>';
  return '<div class="ruler-results">'+head+body+'</div>'
 }
+// Paint the long guides before labels and handles. A dashed stroke drawn
+// last can cut through an existing coordinate or an endpoint symbol.
+function drawRulerGuides(){
+ for(const axis of rulerAxes){
+   if(!rulerActive(axis)||!rulerInView(axis,S.rulers[axis]))continue;
+   straight(axis==='x'?Infinity:0,S.rulers[axis],rulerInfo[axis].color,drag?.ruler===axis?2.4:1.85,[8,5])
+ }
+}
 function rulerView(){
  syncRulerMenu();
  cache.rulerGrips=[];
@@ -130,7 +138,6 @@ function rulerView(){
  for(const row of rows){
    if(!row.view)continue;
    const {axis,value}=row,active=drag?.ruler===axis;
-   straight(axis==='x'?Infinity:0,value,rulerInfo[axis].color,active?2.4:1.85,[8,5]);
    rulerGrip(axis,value,active,points)
  }
  // A ruler must not paint over an excluded endpoint or make a defined

@@ -102,7 +102,7 @@ function implicitPaths(f=compiled.field,stride=drag||anim?8:4.5){
 function locusDraw(){
   let imp=S.type==='implicit',pol=S.type==='polar';
   refreshModels();syncModelEquations();locusToolbar(imp);
-  viewport(13.6,10.5);coordinateGrid();
+  viewport(13.6,10.5);coordinateGrid();drawRulerGuides();
   paintReference();showLocusPreview();locusLines();
   let box=S.tool==='adjust'||S.tool==='line'?null:insetBox();cache.inset=null;if(box&&!imp)occupied.push([box.x,box.y,box.x+box.w,box.y+box.h]);
   let p,tx,ty,out='';
