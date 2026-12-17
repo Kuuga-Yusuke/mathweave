@@ -72,6 +72,16 @@ const assert=require('assert/strict');
         ok(S.curves[0].raw===raw,'source');
         m.assign('dx',0);m.assign('dy',0);redraw();ok(m.tex===initial,'original formula')
       });
+      test('translated domain boundaries',()=>{
+        for(const raw of ['1/(x+1)','sqrt(x+1)','x+1,x<-1;(x+1)^2-2,x>=-1','(x+1)^2-2,x<-1;1/(x+1)-2,x>-1']){
+          S=curves([raw]);render();
+          const o=compiled.curves[0],m=o.model;
+          m.assign('dx',PI/2);redraw();
+          const copy=compile(m.numTex,'x');
+          ok(m.numTex.includes('\\pi'),m.numTex);
+          for(const x of [PI/2-1-1e-8,PI/2-1,PI/2-1+1e-8])near(copy.evalAt({x}),o.fn(x))
+        }
+      });
       for(let [raw,kind,a,b] of [
         ['x^2+y^2-9','circle',3],['(x-1)^2+(y+2)^2-4','circle',2],
         ['x^2+2x+y^2-8','circle',3],['x^2/16+y^2/9-1','ellipse',4,3],

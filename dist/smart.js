@@ -311,7 +311,11 @@ function translatedFormula(tree,axes){
   }
   function add(a,b){
     const c=a+b;
-    return abs(c)<=Number.EPSILON*Math.max(abs(a),abs(b))?0:c
+    if(abs(c)<=Number.EPSILON*Math.max(abs(a),abs(b)))return 0;
+    // Keep mixed offsets such as π/2 − 1 exact. Rounding a translated
+    // breakpoint can move a hole or change which branch owns the endpoint.
+    if(a&&b&&(toTex(a).includes('\\pi')||toTex(b).includes('\\pi'))&&!toTex(c).includes('\\pi'))return sumTerm(a,b);
+    return c
   }
   function visit(t){
     if(!Array.isArray(t))return t;
