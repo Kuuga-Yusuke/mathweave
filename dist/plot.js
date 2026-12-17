@@ -201,12 +201,16 @@ function plotDraw(){
   if(S.tool==='adjust')drawAdjust(extrema);
   syncModelTip(compiled.curves[S.selected]?.model);
   const drawn=S.hideFeatures?[]:features.slice(0,60);
+  // Reserve each marker before placing labels so a neighbour cannot cover it.
+  if(prefs.labels)for(const p of drawn){
+    const x=G.x(p.x),y=G.y(p.y);
+    occupied.push([x-8,y-8,x+8,y+8])
+  }
   for(const [i,p] of drawn.entries()){
     const turn=turnAt(p);
-    const dense=features.length>6||W<510;
-    const shorten=turn?S.tickCoords===false:dense;
-    const name=shorten?p.name:p.name+'  '+pointCanvas(p,turn?3:2);
-    graphDot(p.x,p.y,'#25324b',name,dense?'ne':i%3===0?'farW':i%3===1?'nw':'farE')
+    const name=turn&&S.tickCoords===false?p.name:p.name+'  '+pointCanvas(p,4);
+    const below=p.info?p.info==='极小':i%2===1;
+    graphDot(p.x,p.y,'#25324b',name,below?'below':'above')
   }
   drawCheckmarkPoints(extrema,drawn);
   const readings=rulerView(extrema),axis=drag?.ruler||rulerHit(hover);

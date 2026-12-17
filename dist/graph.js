@@ -101,10 +101,28 @@ function chip(px,py,txt,color='#1f2c43',loc='ne',bold=false){
   const small=W<600, font=(bold?'600 ':'500 ')+(small?12:14)+'px "Segoe UI","Microsoft YaHei",Arial,sans-serif';
   g.font=font;let w=Math.ceil(g.measureText(tr(txt)).width)+(small?14:21),h=small?25:31;
   let opts={ne:[12,-h-13],nw:[-w-12,-h-13],se:[12,13],sw:[-w-12,13],n:[-w/2,-h-18],s:[-w/2,18],e:[18,-h/2],w:[-w-18,-h/2],farW:[-w-34,-h/2-5],farE:[34,-h/2+5]};
-  const positions=[loc==='middle'?[-w/2,-h/2]:opts[loc],...Object.values(opts)];
+  const positions=[];
+  if(loc==='above'||loc==='below'){
+    // Keep coordinates close to the point, then stagger crowded rows.
+    const center=clamp(-w/2,7-px,W-7-px-w);
+    for(let row=0;row<5;row++){
+      const gap=14+row*(h+8),up=-h-gap,down=gap+(abs(py-G.cy)<5?14:0);
+      for(const y of loc==='above'?[up,down]:[down,up]){
+        positions.push([center,y,true]);
+        // Allow a point at the right edge to label beside the zoom controls.
+        if(px+center+w>W-74)positions.push([W-78-w-px,y,true]);
+        if(row)positions.push([-w-10,y,true],[10,y,true])
+      }
+    }
+  }else positions.push(loc==='middle'?[-w/2,-h/2]:opts[loc]||opts.ne);
+  positions.push(...Object.values(opts));
   for(let offset of positions){
     const l=Math.round(px+offset[0]),t=Math.round(py+offset[1]);
     if(!isFree(l,t,w,h))continue;
+    if(offset[2]){
+      const x=clamp(px,l+7,l+w-7),y=t>py?t:t+h,d=Math.hypot(x-px,y-py);
+      path(px+8*(x-px)/d,py+8*(y-py)/d,x,y,'#63758e99',1.05)
+    }
     if(offset===opts.farW||offset===opts.farE)path(px,py,offset===opts.farE?l:l+w,t+h/2,'#63758e99',1.05);
     occupied.push([l-3,t-3,l+w+3,t+h+3]);g.shadowColor='#192e4c1d';g.shadowBlur=8;g.shadowOffsetY=2;
     rounded(l+.5,t+.5,w,h,7,'#fffffff7');g.shadowBlur=0;g.shadowOffsetY=0;

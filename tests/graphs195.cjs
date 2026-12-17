@@ -81,6 +81,25 @@ const {chromium}=require('playwright-core'),path=require('node:path'),{pathToFil
   await labels.press('Space');await frame();
   assert.equal(await labels.getAttribute('aria-pressed'),'true');
   assert.ok((await hoverAt(0,1))[0].some(t=>t.includes('y-intercept')&&t.includes('(0, 1)')));
+  // Verify coordinates actually painted by Analyse, without hovering or snapping.
+  const analyse=async key=>{await click('analysis');await click('feature:'+key)};
+  const labelsOnCanvas=()=>E('hover=null;captureLabels=[];redraw();captureLabels.filter(t=>/^[A-Z]  /.test(t))');
+  await analyse('yaxis');
+  assert.deepEqual(await labelsOnCanvas(),['A  (0, 1)']);
+  await click('labelsToggle');assert.deepEqual(await labelsOnCanvas(),[]);
+  await click('labelsToggle');await analyse('none');assert.deepEqual(await labelsOnCanvas(),[]);
+  await E('openModule("plot",1)');await click('eye:1');await analyse('cross');
+  assert.deepEqual(await labelsOnCanvas(),['A  (1, 1)']);
+  for(const width of [1366,390,320]){
+   await p.setViewportSize({width,height:844});await frame();
+   await E('openModule("plot",0);S.p.b=2;redraw()');await frame();
+   for(const key of ['root','peak']){
+    await analyse(key);
+    const expected=await E('cache.features.map(p=>p.name+"  "+pointCanvas(p,4))');
+    assert.ok(expected.length>6);
+    assert.deepEqual(await labelsOnCanvas(),expected,width+' '+key);
+   }
+  }
   for(const w of [320,390,768,1081,1401,1440]){
    await p.setViewportSize({width:w,height:840});await frame();
    const problems=await p.evaluate(()=>{
