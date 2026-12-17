@@ -265,7 +265,7 @@ const schoolNumbers=(()=>{
   }
   if(S.type==='plot'||S.mod==='calc'){
     const trees=S.mod==='calc'?[compiled.model?.num]:(compiled.curves||[]).filter(o=>!o.c.hidden).map(o=>o.model.num);
-    const lines=S.type==='plot'?plotLines():[];
+    const lines=S.type==='plot'?plotLines().concat(rulerLines()):[];
     for(const l of lines)if(!l.vertical&&finite(l.k+l.c))trees.push(sumTerm(mulTerm(l.k,'x'),l.c));
     for(const [i,n] of trees.entries()){
       if(n==null)continue;
@@ -292,9 +292,13 @@ const schoolNumbers=(()=>{
     const tree=locusTree();
     if(tree){
       conicPairs(tree,add);
-      if(isLocus()&&S.reference)referencePairs(tree,referenceData()?.tree,add);
+      if(isLocus()&&S.reference){
+        const ref=referenceData()?.tree;
+        referencePairs(tree,ref,add);
+        if(ref)for(const line of rulerLines())intersect(ref,line,add)
+      }
       intersect(tree,{k:0,c:0},add);intersect(tree,{vertical:true,c:0},add);
-      const lines=S.mod==='geo'?(S.showLine===false?[]:[{k:S.m,c:S.c,vertical:S.vertical}]):S.lines||[];
+      const lines=S.mod==='geo'?(S.showLine===false?[]:[{k:S.m,c:S.c,vertical:S.vertical}]):(S.lines||[]).concat(isLocus()?rulerLines():[]);
       for(const line of lines)intersect(tree,line,add)
     }
   }
@@ -308,8 +312,9 @@ const schoolNumbers=(()=>{
       const u=trajectoryAt(q.t??S.t);
       if(simple(u[0])&&simple(u[1])&&(useful(u[0])||useful(u[1]))&&matches(u[0],q.x)&&matches(u[1],q.y))return {x:u[0],y:u[1]}
     }
-    const id=gbEnabled()&&cache.gb?cache.gb.sig:S.mod==='geo'?[S.type,S.a,S.b,S.h,S.k,S.m,S.c,S.vertical,S.showLine].join(':'):
+    const source=gbEnabled()&&cache.gb?cache.gb.sig:S.mod==='geo'?[S.type,S.a,S.b,S.h,S.k,S.m,S.c,S.vertical,S.showLine].join(':'):
       S.type==='plot'?cache.rootSig:[S.type,compiled.modelSig,S.level,S.poleX,S.poleY,S.lines?.map(l=>[l.k,l.c,l.vertical])].join(':');
+    const id=S.mod==='plot'&&S.rulers?source+'|'+rulerAxes.map(a=>rulerActive(a)?S.rulers[a]:'').join(','):source;
     if(cache.exactId!==id||!cache.exactPairs){cache.exactId=id;cache.exactPairs=candidates()}
     return cache.exactPairs.find(p=>matches(p.x,q.x)&&matches(p.y,q.y))
   }catch{return undefined}

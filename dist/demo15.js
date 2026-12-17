@@ -3,12 +3,12 @@
 const pieceIndex=examples.plot.length;
 fx('分段函数与开闭端点',['a-x, x<a\n(x-a)^2+1, a<=x<a+2\n3, x>=a+2'],{a:-1},
  '空心点和实心点，哪个才是函数值？',
- '拖动 a，三段一起改变位置。每到一处分界，先找有等号的条件，实心点才是这一点的函数值。|在 x=a 处，左侧趋近 0，右侧趋近 1，此时函数值为 1。|在 x=a+2 处，左侧趋近 5，右侧趋近 3。点公式，把最后一段的 3 改成 5，观察这处跳跃怎样消失。',
+ '拖动 a，三段一起改变位置。每到一处分界，先找有等号的条件，实心点才是这一点的函数值。|在 x=a 处，左侧趋近 0，右侧趋近 1，此时函数值为 1。|在 x=a+2 处，左侧趋近 5，右侧趋近 3。点表达式旁的铅笔，把最后一段的 3 改成 5，观察这处跳跃怎样消失。',
  {analysis:'none',ranges:{a:[-3,2,.05]},spotlight:true,view:{x:0,y:1.5,z:1.1}});
 examplesEN.plot.push(['Piecewise graph and endpoints','Which endpoint gives the value of the function?',
  'Move a. All three branches shift together. At a boundary the condition with equality determines the filled point.',
  'At x=a the left limit is 0 and the right limit is 1. The function value is 1.',
- 'At x=a+2 the limits are 5 and 3. Edit the last branch to read 5 and check that the jump disappears.']);
+ 'At x=a+2 the limits are 5 and 3. Use the pencil beside the expression to change the last branch to 5. Does the jump disappear?']);
 fx('单点改值与可去间断',['x+1, x!=1\na, x=1'],{a:-1},
  '只改变一个点，能让函数变连续吗？',
  '实心点是 f(1)，横坐标固定。沿直线从两侧靠近空心点，函数值都趋近 2。|把 a 调到 2，两点重合。图像在此处连续，此时导数仍是 1。|再把 a 调到 0，这个点成为零点，但函数在此处不连续。',

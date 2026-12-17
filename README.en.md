@@ -22,7 +22,7 @@ Open **Examples → Graphs → Checkmark curve and a level line**. Ask the class
 
 ![The line y = 2.5 meets y = x + 1/x at A and B. M marks the minimum of the right branch and N the maximum of the left.](docs/checkmark-en.png)
 
-Keep `a = 1`. Drag the orange line or enter each value beside `k`.
+Keep `a = 1`. Select the orange **g(x)** expression. Its controls and the handle on the graph appear together. Drag the line up or down and watch `k` change. Select **f(x)** to return to the blue curve. Use the pencil beside an expression to edit it.
 
 | Level | On screen | On paper |
 | --- | --- | --- |
@@ -31,7 +31,11 @@ Keep `a = 1`. Drag the orange line or enter each value beside `k`.
 | `k = 1.5` | The line passes between the branches | The discriminant `k² − 4` is negative |
 | `k = −2` | The line touches the left branch at N | Explain this using symmetry |
 
-Change `a` to 4. Write down the two new heights before choosing **Left tangent** and **Right tangent** to check. For `a > 0`, the equation for the intersections is `x² − kx + a = 0`. Its repeated roots occur at levels `±2√a`. Select **Try 2018 Science · Q21** to see how this graph helps with an exam question. In that question the letter a takes the role of the slider k.
+Press **Esc** or choose **Pan** to return to the lesson. Change `a` to 4. Write down the two new heights before choosing **Left tangent** and **Right tangent** to check. For `a > 0`, the equation for the intersections is `x² − kx + a = 0`. Its repeated roots occur at levels `±2√a`. Select **Try 2018 Science · Q21** to see how this graph helps with an exam question. In that question the letter a takes the role of the slider k.
+
+**Can you find the minimum of the right branch with two rulers?** Choose **Reset**, open **Rulers** above the graph and turn on both rulers. Drag the horizontal ruler to `y = 2` and the vertical one to `x = 1`. Both snap to M. Leave the vertical ruler in place and raise the horizontal one. Watch the single point of contact split into two intersections while the orange line stays at the same height.
+
+![Both rulers meet at M, the lowest point on the right branch. The orange line stays at y = 2.5.](docs/rulers-en.png)
 
 ## Which dot gives the function value?
 
@@ -39,7 +43,7 @@ Open **Piecewise graph and endpoints** and set `a = −1`. Follow the parabola t
 
 ![Open and filled dots at x = −1 and x = 1. At the right boundary the left-hand limit is 5 and the function value is 3.](docs/piece-en.png)
 
-Edit the expression and change the last branch from 3 to 5. The jump on the right disappears. What happens at the left boundary? Choose **Cases** to build a new function with one expression and condition per row.
+Snap the vertical ruler to `x = 1` and read the coordinates of both dots. Use the pencil beside the expression to change the last branch from 3 to 5. The jump on the right disappears. What happens at the left boundary? Choose **Cases** to build a new function with one expression and condition per row.
 
 <details>
 <summary>Three more experiments with points, parameters and coordinates</summary>

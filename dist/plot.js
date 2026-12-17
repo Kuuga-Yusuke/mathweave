@@ -50,9 +50,12 @@ function waveInfo(o){
 }
 function curveCard(o){
   const {i,c,model:m}=o;
-  let symbol=curveIndex(i)+'(x)=',curr=S.selected===i&&S.selectedLine==null;
-  return `<div class="eq-line"><div style="--series:${c.color}" class="equation ${m.kind==='piece'&&piecesSource(c.raw)?'has-cases':''} ${c.hidden?'off':''} ${curr?'current':''}"><button class="swatch" data-act="selectCurve:${i}" style="--color:${c.color}" title="选中 ${curveIndex(i)} 并调整参数" aria-pressed="${curr}">${I('wave',17)}</button>
-    <button data-act="edit:curves.${i}.raw" class="math-btn" title="点击编辑表达式" id="eq${i}">${K(symbol+(c.locked?m.numTex:o.tex))}</button>
+  const name=curveIndex(i),curr=S.selected===i&&S.selectedLine==null;
+  const action=c.locked||c.hidden?L('选中 ','Select '):L('在图中调整 ','Adjust on graph · ');
+  return `<div class="eq-line"><div data-act="selectCurve:${i}" style="--series:${c.color}" class="equation curve-card ${m.kind==='piece'&&piecesSource(c.raw)?'has-cases':''} ${c.hidden?'off':''} ${curr?'current':''} ${curr&&S.tool==='adjust'?'adjusting':''}">
+    <span class="swatch" style="--color:${c.color}" aria-hidden="true">${I('wave',17)}</span>
+    <button class="math-btn" id="eq${i}" title="${action+name}(x)" aria-pressed="${curr}" aria-controls="plotParams graph">${K(name+'(x)='+(c.locked?m.numTex:o.tex))}</button>
+    ${ib('edit:curves.'+i+'.raw','square-pen',L('编辑表达式 ','Edit expression ')+name+'(x)','',16)}
     ${ib('lock:'+i,c.locked?'lock-keyhole':'lock-keyhole-open',c.locked?'解锁函数':'锁定函数，保持当前形状',c.locked?'blue':'',16)}
     ${ib('eye:'+i,c.hidden?'eye-off':'eye',c.hidden?'显示曲线':'隐藏曲线','',18)}
     ${ib('curve:'+i,'ellipsis','更多操作','',18)}</div></div>`
@@ -82,9 +85,9 @@ function plotPanel(){
   let items=S.lines.map((l,i)=>`<div class="equation ${S.selectedLine===i?'current':''}" style="--series:${l.color}"><button class="swatch" data-act="selectLine:${i}" title="选中辅助线" style="--color:${l.color}">${I(l.kind==='tangent'?'tangent':'line',16)}</button><button class="math-btn" id="line${i}" data-act="lineEdit:${i}"></button>${ib('removeLine:'+i,'x','删除辅助线')}</div>`).join('');
   const sel=S.curves[S.selected];
   const direction=S.tool==='adjust'?seg('dragAxis',{free:L('自由拖动','Free drag'),x:L('仅水平','Horizontal'),y:L('仅竖直','Vertical')},S.dragAxis||'free','drag-axis'):'';
-  return direction+'<div class="equations">'+compiled.curves.map(curveCard).join('')+items+'</div>'+
+  return '<div class="equations">'+compiled.curves.map(curveCard).join('')+items+'</div>'+
     row(button('new','plus','添加表达式','add')+quickRecentButton()+button('pieceNew','braces',L('分段','Cases'),'outline new-pieces',L('添加分段函数','Add piecewise function'),16)+ib(sel&&!sel.locked?'edit:curves.'+S.selected+'.raw':'new','keyboard','打开数学键盘','key-btn outline',20))+
-    '<div id="plotParams" class="smart-block">'+plotParamPanel()+'</div>'+
+    direction+'<div id="plotParams" class="smart-block">'+plotParamPanel()+'</div>'+
     (S.marks.length?section('标记点',button('clearMarks','trash-2','清除'))+points(S.marks,'markAt'):'')
 }
 function focusPlot(i,aux=false,scroll=true){
@@ -94,6 +97,19 @@ function focusPlot(i,aux=false,scroll=true){
   else{S.selected=i;delete S.selectedLine;if(S.curves[i].locked&&S.tool==='adjust')S.tool='pan'}
   paintPanel();requestDraw();persist();
   if(scroll)revealPanel('plotParams')
+}
+function selectPlotCurve(i){
+  const c=S.curves[i];if(!c||drag)return;
+  const focus=document.activeElement===$('eq'+i);
+  // A card selects one specific curve. Never substitute a visible neighbour.
+  clearSnap();closeMenu();notice('');hover=null;delete extra.lineStart;
+  S.tool=c.locked||c.hidden?'pan':'adjust';
+  focusPlot(i,false,false);
+  if(focus)$('eq'+i)?.focus({preventScroll:true});
+  if(c.hidden||c.locked){
+    closeMotionTag();
+    toast(c.hidden?L('这条曲线已隐藏，点眼睛图标显示后再调整','Show this curve with the eye button to adjust it.'):L('这条曲线已锁定，解锁后可调整','Unlock this curve to adjust it.'));
+  }else flashMath('select',null,{i})
 }
 function nearestItem(p,max=15){
   let v=closest(p,max),dist=v?Math.hypot(p.x-v.x,p.y-v.y)*G.u:max;
@@ -116,8 +132,8 @@ function plotLines(){
     return {...l,k,c,point,j,txt,fn:x=>k*x+c}
   })
 }
-function getFeatures(shown,lines){
-  if(S.analysis==='none')return [];
+function getFeatures(shown,lines,analysis=S.analysis){
+  if(analysis==='none')return [];
   let fit=[...shown,...lines.filter(l=>!l.vertical&&finite(l.k))],out=[];
   const {left,right,top,bottom}=G;
   function add(x,y,info=''){
@@ -125,10 +141,10 @@ function getFeatures(shown,lines){
     if(!finite(x+y)||x<left-1e-7||x>right+1e-7||y>top||y<bottom||out.some(p=>Math.hypot(p.x-x,p.y-y)*G.u<.1))return;
     out.push({x,y,info})
   }
-  if(S.analysis==='cross'&&checkmarkReady()&&!lines.length){
+  if(analysis==='cross'&&checkmarkReady()&&!lines.length){
     const {roots,k}=checkmarkStats();
     for(const x of roots)add(x,k)
-  }else if(S.analysis==='cross'){
+  }else if(analysis==='cross'){
     for(const l of lines.filter(l=>l.vertical))for(const o of fit)add(l.c,o.fn(l.c));
     for(let i=0;i<fit.length;i++)for(let j=0;j<i;j++){
       let a=fit[i],b=fit[j],f=a.fn,q=b.fn;
@@ -137,9 +153,9 @@ function getFeatures(shown,lines){
     }
   }else for(const o of shown){
     let f=o.fn;
-    if(S.analysis==='root')for(const x of verifiedRoots(f,left,right,1100,f.edges(left,right)))add(x,0);
-    if(S.analysis==='yaxis')add(0,f(0));
-    if(S.analysis==='peak'){
+    if(analysis==='root')for(const x of verifiedRoots(f,left,right,1100,f.edges(left,right)))add(x,0);
+    if(analysis==='yaxis')add(0,f(0));
+    if(analysis==='peak'){
       for(const p of f.landmarks(left,right))if(p.kinds.has('high')||p.kinds.has('low'))add(p.x,p.y,p.kinds.has('high')?'极大':'极小')
     }
   }
@@ -147,7 +163,7 @@ function getFeatures(shown,lines){
 }
 function plotTool(){
   let t=S.tool;
-  setToolbar(toolbar(tool('tool:pan','hand','移动',t==='pan','平移视图，不改变函数')+tool('tool:adjust','adjust','调形',t==='adjust','拖动控制点改变函数')+rule+tool('tool:point','point','点',t==='point','点击画布标记点')+tool('tool:line','line','直线',t==='line','点击两点绘制直线')+tool('tool:tangent','tangent','切线',t==='tangent','点击曲线作切线')+rule+tool('analysis','cross',analysisLabels[S.analysis],false,'查找交点、零点、极值和截距').replace('</button>',I('chevron-down',14)+'</button>')+snapTool()));
+  setToolbar(toolbar(tool('tool:pan','hand','移动',t==='pan','平移视图，不改变函数')+tool('tool:adjust','adjust','调形',t==='adjust','拖动控制点改变函数')+rule+tool('tool:point','point','点',t==='point','点击画布标记点')+tool('tool:line','line','直线',t==='line','点击两点绘制直线')+tool('tool:tangent','tangent','切线',t==='tangent','点击曲线作切线')+rule+tool('analysis','cross',analysisLabels[S.analysis],false,'查找交点、零点、极值和截距').replace('</button>',I('chevron-down',14)+'</button>')+rulerTool()+snapTool()));
 }
 function plotDraw(){
   for(const o of compiled.curves)o.update();
@@ -165,13 +181,14 @@ function plotDraw(){
     if(el){
       let m=o.model,changed=o.c.locked||m.changed()||S.tool==='adjust'&&S.selected===o.i||anim&&m.all.some(d=>d.loc===anim.key)||(extra.showValues||S.numeric||o.c.values)&&m.letters.length;
       let tx=changed?m.numTex:o.tex;
-      if(el._tx!==tx){el._tx=tx;el.innerHTML=K(curveIndex(o.i)+'(x)='+tx);fitFormula(el);el.title='点击编辑 '+o.c.raw}
+      if(el._tx!==tx){el._tx=tx;el.innerHTML=K(curveIndex(o.i)+'(x)='+tx);fitFormula(el)}
     }
   }
   for(const l of lines){
     if(l.vertical||finite(l.k+l.c))straight(l.vertical?Infinity:l.k,l.c,l.color,2.3,l.kind==='tangent'?[9,5]:[]);
     if(l.point&&finite(l.point.y))grabDot(l.x,l.point.y,l.color,'T','tan:'+l.j)
   }
+  drawRulerGuides();
   if(S.tool==='adjust')drawAdjust();
   syncModelTip(compiled.curves[S.selected]?.model);
   if(!S.hideFeatures){
@@ -181,6 +198,7 @@ function plotDraw(){
       graphDot(p.x,p.y,'#25324b',name,dense?'ne':i%3===0?'farW':i%3===1?'nw':'farE')
     }
   }
+  const readings=rulerView(),axis=drag?.ruler||rulerHit(hover);
   for(const o of shown)curveName(o.fn,o.c.color,curveIndex(o.i)+'(x)',o.i);
   if(checkmarkReady()&&S.tool!=='adjust')checkmarkGuides();
   if(S.exam==='h26-5')showParabolaFoci();
@@ -194,7 +212,7 @@ function plotDraw(){
     if(!finite(y)||abs(p.y-y)>1e-6){extra.pinned=null;clearFloat()}
   }
   if(extra.pinned)probe(extra.pinned.x,extra.pinned.y,extra.pinned.color);
-  else if(hover&&!drag&&S.tool!=='adjust'){
+  else if(hover&&!axis&&!drag&&S.tool!=='adjust'){
     let candidate=!anim&&plotSnap(hover,'preview',false,false);
     let snap=candidate||closest(hover,S.tool==='tangent'?60:11);
     if(candidate){
@@ -206,7 +224,8 @@ function plotDraw(){
     }
     if(snap&&!features.some(p=>abs(p.x-snap.x)*G.u<20))probe(snap.x,snap.y,snap.color);
   }
-  if(hover&&!drag)setCursor(handleAt(hover.px,hover.py)?'move':S.tool==='pan'?closest(hover,10)?'pointer':'grab':'crosshair');
+  if(axis)setCursor(rulerInfo[axis].cursor);
+  else if(hover&&!drag)setCursor(handleAt(hover.px,hover.py)?'move':S.tool==='pan'?closest(hover,10)?'pointer':'grab':'crosshair');
   let out='';
   if(S.analysis!=='none'){
     let head=row('<h2>'+analysisLabels[S.analysis]+'</h2><span class="counter">'+(S.hideFeatures&&S.exam?'?':features.length)+'</span>');
@@ -214,7 +233,7 @@ function plotDraw(){
     if(S.hideFeatures&&S.exam)out+=button('featureEye','eye','显示标记','light');else if(!features.length)out+='<div class="small">'+(S.analysis==='cross'&&shown.length+lines.length<2?'添加另一条曲线，或切换到零点分析。':'当前视窗内未找到孤立'+analysisLabels[S.analysis]+'。')+'</div>';
     else out+=points(features,'locate',60);
   }
-  setReadout(out)
+  setReadout(readings+out)
 }
 function closest(p,max=Infinity){
   let best=null,dist=max;
@@ -227,7 +246,9 @@ function closest(p,max=Infinity){
       const d=clamp(((p.x-x)+m*(p.y-y))/(1+m*m),-.4,.4);x+=d;if(abs(d)<1e-7)break
     }
     let y=o.fn(x),len=Math.hypot(x-p.x,y-p.y)*G.u;
-    if(len<dist){dist=len;best={x,y,color:o.c.color,i:o.i}}
+    // At a crossing, respect the expression the user just chose to adjust.
+    const score=len-(S.tool==='adjust'&&S.selected===o.i?2:0);
+    if(len<max&&score<dist){dist=score;best={x,y,color:o.c.color,i:o.i}}
   }
   return best
 }
@@ -254,6 +275,11 @@ function drawAdjust(){
     grabDot(zero,zy,colors[2],'频率系数 '+pretty(B),'freq','se');
     let sy=abs(zero-phase)*G.u<35||Math.hypot(phase-peak,zy-py)*G.u<35?clamp(zy-50/G.u,lo,hi):zy;
     grabDot(phase,sy,colors[3],'相位 '+pretty(C),'phase','sw');
+    return
+  }
+  if(m.kind==='constant'&&m.roles.intercept){
+    const x=L+(R-L)*.26,y=fn(x);
+    if(y>=lo&&y<=hi)grabDot(x,y,c.color,m.roles.intercept.sym+' = '+pretty(m.val('intercept')),'intercept','nw');
     return
   }
   if(m.kind==='line'&&m.roles.slope&&m.roles.intercept){
@@ -318,7 +344,8 @@ function plotDown(p){
   const base=h||p,origin=!h?closest(p,15):h;
   const fixed=h?.key==='slope'?{x:m.val('dx'),y:m.val('intercept')+m.val('dy')}:null;
   const targets=fixed?cartesianTangencies(fixed,S.selected):null;
-  return {origin,fixed,targets,guides:guideLines(S.selected),anchorMarks:S.marks,key:h?.key||'moveFn',base,baseValue:m.val('base'),exponent:m.val('rate')*(base.x-m.val('dx'))+m.val('inner'),...Object.fromEntries(['dx','dy','amp','freq','phase','intercept','bias','rate','coef0','coef1','coef2'].map(k=>[k,m.val(k)]))}
+  const key=h?.key||(m.kind==='constant'&&m.roles.intercept&&S.dragAxis!=='x'?'intercept':'moveFn');
+  return {origin,fixed,targets,guides:guideLines(S.selected),anchorMarks:S.marks,key,base,baseValue:m.val('base'),exponent:m.val('rate')*(base.x-m.val('dx'))+m.val('inner'),...Object.fromEntries(['dx','dy','amp','freq','phase','intercept','bias','rate','coef0','coef1','coef2'].map(k=>[k,m.val(k)]))}
 }
 function plotDrag(d,p){
   if(d.key.startsWith('mark:')){
@@ -397,7 +424,7 @@ Object.assign(actions,{
     menu(el,'<div class="palette">'+colors.map(color=>`<button data-act="color:${i}:${color}" style="--color:${color}" aria-label="使用颜色 ${color}" class="${color===c.color?'on':''}"></button>`).join('')+'</div><hr>'+
     button('adjust:'+i,'adjust','在图中调整')+button('tangentAt:'+i,'tangent','指定切点')+button('copy:'+i,'copy','复制当前 LaTeX')+(compiled.curves[i].model.letters.length?button('copy:'+i+':letters','braces','复制含参式'):'')+button('table:'+i,'table-2','查看数值表')+'<hr>'+button('del:'+i,'trash-2','删除表达式','danger'))
   },
-  adjust(i){changeTool('adjust',+i)},
+  adjust(i){selectPlotCurve(+i)},
   tangentAt(i){
     showDialog('指定切点',formula(curveIndex(i)+'(x)='+compiled.curves[i].tex)+'<label class="field">切点横坐标<input id="pointX" value="1"></label><p id="pointError" class="danger"></p><div class="dialog-foot">'+button('tangentSave:'+i,'tangent','作切线','primary')+'</div>',false,()=>actions.tangentAt(i))
   },
@@ -430,7 +457,7 @@ Object.assign(actions,{
     try{await navigator.clipboard.writeText(text);toast('LaTeX 已复制')}catch{showDialog('复制公式','<textarea readonly>'+esc(text)+'</textarea>')}
   },
   resetParams(){saveUndo();const o=compiled.curves[S.selected];if(o&&!o.c.locked){resetModel(o.model);delete o.c.values}render()},
-  selectCurve(i){focusPlot(+i);flashMath('select',null,{i:+i})},selectLine(i){focusPlot(+i,true);flashMath('select',null,{j:+i})},
+  selectCurve(i){selectPlotCurve(+i)},selectLine(i){focusPlot(+i,true);flashMath('select',null,{j:+i})},
   separate(i){
     const c=S.curves[i];if(!c||c.locked)return;
     saveUndo();
@@ -461,7 +488,13 @@ Object.assign(actions,{
     saveUndo();S.ranges[k]=[a,b,h];S.p[k]=rangeGuard('p.'+k,clamp(S.p[k],a,b));modal.close();render()}catch(e){$('rangeError').textContent=e.message}
   }
 });
-pages.plot={title:'表达式',prepare:prepPlot,panel:plotPanel,draw:plotDraw,down:plotDown,drag:plotDrag,click:plotClick,up(d){if(d.key?.startsWith('mark:'))paintPanel()},
+function plotCaption(){
+  return compiled.curves.filter(o=>!o.c.hidden).map(({i,c,model})=>{
+    const env=curveEnv(c),values=model.letters.map(k=>k+' = '+pretty(env[k],5));
+    return curveIndex(i)+'(x) = '+gbPlain(model.ast)+(values.length?'  ('+values.join(', ')+')':'')
+  }).join('    ·    ')
+}
+pages.plot={title:'表达式',prepare:prepPlot,panel:plotPanel,draw:plotDraw,caption:plotCaption,down:plotDown,drag:plotDrag,click:plotClick,up(d){if(d.key?.startsWith('mark:'))paintPanel()},
   spec:key=>({label:curveIndex(key==='new'?S.curves.length:+key.split('.')[1])+'(x)',vars:'x'+params,hint:'用 x 表示自变量。数字系数、a、b、k 等字母都能调。也可输入 r=…、x²+y²=9 或 x=cos(t); y=sin(t)。'})};
 
 // 控制点由函数本身的特征点生成，只有“调形”接管拖动。

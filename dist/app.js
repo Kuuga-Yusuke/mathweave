@@ -89,12 +89,7 @@ function exportImage(){
   if(S.mod==='complex'&&!drawingOverlay()){extra.exporting=true;cache.colorKey=null}
   redraw();extra.exporting=false;
   let out=document.createElement('canvas'),ctx=out.getContext('2d');
-  const legends=()=>S.curves.filter(c=>!c.hidden).map(c=>{
-    const used=compile(c.raw,'x'+params).used.filter(k=>k!=='x');
-    const values=used.map(k=>k+'='+fmt(curveEnv(c)[k],5));
-    return (compiled.curves.find(o=>o.c===c)?.model?.tex??c.raw)+(values.length?'  ('+values.join(', ')+')':'')
-  }).join('   ·   ');
-  const notes=(S.exam?qaMeta(currentQuestion())+'    ':'')+(walkOpen()?currentQuestion().title+' · '+S.walkPos+'/'+currentQuestion().frames.length:answerOpen()?solutions[S.exam].short:pages[S.mod].caption?.()||(S.mod==='plot'?legends():S.raw||examples[S.mod][S.index].name));
+  const notes=(S.exam?qaMeta(currentQuestion())+'    ':'')+(walkOpen()?currentQuestion().title+' · '+S.walkPos+'/'+currentQuestion().frames.length:answerOpen()?solutions[S.exam].short:pages[S.mod].caption?.()||S.raw||examples[S.mod][S.index].name);
   out.width=canvas.width;out.height=canvas.height+Math.round(52*dpr);
   ctx.drawImage(canvas,0,0);ctx.scale(dpr,dpr);
   ctx.fillStyle='#f5f8fd';ctx.fillRect(0,H,W,54);ctx.fillStyle='#214baf';ctx.font='600 16px "Microsoft YaHei"';ctx.fillText(tr('数境'),16,H+31);
@@ -167,6 +162,7 @@ function validateProject(v){
     if(!['scalar','vector'].includes(r.measure)||!finite(r.cut)||r.cut<0||r.cut>100)throw Error();
     if(r.type==='surfInt'&&!Object.hasOwn(surfBases,r.baseZone)||r.type==='pathInt'&&!(r.t0<r.t1))throw Error()
   }
+  if(r.mod==='plot'&&r.rulers!==undefined)validateRulers(r.rulers);
   if(r.mod==='plot'&&r.type!=='plot'){
     for(const k of ['poleX','poleY'])if(r[k]!=null&&(!finite(r[k])||abs(r[k])>1e7))throw Error();
     if(r.reference)checkReference(r.reference,r.type);
@@ -241,6 +237,10 @@ function hideValuesSoon(){if(S.type==='plot'&&S.curves[S.selected])S.curves[S.se
 function inputNumber(key,n){
   n=rangeGuard(key,n,true);validateControls(key,n);
   if(!finite(n)||abs(n)>1e7)throw Error('请输入有效数值，绝对值不超过一千万');
+  if(key==='rulers.x'||key==='rulers.y'){
+    if(n!==get(key))rulerChange({[key.at(-1)]:n});
+    return
+  }
   const r=document.querySelector('[data-range="'+key+'"]');
   if((key==='t0'&&n>=S.t1)||(key==='t1'&&n<=S.t0))throw Error('请保持起始参数小于结束参数');
   if(key==='n'&&S.type==='taylor'&&(!Number.isInteger(n)||n<0||n>10))throw Error(L('请输入 0 到 10 的整数','Use a whole number from 0 to 10'));
@@ -310,6 +310,13 @@ document.addEventListener('change',ev=>{
 $('openFile').onchange=ev=>openProject(ev.target.files[0]);
 modal.addEventListener('click',e=>{if(e.target===modal){let r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}});
 modal.addEventListener('close',()=>{if(!modal.open){modal.innerHTML='';editSpec=null}});
+// Esc and Delete can turn a pointer focus into a keyboard outline. Keep the
+// canvas focused and restore the ring on the very next navigation keystroke.
+document.addEventListener('keydown',e=>{
+  const quiet=e.key==='Escape'&&(e.target===canvas||modal.open)||e.key==='Delete'&&e.target===canvas;
+  canvas.classList.toggle('quiet-focus',quiet)
+},true);
+canvas.addEventListener('blur',()=>canvas.classList.remove('quiet-focus'));
 document.addEventListener('keydown',e=>{
   if(e.isComposing||e.keyCode===229)return;
   if(modal.open){
@@ -364,7 +371,7 @@ canvas.addEventListener('pointerdown',e=>{
   if(touches.size===2){cancelItemDrag();pinch=dist2();return}
   if(touches.size>2)return;
   const what=drawingOverlay()?{key:'answerPan',camera:true}:pages[S.mod].down?.(p);
-  if(what||S.spin)stopMotion();if(what?.key!=='gbNote')motionStart(what,p);
+  if(what||S.spin)stopMotion();if(what?.key!=='gbNote'&&!what?.ruler)motionStart(what,p);
   drag={start:p,prev:p,moved:false,kind:what?'item':'pan',...what};
 });
 function pointerMove(e){
@@ -400,7 +407,7 @@ function endPointer(ev){
   let d=drag;drag=null;canvas.classList.remove('grab');
   if(!d)return;
   if(d.key==='answerPan'){hover=null;persist();requestDraw();return}
-  if(!d.moved&&ev.type!=='pointercancel')pages[S.mod].click?.(pointer(ev));
+  if(!d.moved&&ev.type!=='pointercancel'&&!d.ruler)pages[S.mod].click?.(pointer(ev));
   else pages[S.mod].up?.(d);
   releaseSnap();if(motionTag)endMotionTag();
   if(ev.pointerType==='touch')hover=null;
@@ -410,6 +417,7 @@ canvas.onpointerup=endPointer;canvas.onpointercancel=endPointer;
 canvas.onpointerleave=()=>{if(!drag){hover=null;if(S.mod!=='space'&&S.mod!=='signal')requestDraw()}};
 canvas.addEventListener('wheel',e=>{e.preventDefault();closeMotionTag();if(S.mod==='complex'){extra.wheeling=true;clearTimeout(extra.timer);extra.timer=setTimeout(()=>{extra.wheeling=false;requestDraw()},140)}fitView(Math.exp(clamp(-e.deltaY*.0015,-.42,.42)),e.offsetX,e.offsetY);persist()},{passive:false});
 canvas.ondblclick=e=>{
+ if(S.mod==='plot'&&!drawingOverlay()&&rulerHit(pointer(e)))return;
  if(!drawingOverlay()&&gbEnabled()&&gbDoubleClick(pointer(e)))return;
  if(drawingOverlay()||(!S.tool&&S.mod!=='calc')||['pan','rotate'].includes(S.tool))resetView()};
 $('handle').onpointerdown=e=>{extra.handleStart=e.clientY;extra.handleDrag=false;$('handle').setPointerCapture(e.pointerId)};

@@ -1,6 +1,6 @@
 # 数境 · 数学可视化实验室
 
-**MathWeave 1.9.3**　[English guide](#mathweave-in-english)
+**MathWeave 1.9.4**　[English guide](#mathweave-in-english)
 
 离线包解压后双击 **数境-数学实验室.html**。使用源码时，用浏览器打开 **dist/index.html**。公式解析、绘图、中英切换和作答均在本机完成，无需注册、安装或联网。只有主动点击「核对原题」等来源链接时才会浏览外部网站。
 
@@ -143,7 +143,8 @@
 
 | 想做的事 | 在哪里操作 | 观察什么 |
 | --- | --- | --- |
-| 一边拖一边读公式 | 点曲线或左侧彩色图标，选「调形」后拖曲线或彩点 | 公式浮签实时更新，松手约 1.2 秒后淡出。灰色虚线保留拖动前的形状，虚线连接平移前后的对应点。两项可在画布设置中分别关闭。 |
+| 一边拖一边读公式 | 点表达式框切换到对应的函数，拖曲线或彩点 | 公式浮签实时更新，松手约 1.2 秒后淡出。灰色虚线保留拖动前的形状，虚线连接平移前后的对应点。两项可在画布设置中分别关闭。 |
+| 同一个高度对应几个自变量 | 打开「标尺 → 水平标尺」，上下拖虚线 | 让横尺靠近极大值或极小值，数一数交点。再打开竖尺，左右移动读出每个交点的横坐标。 |
 | 看懂左加右减 | 「调形 → 仅水平」，把曲线向右拖 2 | 横坐标变大 2，对应的原横坐标要减 2，得到 `g(x)=f(x−2)`。选「仅竖直」观察整体加减。按住 Shift 可在自由拖动时临时锁定方向。 |
 | 避免误改 | 「移动」模式拖动，或点曲线旁的锁 | 拖空白处平移视图。拖动形状时，松手前按 Esc 可取消这次修改。触屏改用双指缩放也会撤回正在进行的调整。松手后可用 Ctrl+Z 撤销。 |
 | 快速作切线 | 点曲线后选「作切线」，或用「切线」工具 | 浮签给出方程、斜率与切点 T。拖 T 改变位置，点切线公式精确输入。作普通直线可用「直线」点两次，包括竖直线。 |
@@ -240,9 +241,21 @@
 4. 在「真题 → 高考数学」里按「极坐标与参数方程」筛选，试 2020 年全国Ⅰ卷第 22 题。将角参数调到 π/4，检查四次幂轨迹与直线的交点。
 5. 大学阶段可试 2024 考研数学一第 17 题。俯视积分域、旋转观察体积、比较中点柱和与数值积分。进入工程变换后，点时域图调整原信号，点频谱图选择频率。
 
+## 用标尺读交点
+
+在「函数绘图」的直角坐标、极坐标、参数方程和隐式曲线页，点画布上方的 **标尺**。可同时开启两把尺。极坐标图上读出的仍是直角坐标 `(x, y)`。
+
+1. **水平标尺** 上下移动，固定 `y`，读出曲线在这个高度的所有可见交点。**竖直标尺** 左右移动，固定 `x`，比较各条曲线在同一横坐标处的高度。拖动虚线或带箭头的数值标签。画直线、作切线或标点时，拖标签即可移动尺子。
+2. 在标尺菜单的数值框里可以填 `-1/2`、`sqrt(2)` 或 `pi/2`，按回车确认。上下箭头调到相邻整数。**标尺归位** 把标尺移回当前视野。**仅视角** 保留它们的数值。按 Esc 取消正在进行的拖动，松手后可用撤销。保存作品会记住标尺的位置和开关。
+3. 打开 **吸附**，标尺靠近极值、视窗内的最值、零点、不可导点、定义域边界或间断点时会短暂停住，并提示吸附到了哪里。还可对齐坐标轴、整数刻度和另一把尺的交点。按住 **Alt** 可临时略过吸附。关闭 **交点坐标** 可让学生先猜答案。
+
+**在间断点上试一试。** 画 `(x^2-1)/(x-1)`，把竖尺拖到 `x = 1`。空心点在 `(1, 2)`，这里没有函数值。再画 `x+1,x!=1;-1,x=1`。竖尺停在同一处，这次函数值是 −1。
+
+标尺只读取当前视窗内的交点。重合的水平段会单独提示。两尺互相交叉的位置会单列。交点密集时可滚动查看侧栏的读数，每把尺最多列出 60 个点。数值求交可能遗漏极近的根、很小的分支或高频振荡，放大后可再测一次。
+
 ## 怎样调节公式
 
-- 点击**图上的曲线**或左侧彩色图标切换参数。点公式编辑，点省略号复制当前数值式或含参 LaTeX。任意数值框可精确填写 `pi/2`、`-1/3` 或 `sqrt(2)` 等，按 Enter 确认。
+- 在 **直角坐标** 页点函数表达式框的任意空白、公式或彩色图标进入「调形」。点另一个框时，参数和图上控制点一起切换。按 Tab 选中公式后也可以按 Enter 或空格。锁定或隐藏的曲线会保留原来的状态。点该行铅笔编辑公式，点省略号复制当前数值式或含参 LaTeX。任意数值框可精确填写 `pi/2`、`-1/3` 或 `sqrt(2)` 等，按 Enter 确认。
 - 点播放键连续调节。点叠层图标显示原图的灰色虚线。点参数标题旁的回转箭头重置选中曲线。直线、抛物线、指数、对数等有各自的控制点和滑块。调整对数底数时，底数须大于零且不能为 1。
 - 展开「平移图像」。把 h 设为 2、v 设为 −1，得到 `g(x)=f(x−2)−1`。正的 h 表示向右，正的 v 表示向上。对正弦 `A sin(ωx+φ)+D`，当 ω ≠ 0 时，相位本身还产生 −φ/ω 的水平位移。φ 的单位是弧度。
 - 数字参数属于各自的曲线。新输入的显式函数与已有函数重用同名参数时，默认独立，可在面板中选择同名联动。内置示例和真题会保留教学所需的共享字母。锁定显式曲线后，字母值会冻结在当时的状态，解锁后恢复跟随。
@@ -316,7 +329,7 @@
 ## 交互与输入
 
 - 在顶栏点击「数境」打开学习地图。窄屏通过当前模块名称切换模块，滑动下方把手调整面板高度。
-- 用绘图面板顶部的四个标签切换直角坐标、极坐标、参数方程和隐式曲线。点公式编辑，支持常用 LaTeX 和普通输入。可以选择表达式的一部分，再用根号、分式键包裹。
+- 用绘图面板顶部的四个标签切换直角坐标、极坐标、参数方程和隐式曲线。点公式旁的铅笔编辑，支持常用 LaTeX 和普通输入。可以选择表达式的一部分，再用根号、分式键包裹。
 - 常用写法包括 `a sin(bx)`、`\frac{1}{2}x^2`、`\sqrt{1+x^2}`、`if(x<0,-x,x)`、`log(x,2)`、`x^2+y^2=9`。角度默认弧度制。极坐标的 θ 可写成 q。`log` 单参数与 `ln` 都表示自然对数。`sinc(t)` 按 sin(πt)/(πt) 定义，在 0 处取 1。
 - 直角坐标支持多条实函数叠加。工具「直线」点两次，「切线」点曲线，或用表达式右侧菜单精确指定横坐标。滚轮与双指捏合缩放，0 复位。三维图按住 Shift 或右键拖动可平移。
 - 「导出」可保存 PNG 或 JSON。PNG 保存当前画布，工具箱只提供作品文件。JSON 保存当前模块的作品。浏览器本地记录与复习状态不会被上传，换设备或清理缓存前请导出。
@@ -492,10 +505,22 @@ In **Squaring**, the input 1 + i gives 2i at height 2. Move around the origin on
 - Hide the secant and Q independently of the tangent. Step through Taylor orders 0–10 with arrows. Choose **Colour**, **Contours** or **Both** on a surface, change the density and select a contour to highlight its height.
 - The default exam list shows 179 questions. Select **Full bank** for the other 45. Open **Option hints** or **Hints by part** to preview a method or jump to the relevant step without answering.
 
+### Read intersections with rulers
+
+In **Graphs**, open **Rulers** above the canvas. Both rulers work on Cartesian, polar, parametric and implicit graphs. All four tabs show the intersections as Cartesian coordinates.
+
+1. Drag the **Horizontal** ruler up or down to find points at a chosen height. Move the **Vertical** ruler left or right to compare heights at a single `x`. Drag the dashed line or its arrow label. Use the label while drawing a line, tangent or point.
+2. Enter a value such as `-1/2`, `sqrt(2)` or `pi/2` and press Enter. The arrows step to adjacent integers. **Reposition** brings the rulers back into view. **View** keeps their values. Press Esc during a drag to cancel it or use Undo after releasing. Saved projects remember the rulers.
+3. With **Snap** on, rulers catch near extrema, zeros, corners, endpoints and discontinuities. They also catch at axes, integer ticks and intersections on the other ruler. Hold **Alt** to pass through. Switch off **Intersection coordinates** to let the class predict the values.
+
+Try `(x^2-1)/(x-1)`. The vertical ruler snaps to `x = 1`. The graph has a hole at `(1, 2)`, so the ruler finds no function value there. Now try `x+1,x!=1;-1,x=1`. The filled point gives the value −1.
+
+The panel lists up to 60 visible intersections per ruler. It reports overlaps and the meeting point of the two rulers separately. Numerical sampling can miss nearby roots, narrow branches or rapid oscillations. Zoom in to check.
+
 ### Explore by moving one thing at a time
 
-1. Select the blue sine curve or its coloured icon. Drag a parameter slider or type an exact expression such as `pi/2`. Use the play button to animate a parameter. Click a formula to edit it. The maths keyboard accepts common LaTeX expressions such as `2\sin(3x+\frac{\pi}{2})` and `\log_{\frac{1}{2}}(x+2)`.
-2. Select **Adjust** to move the curve or its handles. A temporary label shows the current formula and a dashed outline shows the previous graph. The label fades about 1.2 seconds after you let go. Both aids can be disabled separately in the graph settings.
+1. On the **Cartesian** tab, select the blue sine expression to enter **Adjust**. Click anywhere on another expression card to switch the controls and graph handles together. You can also Tab to a formula and press Enter or Space. Hidden and locked curves retain their settings. Use the pencil to edit the formula. The maths keyboard accepts common LaTeX expressions such as `2\sin(3x+\frac{\pi}{2})` and `\log_{\frac{1}{2}}(x+2)`.
+2. Drag a handle or move a slider. Type an exact value such as `pi/2` or use the play button to animate a parameter. A temporary label shows the current formula and a dashed outline shows the previous graph. The label fades about 1.2 seconds after you let go. Both aids can be disabled separately in the graph settings.
 3. Try **Horizontal** and drag right by 2. The point that used to have input x now has input x+2. To recover the old input in the new graph, evaluate `f(x−2)`. In **Free drag**, hold Shift to constrain the direction temporarily. Press Esc before releasing to cancel the adjustment. Starting a two-finger zoom also cancels an unfinished adjustment.
 4. Choose **Pan** to move the view. Lock a curve to preserve its shape. For a tangent, select the curve and use its tangent action, then drag T or edit the tangent point. For a line, click two points. In Geometry, use the eye button to hide or restore the line and its intersections.
 5. In 3D, drag to rotate, Shift-drag or right-drag to pan and use the wheel or pinch to zoom. Press **0** to reset the view. The slice inset in a double integral can be dragged without turning the camera.

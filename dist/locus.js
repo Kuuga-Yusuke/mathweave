@@ -102,7 +102,7 @@ function implicitPaths(f=compiled.field,stride=drag||anim?8:4.5){
 function locusDraw(){
   let imp=S.type==='implicit',pol=S.type==='polar';
   refreshModels();syncModelEquations();locusToolbar(imp);
-  viewport(13.6,10.5);coordinateGrid();
+  viewport(13.6,10.5);coordinateGrid();drawRulerGuides();
   paintReference();showLocusPreview();locusLines();
   let box=S.tool==='adjust'||S.tool==='line'?null:insetBox();cache.inset=null;if(box&&!imp)occupied.push([box.x,box.y,box.x+box.w,box.y+box.h]);
   let p,tx,ty,out='';
@@ -168,21 +168,28 @@ function locusDraw(){
     }
   }
   avoidLocusHandles();
+  cache.inset=!imp?box:null;
+  out=rulerView()+out;
   if(!imp&&box)drawInset(p);
   const locSlot=$('locPinSlot');
   if(locSlot)syncHTML(locSlot,pin&&S.tool!=='adjust'?locusInspectCard(pin):'');
-  if(S.tool!=='adjust'&&!extra.exporting)locusProbe();else cache.locusRead=null;
-  setCursor(hover&&inInset(hover)?'ew-resize':hover&&handleAt(hover.px,hover.py)?'move':S.tool==='pan'?'grab':'crosshair');setReadout(out)
+  const axis=drag?.ruler||rulerHit(hover);
+  if(!axis&&S.tool!=='adjust'&&!extra.exporting)locusProbe();else cache.locusRead=null;
+  setCursor(axis?rulerInfo[axis].cursor:hover&&inInset(hover)?'ew-resize':hover&&handleAt(hover.px,hover.py)?'move':S.tool==='pan'?'grab':'crosshair');setReadout(out)
 }
 const planePage=pages.plot;
 const locus={panel:locusPanel,draw:locusDraw,prepare:prepLocus,
   spec:key=>S.type==='polar'?{label:'r(\\theta)',vars:'q'+params,hint:'用 q、θ 或 \\theta 表示极角。字母 a、b、k 等会生成滑块。'}:S.type==='implicit'?{label:'F(x,y)',vars:'xy'+params,hint:'可直接输入完整等式，如 (x−1)² + y² = 9。'}:{label:key.toLowerCase()+'(t)',vars:'t'+params,hint:'用 t 表示参数，或粘贴一组方程，如 x=4cos(t); y=2sin(t)。也支持 LaTeX 的 cases 环境。'},
   down:locusDown,drag:locusDrag,click:locusClick,
   up(d){if(d.frame||d.index!=null){paintPanel();requestDraw()}},
-  caption:()=>S.type==='param2'?'x = '+compiled.models[0].numTex+'    y = '+compiled.models[1].numTex:S.type==='implicit'?compiled.model.numTex+' = '+fmt(S.level):'r = '+compiled.model.numTex
+  caption:()=>S.type==='param2'?'x = '+gbPlain(compiled.models[0].num)+'    y = '+gbPlain(compiled.models[1].num):
+    S.type==='implicit'?gbPlain(compiled.model.num)+' = '+pretty(S.level,5):'r = '+gbPlain(swapSymbols(compiled.model.num,{q:'θ'}))
 };
 pages.plot={title:'表达式'};
-for(const k of ['panel','draw','prepare','spec','down','drag','click','up','caption'])pages.plot[k]=(...a)=>(isLocus()?locus:planePage)[k]?.(...a);
+const currentPlane=()=>isLocus()?locus:planePage;
+for(const k of ['panel','draw','prepare','spec','click','up','caption'])pages.plot[k]=(...a)=>currentPlane()[k]?.(...a);
+pages.plot.down=p=>rulerDown(p)||currentPlane().down(p);
+pages.plot.drag=(d,p)=>d.ruler?dragRuler(d,p):currentPlane().drag(d,p);
 actions.plotModes=(_,__,el)=>plotModeMenu(el);
 const defaultTool=actions.tool;
 actions.tool=locusTool;
