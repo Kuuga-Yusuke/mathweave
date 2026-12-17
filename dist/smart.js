@@ -275,7 +275,10 @@ function buildModel(original,opt){
     shape.sig=sig;
     const ast=shape.tree(),actual=letters.length?shape.tree(true):ast;
     shape.ast=ast;shape.num=actual;
-    shape.tex=smartTex(ast,axes);shape.numTex=smartTex(actual,axes);
+    // Keep the evaluation tree (including its domain) and slider bindings intact.
+    const moved=['dx','dy','dz','di','drift'].some(id=>shape.val(id)!==0);
+    const display=t=>smartTex(moved?translatedFormula(t,axes):t,axes);
+    shape.tex=display(ast);shape.numTex=actual===ast?shape.tex:display(actual);
     shape.fn=compileTree(actual,axes,complex).evalAt;
     return true
   };
@@ -296,6 +299,65 @@ function tidyTree(t){
   if(op==='^'&&b===1)return a;
   if(op==='logbase'&&b==='e')return ['ln',a];
   return [op,...v.map((k,i)=>i===0?a:i===1?b:tidyTree(k))]
+}
+// Combine shifts inside functions as well as outside them. Never cancel a
+// variable denominator or turn a root, a log or a parameter into a decimal.
+function translatedFormula(tree,axes){
+  function split(t){
+    if(finite(t))return [0,t];
+    if(isOp(t,'+','-')&&finite(t[2]))return [t[1],t[0]==='+'?t[2]:-t[2]];
+    if(isOp(t,'+')&&finite(t[1]))return [t[2],t[1]];
+    return [t,0]
+  }
+  function add(a,b){
+    const c=a+b;
+    return abs(c)<=Number.EPSILON*Math.max(abs(a),abs(b))?0:c
+  }
+  function visit(t){
+    if(!Array.isArray(t))return t;
+    const [op,...args]=t,parts=args.map(visit),[a,b]=parts;
+    if(op==='neg'){
+      const [u,h]=split(a);
+      return typeof u==='string'&&axes.includes(u)?sumTerm(negTerm(u),-h):negTerm(a)
+    }
+    if(relationOps.has(op)){
+      const [u,h]=split(a),[v,k]=split(b);
+      if(h&&u==='x'&&finite(b))return [op,u,add(b,-h)];
+      if(k&&v==='x'&&finite(a))return [op,add(a,-k),v]
+    }
+    if(op==='+'||op==='-'){
+      const [u,h]=split(a),[v,k]=split(b),sign=op==='+'?1:-1;
+      // A shift by e.g. π/2 can also undo a symbolic phase exactly.
+      if(h&&(b==='pi'||isOp(b,'/','sqrt')&&!usesAny(b,axes+params))&&rawNum(b)===-sign*h)return u;
+      if(h||k){
+        const c=add(h,sign*k);
+        if(finite(c))return sumTerm(sumTerm(u,sign===1?v:negTerm(v)),c)
+      }
+      return sumTerm(a,sign===1?b:negTerm(b))
+    }
+    if(op==='*'&&(finite(a)||finite(b))){
+      const [scale,arg]=finite(a)?[a,b]:[b,a], [u,h]=split(arg);
+      if(h&&finite(scale*h)&&typeof u==='string'&&axes.includes(u))return sumTerm(mulTerm(scale,u),scale*h);
+      if(finite(arg)&&finite(scale*arg))return scale*arg;
+      return mulTerm(a,b)
+    }
+    return [op,...parts]
+  }
+  const result=visit(tree);
+  // Prefer a shorter polynomial when translated terms cancel. Keep compact
+  // vertex and factored forms if expanding them would add terms.
+  if(axes.length===1&&isOp(result,'+','-')){
+    const p=polynomial(result,axes);
+    if(p?.every(Number.isSafeInteger)){
+      const flat=p.reduceRight((s,c,i)=>{
+        if(!c)return s;
+        const term=mulTerm(abs(c),powerTerm(axes,i));
+        return sumTerm(s,c<0?negTerm(term):term)
+      },0);
+      if(JSON.stringify(flat).length<JSON.stringify(result).length)return flat
+    }
+  }
+  return result
 }
 function smartTex(tree,axes='x'){
   let tex=toTex(tree);

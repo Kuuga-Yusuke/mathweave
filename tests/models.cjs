@@ -53,6 +53,25 @@ const assert=require('assert/strict');
         let pack1=pack();S=validateProject(JSON.parse(JSON.stringify(pack1)));render();sample(compiled.curves[0].fn,x=>ref(x-1.5)-2);
         ok(!$$('.katex-error').length,'katex');actions.resetParams();sample(compiled.curves[0].fn,x=>s.evalAt({...S.p,x}))
       });
+      // A translation changes the displayed formula, not the editable source.
+      for(const [raw,expected,dx=1,dy=2] of [
+        ['a(x-h)^2+k','x^2'],['(x+1)^2-2','(x+2)^2-3',-1,-1],
+        ['2x+3','2x+3'],['x^2+2x+1','x^2+2'],['(x+1)^3-2','x^3'],
+        ['sin(2x+2)-2','sin(2x)'],['cos(x+pi/2)-2','cos(x)',PI/2],
+        ['2^(x+1)-2','2^x'],['ln(x+1)-2','ln(x)'],['abs(x+1)-2','abs(x)'],
+        ['sqrt(x+1)-2','sqrt(x)'],['1/(x+1)-2','1/x'],['(x+1)/(x+1)-2','x/x']
+      ])test('translation '+raw,()=>{
+        S=curves([raw],{a:1,h:-1,k:-2});render();
+        const o=compiled.curves[0],m=o.model,initial=m.tex;
+        m.assign('dx',dx);m.assign('dy',dy);redraw();
+        const want=compile(expected,'x').tex;
+        ok(m.numTex===want,m.numTex,want);
+        ok(document.querySelector('#eq0 annotation')?.textContent==='f(x)='+want,'expression card');
+        const shown=compile(m.numTex,'x');
+        sample(o.fn,x=>shown.evalAt({x}));
+        ok(S.curves[0].raw===raw,'source');
+        m.assign('dx',0);m.assign('dy',0);redraw();ok(m.tex===initial,'original formula')
+      });
       for(let [raw,kind,a,b] of [
         ['x^2+y^2-9','circle',3],['(x-1)^2+(y+2)^2-4','circle',2],
         ['x^2+2x+y^2-8','circle',3],['x^2/16+y^2/9-1','ellipse',4,3],
