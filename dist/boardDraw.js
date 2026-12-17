@@ -1,9 +1,33 @@
 'use strict';
 function gbPlain(t,priority=0,digits=5){
  const show=(x,p)=>gbPlain(x,p,digits);
- if(typeof t==='number')return digits===5?pretty(t,5):String(+t.toPrecision(digits)).replace(/e([+-]?\d+)/,'*10^($1)');
+ if(typeof t==='number'){
+  const value=digits===5?pretty(t,5):String(+t.toPrecision(digits)).replace(/e([+-]?\d+)/,'*10^($1)');
+  return t<0&&priority>=4?'('+value+')':value
+ }
  if(!Array.isArray(t))return t==='pi'?'π':String(t);
  const [op,a,b]=t;
+ // Canvas captions are plain text. Preserve branch conditions instead of
+ // sending raw typesetting commands to fillText.
+ if(digits===5){
+  if(op==='cases'){
+   const rows=[];
+   for(let i=1;i<t.length;i+=2){
+    const test=i+1<t.length?show(t[i+1]):L('其他','otherwise');
+    rows.push(show(t[i])+'  ('+test+')')
+   }
+   return rows.join('   |   ')
+  }
+  if(op==='and')return show(a)+' ∧ '+show(b);
+  if(relationOps.has(op))return show(a)+' '+({'<=':'≤','>=':'≥','==':'=','!=':'≠'}[op]||op)+' '+show(b);
+  if(op==='logbase'){
+   const base=show(b);
+   const sub=/^\d+$/.test(base)?base.replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[+d]):base==='a'?'ₐ':'_('+base+')';
+   return 'log'+sub+'('+show(a)+')'
+  }
+  if(op==='cbrt')return '∛('+show(a)+')';
+  if(op==='abs')return '|'+show(a)+'|'
+ }
  const rank={'+':1,'-':1,'*':2,'/':2,neg:3,'^':4}[op];
  const bracket=s=>rank<priority?'('+s+')':s;
  if(!rank)return (op==='sqrt'?'√':op)+'('+t.slice(1).map(x=>show(x)).join(',')+')';

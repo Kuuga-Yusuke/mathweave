@@ -31,6 +31,8 @@ const {pathToFileURL}=require('node:url'),path=require('node:path');
     move(offset);clearSnap()
    }
    const root=Math.sqrt(2),pi=Math.PI;
+   math('log(x+2,2)-1');
+   ok(pages.plot.caption()==='f(x) = log₂(x + 2) − 1','readable logarithm base');
    for(const [expr,a,want,label,other] of [
     ['(x-.7)^2+1.3','x',.7,'最小',[1.3]],
     ['(x-.7)^4+1.3','y',1.3,'最小',[.7]],
@@ -66,6 +68,8 @@ const {pathToFileURL}=require('node:url'),path=require('node:path');
    const pole=hits('x',0,[]).gaps[0];
    ok(pole?.name==='f'&&pole.open.length===0);
    math('x+1,x!=1;-1,x=1');
+   const desc=pages.plot.caption();
+   ok(desc.includes('x ≠ 1')&&desc.includes('x = 1')&&!desc.includes('\\'),'readable PNG caption');
    const hole=hits('x',1,[-1]);
    near(hole.gaps[0].open[0],2);hits('y',2,[]);
    ok(rulerResults(hole,true).includes('空心点')&&!rulerResults(hole,false).includes('空心点'));
@@ -86,6 +90,7 @@ const {pathToFileURL}=require('node:url'),path=require('node:path');
    const prev=cache.rulerReadings.x;S.rulers.y=1;redraw();
    ok(cache.rulerReadings.x===prev&&cache.rulerReadings.y.value===1);
    S.curves[1].hidden=true;S.curves[2].hidden=true;render();
+   ok(pages.plot.caption()==='f(x) = x²','only visible curves in the PNG caption');
    hits('y',2,[-root,root]);hits('x',1,[1]);
    ok(!rulerStops('y').some(v=>v.value===2));
    S.lines=[{kind:'line',vertical:true,k:0,c:3,color:colors[3]},{kind:'tangent',i:0,x:1,color:colors[2]}];render();
@@ -116,6 +121,7 @@ const {pathToFileURL}=require('node:url'),path=require('node:path');
     Object.assign(S,raw,{rulers:{x:1,y:1,vertical:true,horizontal:true,labels:true}});render()
    }
    locusExample('param2',{X:'4cos(t)',Y:'2sin(t)'});
+   ok(!pages.plot.caption().includes('\\')&&pages.plot.caption().includes('4cos(t)'));
    hits('x',0,[-2,2]);hits('y',1,[-Math.sqrt(12),Math.sqrt(12)]);hits('y',2,[0]);
    ok(rulerStops('x').some(p=>abs(p.value-4)<1e-7));
    S.reference=captureReference();S.X='2cos(t)';S.Y='sin(t)';delete S.tuneX;delete S.tuneY;render();

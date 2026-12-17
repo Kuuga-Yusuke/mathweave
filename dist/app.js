@@ -89,12 +89,7 @@ function exportImage(){
   if(S.mod==='complex'&&!drawingOverlay()){extra.exporting=true;cache.colorKey=null}
   redraw();extra.exporting=false;
   let out=document.createElement('canvas'),ctx=out.getContext('2d');
-  const legends=()=>S.curves.filter(c=>!c.hidden).map(c=>{
-    const used=compile(c.raw,'x'+params).used.filter(k=>k!=='x');
-    const values=used.map(k=>k+'='+fmt(curveEnv(c)[k],5));
-    return (compiled.curves.find(o=>o.c===c)?.model?.tex??c.raw)+(values.length?'  ('+values.join(', ')+')':'')
-  }).join('   ·   ');
-  const notes=(S.exam?qaMeta(currentQuestion())+'    ':'')+(walkOpen()?currentQuestion().title+' · '+S.walkPos+'/'+currentQuestion().frames.length:answerOpen()?solutions[S.exam].short:pages[S.mod].caption?.()||(S.mod==='plot'?legends():S.raw||examples[S.mod][S.index].name));
+  const notes=(S.exam?qaMeta(currentQuestion())+'    ':'')+(walkOpen()?currentQuestion().title+' · '+S.walkPos+'/'+currentQuestion().frames.length:answerOpen()?solutions[S.exam].short:pages[S.mod].caption?.()||S.raw||examples[S.mod][S.index].name);
   out.width=canvas.width;out.height=canvas.height+Math.round(52*dpr);
   ctx.drawImage(canvas,0,0);ctx.scale(dpr,dpr);
   ctx.fillStyle='#f5f8fd';ctx.fillRect(0,H,W,54);ctx.fillStyle='#214baf';ctx.font='600 16px "Microsoft YaHei"';ctx.fillText(tr('数境'),16,H+31);

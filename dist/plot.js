@@ -487,7 +487,13 @@ Object.assign(actions,{
     saveUndo();S.ranges[k]=[a,b,h];S.p[k]=rangeGuard('p.'+k,clamp(S.p[k],a,b));modal.close();render()}catch(e){$('rangeError').textContent=e.message}
   }
 });
-pages.plot={title:'表达式',prepare:prepPlot,panel:plotPanel,draw:plotDraw,down:plotDown,drag:plotDrag,click:plotClick,up(d){if(d.key?.startsWith('mark:'))paintPanel()},
+function plotCaption(){
+  return compiled.curves.filter(o=>!o.c.hidden).map(({i,c,model})=>{
+    const env=curveEnv(c),values=model.letters.map(k=>k+' = '+pretty(env[k],5));
+    return curveIndex(i)+'(x) = '+gbPlain(model.ast)+(values.length?'  ('+values.join(', ')+')':'')
+  }).join('    ·    ')
+}
+pages.plot={title:'表达式',prepare:prepPlot,panel:plotPanel,draw:plotDraw,caption:plotCaption,down:plotDown,drag:plotDrag,click:plotClick,up(d){if(d.key?.startsWith('mark:'))paintPanel()},
   spec:key=>({label:curveIndex(key==='new'?S.curves.length:+key.split('.')[1])+'(x)',vars:'x'+params,hint:'用 x 表示自变量。数字系数、a、b、k 等字母都能调。也可输入 r=…、x²+y²=9 或 x=cos(t); y=sin(t)。'})};
 
 // 控制点由函数本身的特征点生成，只有“调形”接管拖动。
